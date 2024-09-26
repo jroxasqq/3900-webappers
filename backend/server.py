@@ -4,7 +4,8 @@ from pymongo import MongoClient
 
 app = Flask(__name__)
 CORS(app)
-client = MongoClient("mongodb+srv://jacky248199911:iV6Dpj9sm68AQsZy@adaptive-tutorials-clus.zsgje.mongodb.net/?retryWrites=true&w=majority&appName=adaptive-tutorials-cluster")
+uri = "mongodb+srv://jacky248199911:iV6Dpj9sm68AQsZy@adaptive-tutorials-clus.zsgje.mongodb.net/?retryWrites=true&w=majority&appName=adaptive-tutorials-cluster"
+client = MongoClient(uri)
 db = client['catalyst']
 
 
