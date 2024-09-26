@@ -1,12 +1,19 @@
 
-# How to run the backend
+# Setting up the backend
 
-1. If you have not already, create a virtual environment using `python -m venv venv`
-2. Then, activate the virtual environment using the command `source venv/bin/activate`
-3. Once the virtual environment is activated, install required python modules `pip install -r requirements.txt`
-4. Verify installation by using `pip freeze`. A list of installed module and their versions should pop up
-5. Run the backend server using `python server.py`
-6. Once you are done working with the code, you can deactivate the virtual environment by running `deactivate`
+1. Go into the backend directory by using `cd backend`
+2. If you have not already, create a virtual environment using `python -m venv venv`. A folder called `venv` should appear within the backend directory
+3. Then, activate the virtual environment using:
+    - `source venv/bin/activate` for macOS/Linux
+    - `venv\Scripts\activate` for Windows
+4. Once the virtual environment is activated, install the required python modules using `pip install -r requirements.txt`
+5. Verify installation by using `pip freeze`. A list of installed module and their versions should pop up.
+
+# Running the backend server
+1. Run the backend server using `python server.py`
+2. Once you are done working with the code, you can deactivate the virtual environment by running `deactivate`
+
+NOTE: when you install new modules/dependencies, you must update the requirements.txt by running `pip freeze > requirements.txt`
 
 # How to test connection to Database 
 
