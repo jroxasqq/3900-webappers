@@ -1,9 +1,10 @@
+import Navbar from '@/components/navbar/Navbar';
+
 export default function StudentDashboard() {
-    return (
-      <div>
-        <h3>
-          Student Dashboard
-        </h3>
-      </div>
-    );
-  }
+  return (
+    <div>
+      <Navbar />
+      <h3>Student Dashboard</h3>
+    </div>
+  );
+}
