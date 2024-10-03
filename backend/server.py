@@ -59,7 +59,6 @@ def register_user():
     if not name or not email or not z_id or not password:
         return jsonify({"error": "missing required fields"}), 400
 
-
     existing_user = db.users.find_one({"email": email})
     if existing_user:
         return jsonify({"error": "user is already registered"}), 400
