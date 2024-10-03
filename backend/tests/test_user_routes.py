@@ -1,7 +1,6 @@
 import pytest 
 
 class TestUserRegistration:
-
     def test_register_success(self, client):
         request_body = {
             "name": "John Doe",
@@ -43,3 +42,14 @@ class TestUserRegistration:
         assert response.status_code == 400
         assert response.get_json()["error"] == "missing required fields"
 
+# class TestUserLogin:
+#     def test_login_successful(self, client):
+    
+#     def test_login_missing_request_body(self, client):
+
+#     def test_login_missing_required_fields(self, client):
+
+#     def test_login_invalid_email(self, client):
+
+#     def test_login_invalid_password(self, client):
+    

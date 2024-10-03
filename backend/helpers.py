@@ -1,0 +1,40 @@
+import os 
+import secrets 
+import bcrypt
+import datetime
+import jwt
+
+# Hash a password
+def hash_password(password):
+    salt = bcrypt.gensalt()
+    hashed_password = bcrypt.hashpw(password.encode('utf-8'), salt)
+    return hashed_password
+
+# Verify password
+def verify_password(provided_password, hashed_password):
+    return bcrypt.checkpw(provided_password.encode('utf-8'), hashed_password)
+
+# generating secret key to be used to verify tokens 
+def generate_secret_key():
+    secret_key = secrets.token_hex(32)
+
+    if not os.path.exists('.env'):
+        with open('.env', 'w') as f:
+            f.write(f'SECRET_KEY={secret_key}\n')
+    else:
+        with open('.env', 'a') as f:
+            if 'SECRET_KEY' not in open('.env').read():
+                f.write(f'SECRET_KEY={secret_key}\n')
+
+# create JWT token
+def create_token(user_id, secret_key):
+    expiration_time = datetime.datetime.utcnow() + datetime.timedelta(days=1) # expires after 1 day (can change)
+
+    payload = {
+        "user_id": user_id,
+        "exp": expiration_time
+    }
+
+    token = jwt.encode(payload, secret_key, algorithm="HS256")
+
+    return token

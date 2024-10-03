@@ -1,26 +1,32 @@
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 from pymongo import MongoClient
-import bcrypt
+from dotenv import load_dotenv
+from helpers import hash_password, verify_password, generate_secret_key, create_token
+import os
 
+
+#---------------------------------------------------------------------------------#
+#----------------------------------- APP SETUP -----------------------------------# 
+#---------------------------------------------------------------------------------#
+
+load_dotenv()
 app = Flask(__name__)
 CORS(app)
 
 uri = "mongodb+srv://jacky248199911:iV6Dpj9sm68AQsZy@adaptive-tutorials-clus.zsgje.mongodb.net/?retryWrites=true&w=majority&appName=adaptive-tutorials-cluster"
 client = MongoClient(uri)
+generate_secret_key()
+SECRET_KEY = os.getenv('SECRET_KEY')
 
-# Function to return different database depending on environment 
 def get_db():
     if app.config.get('TESTING'):
         return client['test_db']
     return client['catalyst']
 
-# Hash a password
-def hash_password(password):
-    salt = bcrypt.gensalt()
-    hashed_password = bcrypt.hashpw(password.encode('utf-8'), salt)
-    return hashed_password
-
+#--------------------------------------------------------------------------------#
+#------------------------------------ ROUTES ------------------------------------# 
+#--------------------------------------------------------------------------------#
 # Test route
 @app.route('/', methods=['GET']) 
 def hello():
@@ -77,6 +83,39 @@ def register_user():
         "user_id": str(result.inserted_id),
         "message": "user registered successfully"
     }), 201
+
+@app.route('/api/auth/login', methods=['POST'])
+def user_login():
+    db = get_db()
+    user_credentials = request.json
+
+    if not user_credentials:
+        return jsonify({"error": "no data provided"}), 400
+    
+    email = user_credentials.get('email')
+    password = user_credentials.get('password')
+
+    if not email or not password:
+        return jsonify({"error": "missing required fields"}), 400
+
+    valid_user = db.users.find_one({"email": email})
+    if not valid_user:
+        return jsonify({"error": "invalid email or password"}), 401
+    
+    valid_password = verify_password(password, valid_user.get("hashed_password"))
+    if not valid_password:
+        return jsonify({"error": "invalid email or password"}), 401
+    
+    token = create_token(str(valid_user.get("_id")), SECRET_KEY)
+
+    return jsonify({
+        "token": token,
+        "message": "user login successful"
+    }), 200
+    
+
+    
+
 
 
 
