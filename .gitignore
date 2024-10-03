@@ -1,3 +1,13 @@
+# Python cache
+backend/__pycache__/
+
+# pytest cache
+backend/.pytest_cache/
+backend/tests/__pycache__/
+
+# python virtual environment
+backend/venv/
+
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies
@@ -34,3 +44,4 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
