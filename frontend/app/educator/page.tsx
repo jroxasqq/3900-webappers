@@ -1,14 +1,13 @@
 "use client";
 
-import React, { useState } from 'react';
+import React from 'react';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Typography } from '@mui/material'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
 import ClassroomCard from "@/components/classroomcard/ClassroomCard"
-import { ClassroomSummary } from '@/types';
 
 export default function EducatorDashboard() {
-  const [classrooms, setClassrooms] = useState<ClassroomSummary[]>([
+  const classrooms = [
     {
       "_id": "1",
       "course_code": "CHEM1001",
@@ -64,7 +63,7 @@ export default function EducatorDashboard() {
       "colour": "#5E87D8",
       "archived": true,
     },
-  ])
+  ]
 
   return (
     <Box sx={{ backgroundColor: '#F3F5FA', minHeight: '100vh' }}>

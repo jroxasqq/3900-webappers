@@ -15,7 +15,7 @@ const style = {
   p: 4,
 };
 
-// A component that displays information for a classroom
+// An edit form for classrooms
 const ClassroomEditModal: React.FC<{
   classroom: ClassroomSummary,
   open: boolean,
@@ -35,8 +35,7 @@ const ClassroomEditModal: React.FC<{
 
 
   const saveChanges = () => {
-    // replace with api calls or useContext
-    // this won't work i think
+    // TODO: replace with api calls or useContext
     classroom.course_code = courseCode;
     classroom.name = name;
     classroom.term = term;
@@ -52,7 +51,7 @@ const ClassroomEditModal: React.FC<{
         aria-describedby="modal-modal-description"
       >
         <Box sx={style}>
-          <Typography variant="h5" component="h2">
+          <Typography variant="h5">
           Edit classroom
           </Typography>
           <FormControl>

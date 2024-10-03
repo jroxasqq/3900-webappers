@@ -17,13 +17,14 @@ const ClassroomCard : React.FC<{
   const [menu, setMenu] = useState<null | HTMLElement>(null);
   const open = Boolean(menu);
   const openMenu = (event: React.MouseEvent<HTMLElement>) => {
+    event.stopPropagation();
     setMenu(event.currentTarget);
   };
   const closeMenu = () => {
     setMenu(null);
   };
 
-  // get user from local storage to see if they are a student, if they are, change menu accordingly
+  // TODO: get user from local storage to see if they are a student, if they are, change menu accordingly
 
   return (
     <Box>

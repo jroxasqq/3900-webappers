@@ -12,14 +12,15 @@ const style = {
   p: 4,
 };
 
+// A modal for classroom archive confirmation
 const ClassroomArchiveModal: React.FC<{
   classroom: ClassroomSummary,
   open: boolean,
   closeModal: () => void,
 }> = ({ classroom, open, closeModal }) => {
   const archiveClassroom = () => {
-    //make api call
-    classroom.archived = true; // replace with api call and set state in context or use router.refresh
+    // TODO: make api call
+    classroom.archived = true; // TODO: replace with api call and set state in context or use router.refresh
     closeModal();
   }
 
@@ -31,17 +32,17 @@ const ClassroomArchiveModal: React.FC<{
       aria-describedby="modal-modal-description"
     >
       <Box sx={style}>
-        <Typography variant="h5" component="h2">
+        <Typography variant="h5">
           Archive this classroom?
         </Typography>
         <br/>
-        <Typography variant="subtitle1" component="h2">
+        <Typography variant="subtitle1">
           Are you sure you want to archive
           <br/>
           {classroom.course_code} {classroom.name} - {classroom.term}?
         </Typography>
         <br/>
-        <Typography variant="subtitle1" component="h2">
+        <Typography variant="subtitle1">
           This action is reversible but it will archive the classroom for all its members.
         </Typography>
         <br/>

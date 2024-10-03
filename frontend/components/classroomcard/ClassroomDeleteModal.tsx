@@ -12,13 +12,14 @@ const style = {
   p: 4,
 };
 
+// A modal for classroom delete confirmation
 const ClassroomDeleteModal: React.FC<{
   classroom: ClassroomSummary,
   open: boolean,
   closeModal: () => void,
 }> = ({ classroom, open, closeModal }) => {
   const deleteClassroom = () => {
-    //make api call
+    // TODO: make api call
     closeModal();
   }
 
@@ -30,17 +31,17 @@ const ClassroomDeleteModal: React.FC<{
       aria-describedby="modal-modal-description"
     >
       <Box sx={style}>
-        <Typography variant="h5" component="h2">
+        <Typography variant="h5">
           Delete this classroom?
         </Typography>
         <br/>
-        <Typography variant="subtitle1" component="h2">
+        <Typography variant="subtitle1">
           Are you sure you want to delete
           <br/>
           {classroom.course_code} {classroom.name} - {classroom.term}?
         </Typography>
         <br/>
-        <Typography variant="subtitle1" component="h2">
+        <Typography variant="subtitle1">
           This action cannot be undone.
         </Typography>
         <br/>

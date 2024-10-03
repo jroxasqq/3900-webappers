@@ -2,7 +2,7 @@ import React from 'react'
 import { Menu, MenuItem } from '@mui/material'
 import { ClassroomSummary } from '@/types'
 
-// A component that displays information for a classroom
+// A menu component for archived classrooms
 const ClassroomArchivedCardMenu : React.FC<{
     classroom: ClassroomSummary,
     menu: null | HTMLElement,
@@ -10,7 +10,7 @@ const ClassroomArchivedCardMenu : React.FC<{
     closeMenu: () => void,
 }> = ({ classroom, menu, open, closeMenu }) => {
   const unarchiveClassroom = () => {
-    // replace with api call or setState
+    // TODO: replace with api call or setState
     classroom.archived = false;
     console.log("hello");
   }

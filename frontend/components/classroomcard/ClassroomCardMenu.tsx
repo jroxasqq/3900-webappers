@@ -5,7 +5,7 @@ import ClassroomEditModal from './ClassroomEditModal';
 import ClassroomDeleteModal from './ClassroomDeleteModal';
 import ClassroomArchiveModal from './ClassroomArchiveModal';
 
-// A component that displays information for a classroom
+// A menu component for classrooms
 const ClassroomCardMenu : React.FC<{
     classroom: ClassroomSummary,
     menu: null | HTMLElement,
@@ -15,6 +15,12 @@ const ClassroomCardMenu : React.FC<{
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [archiveOpen, setArchiveOpen] = useState(false);
+
+  const leaveClassroom = () => {
+    //TODO: make api call to leave classroom
+    // update classrooms state
+    // display error when trying to leave if only educator in classroom
+  }
 
   return (
       <Menu
@@ -38,6 +44,7 @@ const ClassroomCardMenu : React.FC<{
           <ClassroomArchiveModal classroom={classroom} open={archiveOpen} closeModal={() => setArchiveOpen(false)} />
         <MenuItem onClick={() => setDeleteOpen(true)}>Delete</MenuItem>
           <ClassroomDeleteModal classroom={classroom} open={deleteOpen} closeModal={() => setDeleteOpen(false)} />
+        <MenuItem onClick={leaveClassroom}>Leave</MenuItem>
       </Menu>
   )
 }
