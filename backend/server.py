@@ -60,9 +60,10 @@ def register_user():
     email = user_data.get('email')
     name = user_data.get('name')
     z_id = user_data.get('z_id')
+    user_role = user_data.get('role')
     password = user_data.get('password')
 
-    if not name or not email or not z_id or not password:
+    if not name or not email or not z_id or not password or not user_role:
         return jsonify({"error": "missing required fields"}), 400
 
     existing_user = db.users.find_one({"email": email})
@@ -73,6 +74,7 @@ def register_user():
         "name": name,
         "email": email,
         "z_id": z_id,
+        "role": user_role, 
         "hashed_password": hash_password(password),
         "tokens": []
     }

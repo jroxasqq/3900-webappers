@@ -6,6 +6,7 @@ class TestUserRegistration:
             "name": "John Doe",
             "email": "z1234567@ad.unsw.edu.au",
             "z_id": 1234567,
+            "role": "student",
             "password": "password123"
         }
         response = client.post('/api/auth/register', json=request_body)
@@ -17,6 +18,7 @@ class TestUserRegistration:
             "name": "John Doe",
             "email": "z1234567@ad.unsw.edu.au",
             "z_id": 1234567,
+            "role": "educator",
             "password": "password123"
         }
         client.post('/api/auth/register', json=request_body)
@@ -34,6 +36,7 @@ class TestUserRegistration:
     def test_register_missing_required_fields(self, client):
         request_body = {
             "name": "John Doe",
+            "email": "z1234567@ad.unsw.edu.au",
             "z_id": 1234567,
             "password": "password123"
         }
