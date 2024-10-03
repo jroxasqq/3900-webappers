@@ -28,7 +28,7 @@ def generate_secret_key():
 
 # create JWT token
 def create_token(user_id, secret_key):
-    expiration_time = datetime.datetime.utcnow() + datetime.timedelta(days=1) # expires after 1 day (can change)
+    expiration_time = datetime.datetime.now(datetime.UTC) + datetime.timedelta(days=1) # expires after 1 day (can change)
 
     payload = {
         "user_id": user_id,
