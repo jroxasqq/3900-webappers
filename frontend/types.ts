@@ -1,11 +1,11 @@
 
 
 
-export type Classroom = {
-    classroom_id: string,
-    code: string,
+export type ClassroomSummary = {
+    _id: string,
+    course_code: string,
     name: string,
     term: string,
     colour: string,
-    created_at: string
+    archived: boolean,
 }
