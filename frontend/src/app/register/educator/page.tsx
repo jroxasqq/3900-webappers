@@ -1,54 +1,34 @@
-import { Box, Typography } from "@mui/material";
+'use client'
 
-import TextInput from "@/components/forms/TextInput";
-import FormButton from "@/components/forms/FormButton";
+import { Typography } from "@mui/material";
+import { useRouter } from "next/navigation";
+
+import FormBase from "@/src/components/forms/FormBase";
+import BackLink from "@/src/components/forms/BackLink";
+import TextInput from "@/src/components/forms/TextInput";
+import FormButton from "@/src/components/forms/FormButton";
 
 const EducatorRegistration = () => {
+  const router = useRouter();
+
+  const handleRegister = () => router.push('/register/confirmation');
+
   return (
-    <Box
-      sx={{
-        height: '100%',
-        width: '100%',
-        backgroundColor: '#f3f5fb',
-        justifyContent: 'center',
-        alignItems: 'center',
-        display: 'flex'
-      }}
-    >
-      <Box
+    <FormBase>
+      <BackLink text='Back to login' link='/login' />
+      <Typography
         sx={{
-          width: '30%',
-          gap: '2em',
-          justifyContent: 'center',
-          alignItems: 'center',
-          display: 'flex',
-          flexDirection: 'column'
+          width: '100%',
+          fontSize: '2.5em',
+          textAlign: 'left'
         }}
       >
-        <Typography
-          sx={{
-            width: '100%',
-            color: 'gray',
-            fontSize: '1.5em',
-            textAlign: 'left'
-          }}
-        >
-          {'＜ Back to login'}
-        </Typography>
-        <Typography
-          sx={{
-            width: '100%',
-            fontSize: '2.5em',
-            textAlign: 'left'
-          }}
-        >
-          Register as an educator
-        </Typography>
-        <TextInput placeholder='email' />
-        <TextInput placeholder='password' />
-        <FormButton label='REGISTER' />
-      </Box>
-    </Box>
+        Register as an educator
+      </Typography>
+      <TextInput placeholder='email' />
+      <TextInput placeholder='password' />
+      <FormButton label='REGISTER' handleClick={handleRegister} />
+    </FormBase>
   );
 }
 

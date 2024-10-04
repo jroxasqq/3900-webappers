@@ -1,44 +1,35 @@
-import { Box, Typography } from '@mui/material';
-import TextInput from '../../components/forms/TextInput';
-import Logo from '@/components/forms/Logo';
-import FormButton from '@/components/forms/FormButton';
+'use client'
+
+import { Link } from '@mui/material';
+import { useRouter } from "next/navigation";
+
+import FormBase from '@/src/components/forms/FormBase';
+import TextInput from '@/src/components/forms/TextInput';
+import Logo from '@/src/components/forms/Logo';
+import FormButton from '@/src/components/forms/FormButton';
 
 const Login = () => {
+  const router = useRouter();
+
+  const handleLogin = () => router.push('/');
+
   return (
-    <Box
-      sx={{
-        height: '100%',
-        width: '100%',
-        backgroundColor: '#f3f5fb',
-        justifyContent: 'center',
-        alignItems: 'center',
-        display: 'flex'
-      }}
-    >
-      <Box
+    <FormBase>
+      <Logo />
+      <TextInput placeholder='z1234567@ad.unsw.edu.au' />
+      <TextInput placeholder='password' />
+      <FormButton label='LOG IN' handleClick={handleLogin} />
+      <Link
         sx={{
-          width: '30%',
-          gap: '2em',
-          justifyContent: 'center',
-          alignItems: 'center',
-          display: 'flex',
-          flexDirection: 'column'
+          color: 'black',
+          textDecorationColor: 'black'
         }}
+        variant='h5'
+        href='register/student'
       >
-        <Logo />
-        <TextInput placeholder='z1234567@ad.unsw.edu.au' />
-        <TextInput placeholder='password' />
-        <FormButton label='LOG IN' />
-        <Typography
-          sx={{
-            textDecorationLine: 'underline',
-          }}
-          variant='h5'
-        >
-          Create a new account
-        </Typography>
-      </Box>
-    </Box>
+        Create a new account
+      </Link>
+    </FormBase>
   );
 }
 

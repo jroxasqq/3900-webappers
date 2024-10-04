@@ -1,5 +1,6 @@
 import { Box, Typography } from '@mui/material';
-import logoImage from '../../assets/Group.png';
+
+import logoImage from '@/assets/Group.png';
 
 const Logo = () => {
 	return (
