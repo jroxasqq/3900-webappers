@@ -10,13 +10,13 @@ import os
 #----------------------------------- APP SETUP -----------------------------------# 
 #---------------------------------------------------------------------------------#
 
-load_dotenv()
 app = Flask(__name__)
 CORS(app)
 
 uri = "mongodb+srv://jacky248199911:iV6Dpj9sm68AQsZy@adaptive-tutorials-clus.zsgje.mongodb.net/?retryWrites=true&w=majority&appName=adaptive-tutorials-cluster"
 client = MongoClient(uri)
 generate_secret_key()
+load_dotenv()
 SECRET_KEY = os.getenv('SECRET_KEY')
 
 def get_db():
