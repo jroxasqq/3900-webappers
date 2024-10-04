@@ -14,7 +14,7 @@ def hash_password(password):
 def verify_password(provided_password, hashed_password):
     return bcrypt.checkpw(provided_password.encode('utf-8'), hashed_password)
 
-# generating secret key to be used to verify tokens 
+# generating secret key to be used to create and verify tokens 
 def generate_secret_key():
     secret_key = secrets.token_hex(32)
 
@@ -28,7 +28,7 @@ def generate_secret_key():
 
 # create JWT token
 def create_token(user_id, secret_key):
-    expiration_time = datetime.datetime.now(datetime.UTC) + datetime.timedelta(days=1) # expires after 1 day (can change)
+    expiration_time = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=1) # expires after 1 day (can change)
 
     payload = {
         "user_id": user_id,
