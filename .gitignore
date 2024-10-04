@@ -1,3 +1,6 @@
+# python .env
+backend/.env
+
 # Python cache
 backend/__pycache__/
 
