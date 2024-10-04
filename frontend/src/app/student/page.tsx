@@ -1,9 +1,12 @@
+import Navbar from '@/components/navbar/Navbar';
+import { Box } from '@mui/material';
+import React from 'react';
+
 export default function StudentDashboard() {
-    return (
-      <div>
-        <h3>
-          Student Dashboard
-        </h3>
-      </div>
-    );
-  }
+  return (
+    <Box sx={{ backgroundColor: '#F3F5FA', minHeight: '100vh' }}>
+      <Navbar />
+      <h3>Student Dashboard</h3>
+    </Box>
+  );
+}
