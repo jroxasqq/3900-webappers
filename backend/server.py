@@ -1,19 +1,32 @@
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 from pymongo import MongoClient
+from dotenv import load_dotenv
+from helpers import hash_password, verify_password, generate_secret_key, create_token, verify_token
+import os
+
+
+#---------------------------------------------------------------------------------#
+#----------------------------------- APP SETUP -----------------------------------# 
+#---------------------------------------------------------------------------------#
 
 app = Flask(__name__)
 CORS(app)
 
 uri = "mongodb+srv://jacky248199911:iV6Dpj9sm68AQsZy@adaptive-tutorials-clus.zsgje.mongodb.net/?retryWrites=true&w=majority&appName=adaptive-tutorials-cluster"
 client = MongoClient(uri)
+generate_secret_key()
+load_dotenv()
+SECRET_KEY = os.getenv('SECRET_KEY')
 
-# Function to return different database depending on environment 
 def get_db():
     if app.config.get('TESTING'):
         return client['test_db']
     return client['catalyst']
 
+#--------------------------------------------------------------------------------#
+#------------------------------------ ROUTES ------------------------------------# 
+#--------------------------------------------------------------------------------#
 # Test route
 @app.route('/', methods=['GET']) 
 def hello():
@@ -36,7 +49,72 @@ def get_data():
         item['_id'] = str(item['_id'])
     return jsonify(data)
 
-# TODO: Add actual routes 
+@app.route('/api/auth/register', methods=['POST'])
+def register_user():
+    db = get_db()
+    user_data = request.json
+
+    if not user_data:
+        return jsonify({"error": "no data provided"}), 400
+    
+    email = user_data.get('email')
+    name = user_data.get('name')
+    z_id = user_data.get('z_id')
+    user_role = user_data.get('role')
+    password = user_data.get('password')
+
+    if not name or not email or not z_id or not password or not user_role:
+        return jsonify({"error": "missing required fields"}), 400
+
+    existing_user = db.users.find_one({"email": email})
+    if existing_user:
+        return jsonify({"error": "user is already registered"}), 400
+    
+    user_document = {
+        "name": name,
+        "email": email,
+        "z_id": z_id,
+        "role": user_role, 
+        "hashed_password": hash_password(password),
+        "tokens": []
+    }
+
+    result = db.users.insert_one(user_document)
+
+    return jsonify({
+        "user_id": str(result.inserted_id),
+        "message": "user registered successfully"
+    }), 201
+
+@app.route('/api/auth/login', methods=['POST'])
+def user_login():
+    db = get_db()
+    user_credentials = request.json
+
+    if not user_credentials:
+        return jsonify({"error": "no data provided"}), 400
+    
+    email = user_credentials.get('email')
+    password = user_credentials.get('password')
+
+    if not email or not password:
+        return jsonify({"error": "missing required fields"}), 400
+
+    valid_user = db.users.find_one({"email": email})
+    if not valid_user:
+        return jsonify({"error": "invalid email or password"}), 401
+    
+    valid_password = verify_password(password, valid_user.get("hashed_password"))
+    if not valid_password:
+        return jsonify({"error": "invalid email or password"}), 401
+    
+    token = create_token(str(valid_user.get("_id")), SECRET_KEY)
+
+    return jsonify({
+        "token": token,
+        "message": "user login successful"
+    }), 200
+
 
 if __name__ == "__main__":
     app.run(debug=True)
