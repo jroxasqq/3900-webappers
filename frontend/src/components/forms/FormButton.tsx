@@ -24,7 +24,7 @@ const FormButton: React.FC<
           fontWeight: 'bold',
           borderRadius: '0.8em',
           boxShadow: '-5px 5px #d0e2fb',
-          '& :hover': {
+          '&:hover': {
             backgroundColor: 'gray',
           }
         }}

@@ -4,29 +4,49 @@ import { Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
 
 import FormBase from "@/src/components/forms/FormBase";
-import TextInput from "@/src/components/forms/TextInput";
 import FormButton from "@/src/components/forms/FormButton";
 import BackLink from "@/src/components/forms/BackLink";
+import ConfirmCodeInput from "@/src/components/forms/ConfirmCodeInput";
+import { useState } from "react";
 
 const RegisterConfirmation = () => {
+  const [code, setCode] = useState('');
+  const [error, setError] = useState(false);
+
   const router = useRouter();
 
-  const handleConfirm = () => router.push('/login');
+  const handleConfirm = () => {
+    const validCode = code.match('^[0-9]{6}$') != null;
+
+    if (!validCode) {
+      setError(true);
+      return;
+    }
+
+    router.push('/login');
+  }
+
   return (
     <FormBase>
       <BackLink />
       <Typography
         sx={{
           width: '100%',
-          fontSize: '2.5em',
+          fontSize: '2em',
           textAlign: 'left'
         }}
       >
         Enter the 6 digit code sent to <br />
-        <b>z1234567@ad.unsw.edu.au</b>
+        <b>{localStorage.getItem('email')}</b>
       </Typography>
-      <TextInput placeholder='123456' size='2em' />
+      <ConfirmCodeInput setCode={setCode} />
       <FormButton label='CONFIRM' handleClick={handleConfirm} />
+      <Typography
+        sx={{ color: 'red' }}
+        variant='h5'
+      >
+        {error ? 'Enter the 6 digit code' : ''}
+      </Typography>
     </FormBase>
   );
 }

@@ -1,7 +1,8 @@
 import { Box } from "@mui/material";
-import { ReactElement, JSXElementConstructor, ReactNode, ReactPortal, AwaitedReactNode } from "react";
+import { ReactNode } from "react";
 
-const FormBase = (props: { children: string | number | bigint | boolean | ReactElement<any, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode> | null | undefined; }) => {
+// This is the background and styling for the login, register and confirmation pages.
+const FormBase = (props: { children: Iterable<ReactNode> }) => {
   return (
     <Box
       sx={{
