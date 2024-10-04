@@ -5,6 +5,7 @@ import { Accordion, AccordionDetails, AccordionSummary, Box, Typography } from '
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
 import ClassroomCard from "@/src/components/classroomcard/ClassroomCard"
+import Navbar from '@/src/components/navbar/Navbar';
 
 export default function EducatorDashboard() {
   const classrooms = [
@@ -67,10 +68,8 @@ export default function EducatorDashboard() {
 
   return (
     <Box sx={{ backgroundColor: '#F3F5FA', minHeight: '100vh' }}>
-      <Typography>
-        Educator Dashboard
-      </Typography>
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+      <Navbar />
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 , pt: 2 }}>
         {classrooms.filter(x => !x.archived).map(x => (
           <ClassroomCard key={x._id} classroom={x} />
         ))}
