@@ -4,7 +4,7 @@ import React from 'react';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Typography } from '@mui/material'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
-import ClassroomCard from "@/components/classroomcard/ClassroomCard"
+import ClassroomCard from "@/src/components/classroomcard/ClassroomCard"
 
 export default function EducatorDashboard() {
   const classrooms = [
