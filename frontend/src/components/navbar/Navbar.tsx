@@ -1,6 +1,7 @@
 'use client';
 import {
   AppBar,
+  Avatar,
   Box,
   IconButton,
   Menu,
@@ -13,6 +14,7 @@ import NavbarLogo from './NavbarLogo';
 import { AccountCircle } from '@mui/icons-material';
 import LogoutIcon from '@mui/icons-material/Logout';
 import AddIcon from '@mui/icons-material/Add';
+import { deepPurple } from '@mui/material/colors';
 
 const Navbar: React.FC = () => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -33,30 +35,28 @@ const Navbar: React.FC = () => {
     <Box sx={{ flexGrow: 1 }}>
       <AppBar
         position='static'
-        sx={{ px: '30px', bgcolor: '#ffffff', pt: '30px', pb: '10px' }}
+        sx={{ px: '30px', bgcolor: '#ffffff', pt: 1, pb: 1 }}
       >
-        <Toolbar sx={{ justifyContent: 'space-between' }}>
+        <Toolbar sx={{ justifyContent: 'space-between' }} disableGutters>
           <NavbarLogo />
-
           <Box sx={{ display: 'flex' }}>
             <IconButton
-              size='large'
               aria-label='account of current user'
               onClick={handleModal}
-              sx={{ color: '#000000' }}
+              sx={{ color: 'light-grey' }}
             >
-              <AddIcon sx={{ width: '48px', height: '48px' }} />
+              <AddIcon fontSize='large'/>
             </IconButton>
             <div>
               <IconButton
-                size='large'
+                size='small'
                 aria-label='account of current user'
                 aria-controls='menu-appbar'
                 aria-haspopup='true'
                 onClick={handleMenu}
                 sx={{ color: '#000000' }}
               >
-                <AccountCircle sx={{ width: '48px', height: '48px' }} />
+                <Avatar sx={{ bgcolor: deepPurple[500] }}>U</Avatar>
               </IconButton>
               <Menu
                 id='menu-appbar'
@@ -75,10 +75,10 @@ const Navbar: React.FC = () => {
               >
                 <MenuItem onClick={handleClose}>
                   <Box sx={{ display: 'flex' }}>
-                    <AccountCircle sx={{ width: '48px', height: '48px' }} />
+                    <Avatar sx={{ bgcolor: deepPurple[500] }}>U</Avatar>
                     <Box sx={{ ml: '10px' }}>
                       {/* TODO Username & S/E variable */}
-                      <Typography>Username</Typography>
+                      <Typography fontWeight='semi-bold'>Username</Typography>
                       <Typography>Student/Educator</Typography>
                     </Box>
                   </Box>
