@@ -2,7 +2,7 @@ from flask import Flask, jsonify, request
 from flask_cors import CORS
 from pymongo import MongoClient
 from dotenv import load_dotenv
-from helpers import hash_password, verify_password, generate_secret_key, create_token
+from helpers import hash_password, verify_password, generate_secret_key, create_token, verify_token
 import os
 
 
@@ -114,24 +114,6 @@ def user_login():
         "token": token,
         "message": "user login successful"
     }), 200
-    
-
-    
-
-
-
-
-    
-
-    
-
-    
-
-    
-    
-    
-
-
 
 
 if __name__ == "__main__":

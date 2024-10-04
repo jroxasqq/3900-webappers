@@ -51,6 +51,7 @@ class TestUserLogin:
             "name": "John Doe",
             "email": "z1234567@ad.unsw.edu.au",
             "z_id": 1234567,
+            "role": "student",
             "password": "password123"
         }
         client.post('/api/auth/register', json=register_request_body)
@@ -69,6 +70,7 @@ class TestUserLogin:
         register_request_body = {
             "name": "John Doe",
             "email": "z1234567@ad.unsw.edu.au",
+            "role": "student",
             "z_id": 1234567,
             "password": "password123"
         }
@@ -84,6 +86,7 @@ class TestUserLogin:
             "name": "John Doe",
             "email": "z1234567@ad.unsw.edu.au",
             "z_id": 1234567,
+            "role": "student",
             "password": "password123"
         }
         client.post('/api/auth/register', json=register_request_body)
@@ -101,6 +104,7 @@ class TestUserLogin:
             "name": "John Doe",
             "email": "z1234567@ad.unsw.edu.au",
             "z_id": 1234567,
+            "role": "student",
             "password": "password123"
         }
         client.post('/api/auth/register', json=register_request_body)
@@ -119,6 +123,7 @@ class TestUserLogin:
             "name": "John Doe",
             "email": "z1234567@ad.unsw.edu.au",
             "z_id": 1234567,
+            "role": "student",
             "password": "password123"
         }
         client.post('/api/auth/register', json=register_request_body)
