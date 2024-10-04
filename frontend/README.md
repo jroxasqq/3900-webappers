@@ -8,7 +8,13 @@ If you don't have pnpm, install it:
 npm install -g pnpm
 ```
 
-First, run the development server:
+Install node modules:
+
+```bash
+pnpm install
+```
+
+Run the development server:
 
 ```bash
 pnpm dev
