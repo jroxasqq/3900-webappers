@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { Box, Tabs, Tab } from "@mui/material";
-import TutorialsTabPanel from "@/components/classroompage/TutorialsTabPanel";
-import MembersTabPanel from "@/components/classroompage/MembersTabPanel";
+import TutorialsTabPanel from "@/src/components/classroompage/TutorialsTabPanel";
+import MembersTabPanel from "@/src/components/classroompage/MembersTabPanel";
 import { Classroom } from "@/types";
 
 export default function Page({ }: {
