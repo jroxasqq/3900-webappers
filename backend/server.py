@@ -115,6 +115,24 @@ def user_login():
         "message": "user login successful"
     }), 200
 
+@app.route('/api/users/<int:user_id>', methods=['GET'])
+def get_user(user_id):
+    db = get_db()
+    token = request.json.get('token')
+
+    if verify_token(token, SECRET_KEY) is None:
+        return jsonify({"error": "invalid token"}), 401
+    
+    found_user = db.users.find_one({"_id": user_id}, {"hashed_password": 0, "tokens": 0})
+    if not found_user:
+        return jsonify({"error": "user not found"}), 404
+    
+    found_user['_id'] = str(found_user['_id'])
+    return jsonify(found_user), 200
+    
+
+
+    
 
 if __name__ == "__main__":
     app.run(debug=True)
