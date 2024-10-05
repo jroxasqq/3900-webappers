@@ -144,5 +144,33 @@ def get_user_classrooms(user_id):
 
     return jsonify(classroom_list), 200
 
+@app.route('/api/classrooms/join', methods=['PUT'])
+def join_classroom():
+    db = get_db()
+    data = request.json
+    token = data.get('token')
+    join_code = data.get('join_code')
+
+    if not token:
+        return jsonify({"error": "token is missing"}), 400
+    
+    if not join_code:
+        return jsonify({"error": "join_code is missing"}), 400
+
+    payload = verify_token(token, SECRET_KEY)
+    if payload is None:
+        return jsonify({"error": "invalid token"}), 401
+    
+    user_id = payload.get('user_id')
+
+    classroom = db.classrooms.find_one({'join_code': join_code})
+    if classroom:
+        db.classrooms.update_one( {'$addToSet': {'students': user_id}})
+
+        user = db.users.find_one({'_id': user_id})
+        response = {'message': f"{user['name']} joined classroom {classroom['name']} successfully."}
+
+    return jsonify(response)
+
 if __name__ == "__main__":
     app.run(debug=True)
