@@ -26,6 +26,7 @@ const TextInput: React.FC<
     const handleInput: React.FocusEventHandler<HTMLInputElement> = (e) => {
       const input = e.target.value.trim();
       input.match(regex) ? setError(false) : setError(true);
+      setValue(input);
     };
 
     return (
@@ -50,7 +51,6 @@ const TextInput: React.FC<
         }}
         variant='outlined'
         placeholder={placeholder}
-        onChange={(e) => setValue(e.target.value)}
         onBlur={handleInput}
         error={error}
         helperText={error ? errorText : ''}

@@ -6,7 +6,7 @@ const EmailInput = ({ setEmail }: { setEmail: (email: string) => void }) => {
 
   return (
     <TextInput
-      placeholder='z1234567@ad.unsw.edu.au'
+      placeholder='email (z1234567@ad.unsw.edu.au)'
       setValue={setEmail}
       error={error}
       setError={setError}

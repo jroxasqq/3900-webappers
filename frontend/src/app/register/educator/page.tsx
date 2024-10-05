@@ -3,33 +3,62 @@
 import { useState } from "react";
 import { Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
+import axios from "axios";
+
+import config from '@/src/config.json';
 
 import FormBase from "@/src/components/forms/FormBase";
 import BackLink from "@/src/components/forms/BackLink";
 import EmailInput from '@/src/components/forms/EmailInput';
 import PasswordInput from '@/src/components/forms/PasswordInput';
 import FormButton from "@/src/components/forms/FormButton";
+import NameInput from "@/src/components/forms/NameInput";
 
 const EducatorRegistration = () => {
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState(false);
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
 
   const router = useRouter();
 
-  const handleRegister = () => {
+  const handleRegister = async () => {
+    const validName = name.match('.+') != null;
     const validEmail = email.match('^z[1-9][0-9]{6}@ad\.unsw\.edu\.au$') != null;
     const validPassword = password.match('.+') != null;
-    console.log(`${validEmail} ${validPassword}`);
 
     // Invalid email or password, don't login.
-    if (!validEmail || !validPassword) {
-      setError(true);
+    if (!validName || !validEmail || !validPassword) {
+      setErrorMessage('Invalid name, email or password');
       return;
+    } else {
+      setErrorMessage('');
     }
 
-    localStorage.setItem('email', email);
-    router.push('/register/confirmation');
+    // Passwords don't match.
+    if (password != confirmPassword) {
+      setErrorMessage('Passwords do not match');
+      return;
+    } else {
+      setErrorMessage('');
+    }
+
+    const body = {
+      email: email,
+      name: name,
+      z_id: email.slice(0, 8),
+      role: 'educator',
+      password: password
+    };
+
+    try {
+      await axios.post(`${config.BASE_URL}/api/auth/register`, body);
+      localStorage.setItem('email', email);
+      router.push('/register/confirmation');
+    } catch (error: any) {
+      setErrorMessage(error.response.data.error);
+    }
   }
 
   return (
@@ -44,14 +73,16 @@ const EducatorRegistration = () => {
       >
         Register as an educator
       </Typography>
+      <NameInput setName={setName} />
       <EmailInput setEmail={setEmail} />
       <PasswordInput setPassword={setPassword} />
+      <PasswordInput setPassword={setConfirmPassword} placeholder='confirm password' />
       <FormButton label='REGISTER' handleClick={handleRegister} />
       <Typography
         sx={{ color: 'red' }}
         variant='h5'
       >
-        {error ? 'Enter an email and password' : ''}
+        {errorMessage}
       </Typography>
     </FormBase>
   );

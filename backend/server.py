@@ -7,7 +7,7 @@ import os
 
 
 #---------------------------------------------------------------------------------#
-#----------------------------------- APP SETUP -----------------------------------# 
+#----------------------------------- APP SETUP -----------------------------------#
 #---------------------------------------------------------------------------------#
 
 app = Flask(__name__)
@@ -25,14 +25,14 @@ def get_db():
     return client['catalyst']
 
 #--------------------------------------------------------------------------------#
-#------------------------------------ ROUTES ------------------------------------# 
+#------------------------------------ ROUTES ------------------------------------#
 #--------------------------------------------------------------------------------#
 # Test route
-@app.route('/', methods=['GET']) 
+@app.route('/', methods=['GET'])
 def hello():
     return "Hello World", 200
 
-# Testing POST 
+# Testing POST
 @app.route('/add', methods=['POST'])
 def add_data():
     data = request.json
@@ -56,7 +56,7 @@ def register_user():
 
     if not user_data:
         return jsonify({"error": "no data provided"}), 400
-    
+
     email = user_data.get('email')
     name = user_data.get('name')
     z_id = user_data.get('z_id')
@@ -69,12 +69,12 @@ def register_user():
     existing_user = db.users.find_one({"email": email})
     if existing_user:
         return jsonify({"error": "user is already registered"}), 400
-    
+
     user_document = {
         "name": name,
         "email": email,
         "z_id": z_id,
-        "role": user_role, 
+        "role": user_role,
         "hashed_password": hash_password(password),
         "tokens": []
     }
@@ -93,7 +93,7 @@ def user_login():
 
     if not user_credentials:
         return jsonify({"error": "no data provided"}), 400
-    
+
     email = user_credentials.get('email')
     password = user_credentials.get('password')
 
@@ -103,18 +103,19 @@ def user_login():
     valid_user = db.users.find_one({"email": email})
     if not valid_user:
         return jsonify({"error": "invalid email or password"}), 401
-    
+
     valid_password = verify_password(password, valid_user.get("hashed_password"))
     if not valid_password:
         return jsonify({"error": "invalid email or password"}), 401
-    
+
     token = create_token(str(valid_user.get("_id")), SECRET_KEY)
 
     return jsonify({
         "token": token,
-        "message": "user login successful"
+        "message": "user login successful",
+        "role": valid_user.get("role"),
     }), 200
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(port=4000, debug=True)
