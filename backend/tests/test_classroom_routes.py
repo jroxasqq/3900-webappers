@@ -138,6 +138,7 @@ class TestCreateClassroom():
         assert res.status_code == 400
         assert res.get_json()["error"] == "missing required fields"
 
+    # classrooms with the same name, code and term by the same user - error
     def test_classroom_already_exists(self, client):
         register_request_body = {
             "name": "John Doe",
@@ -168,7 +169,7 @@ class TestCreateClassroom():
         assert res.status_code == 400
         assert res.get_json()["error"] == "classroom already exists"
     
-    # Same classrooms are made with different terms - success
+    # Same classroom name and code but different terms by the same user - success
     def test_same_classroom_different_term(self, client):
         register_request_body = {
             "name": "John Doe",
@@ -206,7 +207,7 @@ class TestCreateClassroom():
         assert res.get_json()["message"] == "classroom created successfully"
         assert "classroom_id" in res.get_json()
 
-    # Same classrooms are made but with different eductors - success
+    # classroom with the same name, code and term by different users - success
     def test_same_class_different_educator(self, client):
         user_1 = {
             "name": "John Doe",
