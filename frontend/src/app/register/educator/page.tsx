@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
-import axios from "axios";
+import axios, { AxiosError } from 'axios';
 
 import config from '@/src/config.json';
 
@@ -56,8 +56,9 @@ const EducatorRegistration = () => {
       await axios.post(`${config.BASE_URL}/api/auth/register`, body);
       localStorage.setItem('email', email);
       router.push('/register/confirmation');
-    } catch (error: any) {
-      setErrorMessage(error.response.data.error);
+    } catch (error) {
+      if (error instanceof AxiosError)
+        setErrorMessage(error.response?.data?.error);
     }
   }
 

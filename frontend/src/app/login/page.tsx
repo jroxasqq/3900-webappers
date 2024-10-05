@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Link, Typography } from '@mui/material';
 import { useRouter } from "next/navigation";
-import axios from 'axios';
+import axios, { AxiosError } from 'axios';
 
 import config from '@/src/config.json';
 
@@ -36,8 +36,9 @@ const Login = () => {
 
       // Redirect to different pages based on type of user logged in.
       router.push(`/${res.data.role}`);
-    } catch (error: any) {
-      setErrorMessage(error.response.data.error);
+    } catch (error) {
+      if (error instanceof AxiosError)
+        setErrorMessage(error.response?.data?.error);
     }
   }
 
