@@ -115,6 +115,34 @@ def user_login():
         "message": "user login successful"
     }), 200
 
+@app.route('/api/users/<user_id>/classrooms', methods=['GET'])
+def get_user_classrooms(user_id):
+    db = get_db()
+
+    user = db.users.find_one({'_id': int(user_id)})
+
+    if not user:
+        return jsonify({"error": "user not found"}), 404
+
+    classrooms = db.classrooms.find({
+        '$or': [
+            {'educators': int(user_id)},
+            {'students': int(user_id)}
+        ]
+    })
+
+    classroom_list = []
+    for classroom in classrooms:
+        classroom_list.append({
+            "classroom_id": str(classroom['_id']),
+            "code": classroom['course_code'],
+            "name": classroom['name'],
+            "term": classroom['term'],
+            "colour": classroom['colour'],
+            "archived": classroom['archived']
+        })
+
+    return jsonify(classroom_list), 200
 
 if __name__ == "__main__":
     app.run(debug=True)
