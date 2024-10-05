@@ -52,5 +52,5 @@ def verify_token(token, secret_key):
         return None # invalid token
 
 def generate_join_code():
-    characters = string.ascii_letters + string.digits
-    return ''.join(random.choices(characters, 6))
+    characters = string.ascii_uppercase + string.digits
+    return ''.join(random.choices(characters, k=6))

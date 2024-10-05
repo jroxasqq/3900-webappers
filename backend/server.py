@@ -182,7 +182,7 @@ def create_classroom():
         "educators": creator_id
     }
 
-    found_classroom = db.classrooms.find_one({query})
+    found_classroom = db.classrooms.find_one(query)
     if found_classroom:
         return jsonify({"error": "classroom already exists"}), 400
     
