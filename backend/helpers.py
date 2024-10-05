@@ -3,6 +3,8 @@ import secrets
 import bcrypt
 import datetime
 import jwt
+import string
+import random
 
 # Hash a password
 def hash_password(password):
@@ -49,3 +51,6 @@ def verify_token(token, secret_key):
     except jwt.InvalidTokenError:
         return None # invalid token
 
+def generate_join_code():
+    characters = string.ascii_uppercase + string.digits
+    return ''.join(random.choices(characters, k=6))

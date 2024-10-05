@@ -2,7 +2,7 @@ from flask import Flask, jsonify, request
 from flask_cors import CORS
 from pymongo import MongoClient
 from dotenv import load_dotenv
-from helpers import hash_password, verify_password, generate_secret_key, create_token, verify_token
+from helpers import hash_password, verify_password, generate_secret_key, create_token, verify_token, generate_join_code
 from bson import ObjectId
 import os
 
@@ -146,6 +146,65 @@ def get_user(user_id):
     found_user['_id'] = str(found_user['_id'])
 
     return jsonify(found_user), 200
+
+@app.route('/api/classroom', methods=['POST'])
+def create_classroom():
+    db = get_db()
+
+    # Extract token from Authorization Header
+    auth_header = request.headers.get('Authorization')
+    if auth_header:
+        token = auth_header.split(" ")[1]
+    else:
+        return jsonify({"error": "token is missing"}), 401
+    
+    payload = verify_token(token, SECRET_KEY)
+    if payload is None:
+        return jsonify({"error": "invalid token"}), 401
+    
+    classroom_data = request.json
+    if not classroom_data:
+        return jsonify({"error": "no data provided"}), 400
+    
+    course_code = classroom_data.get('course_code')
+    name = classroom_data.get('name')
+    term = classroom_data.get('term')
+    colour = classroom_data.get('colour')
+    creator_id = payload.get('user_id')
+
+    if not course_code or not name or not term or not colour:
+        return jsonify({"error": "missing required fields"}), 400
+    
+    query = {
+        "name": name, 
+        "course_code": course_code,
+        "term": term,
+        "educators": creator_id
+    }
+
+    found_classroom = db.classrooms.find_one(query)
+    if found_classroom:
+        return jsonify({"error": "classroom already exists"}), 400
+    
+    classroom_document = {
+        "name": name,
+        "course_code": course_code,
+        "term": term,
+        "colour": colour,
+        "instructor_code": generate_join_code(),
+        "join_code": generate_join_code(),
+        "educators": [creator_id],
+        "tutorials": [],
+        "students": [],
+        "archived": False
+    }
+
+    insert = db.classrooms.insert_one(classroom_document)
+
+    return jsonify({
+        "classroom_id": str(insert.inserted_id),
+        "message": "classroom created successfully"
+    }), 201
     
 if __name__ == "__main__":
     app.run(debug=True)
