@@ -112,11 +112,12 @@ def user_login():
     token = create_token(str(valid_user.get("_id")), SECRET_KEY)
 
     return jsonify({
+        "user_id": str(valid_user.get('_id')),
         "token": token,
         "message": "user login successful"
     }), 200
 
-@app.route('/api/users/<user_id>', methods=['GET'])
+@app.route('/api/user/<user_id>', methods=['GET'])
 def get_user(user_id):
     db = get_db()
 
@@ -133,12 +134,12 @@ def get_user(user_id):
 
     # Convert id to ObjectID
     try:
-        user_id = ObjectId(user_id)
+        obj_user_id = ObjectId(user_id)
     except Exception:
         return jsonify({"error": "invalid user ID format"}), 400
     
     # Search DB for user
-    found_user = db.users.find_one({"_id": user_id}, {"hashed_password": 0, "tokens": 0})
+    found_user = db.users.find_one({"_id": obj_user_id}, {"hashed_password": 0, "tokens": 0})
     if not found_user:
         return jsonify({"error": "user not found"}), 404
     
