@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from "react";
 import { Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
 
@@ -7,9 +8,9 @@ import FormBase from "@/src/components/forms/FormBase";
 import FormButton from "@/src/components/forms/FormButton";
 import BackLink from "@/src/components/forms/BackLink";
 import ConfirmCodeInput from "@/src/components/forms/ConfirmCodeInput";
-import { useState } from "react";
 
 const RegisterConfirmation = () => {
+  const email = localStorage.getItem('email');
   const [code, setCode] = useState('');
   const [error, setError] = useState(false);
 
@@ -37,7 +38,7 @@ const RegisterConfirmation = () => {
         }}
       >
         Enter the 6 digit code sent to <br />
-        <b>{localStorage.getItem('email')}</b>
+        <b>{email}</b>
       </Typography>
       <ConfirmCodeInput setCode={setCode} />
       <FormButton label='CONFIRM' handleClick={handleConfirm} />
