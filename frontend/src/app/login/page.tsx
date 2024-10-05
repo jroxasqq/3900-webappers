@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import axios, { AxiosError } from 'axios';
 
 import config from '@/src/config.json';
+import { useAppContext } from '@/src/context';
 
 import FormBase from '@/src/components/forms/FormBase';
 import Logo from '@/src/components/forms/Logo';
@@ -14,6 +15,8 @@ import PasswordInput from '@/src/components/forms/PasswordInput';
 import FormButton from '@/src/components/forms/FormButton';
 
 const Login = () => {
+  const { setToken } = useAppContext();
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
@@ -34,11 +37,15 @@ const Login = () => {
     try {
       const res = await axios.post(`${config.BASE_URL}/api/auth/login`, body);
 
+      // Set token value.
+      setToken(res.data.token);
+
       // Redirect to different pages based on type of user logged in.
       router.push(`/${res.data.role}`);
     } catch (error) {
       if (error instanceof AxiosError)
         setErrorMessage(error.response?.data?.error);
+      console.log(error);
     }
   }
 
