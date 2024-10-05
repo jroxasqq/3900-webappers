@@ -1,4 +1,7 @@
-import pytest 
+import pytest
+from server import SECRET_KEY
+from helpers import create_token 
+
 
 class TestUserRegistration:
     def test_register_success(self, client):
@@ -54,17 +57,19 @@ class TestUserLogin:
             "role": "student",
             "password": "password123"
         }
-        client.post('/api/auth/register', json=register_request_body)
+        register_response = client.post('/api/auth/register', json=register_request_body)
+        expected_id = register_response.get_json()["user_id"]
 
         login_request_body = {
             "email": "z1234567@ad.unsw.edu.au",
             "password": "password123"
         }
-        response = client.post('/api/auth/login', json=login_request_body)
+        login_response = client.post('/api/auth/login', json=login_request_body)
 
-        assert response.status_code == 200
-        assert response.get_json()["message"] == "user login successful"
-        assert "token" in response.get_json()
+        assert login_response.status_code == 200
+        assert login_response.get_json()["user_id"] == expected_id
+        assert login_response.get_json()["message"] == "user login successful"
+        assert "token" in login_response.get_json()
     
     def test_login_missing_request_body(self, client):
         register_request_body = {
@@ -137,3 +142,149 @@ class TestUserLogin:
         assert response.status_code == 401
         assert response.get_json()["error"] == "invalid email or password"
     
+class TestGetUser:
+    def test_get_user_success(self, client):
+        register_request_body = {
+            "name": "John Doe",
+            "email": "z1234567@ad.unsw.edu.au",
+            "z_id": 1234567,
+            "role": "student",
+            "password": "password123"
+        }
+        client.post('/api/auth/register', json=register_request_body)
+
+        login_request_body = {
+            "email": "z1234567@ad.unsw.edu.au",
+            "password": "password123"
+        }
+        login_response = client.post('/api/auth/login', json=login_request_body)
+        user_id = login_response.get_json()['user_id']
+        token = login_response.get_json()['token']
+
+        res = client.get(f'/api/user/{user_id}', headers={'Authorization': f'Bearer {token}'})
+
+        assert res.status_code == 200
+        assert res.get_json()['_id'] == user_id
+        assert res.get_json()['name'] == 'John Doe'
+        assert res.get_json()['email'] == 'z1234567@ad.unsw.edu.au'
+        assert res.get_json()['z_id'] == 1234567
+        assert res.get_json()['role'] == 'student'
+        
+    def test_get_user_token_missing(self, client):
+        register_request_body = {
+            "name": "John Doe",
+            "email": "z1234567@ad.unsw.edu.au",
+            "z_id": 1234567,
+            "role": "student",
+            "password": "password123"
+        }
+        client.post('/api/auth/register', json=register_request_body)
+
+        login_request_body = {
+            "email": "z1234567@ad.unsw.edu.au",
+            "password": "password123"
+        }
+        login_response = client.post('/api/auth/login', json=login_request_body)
+        user_id = login_response.get_json()['user_id']
+        token = login_response.get_json()['token']
+
+        res = client.get(f'/api/user/{user_id}')
+
+        assert res.status_code == 401
+        assert res.get_json()["error"] == "token is missing"
+    
+    def test_get_user_invalid_token(self, client):
+        register_request_body = {
+            "name": "John Doe",
+            "email": "z1234567@ad.unsw.edu.au",
+            "z_id": 1234567,
+            "role": "student",
+            "password": "password123"
+        }
+        client.post('/api/auth/register', json=register_request_body)
+
+        login_request_body = {
+            "email": "z1234567@ad.unsw.edu.au",
+            "password": "password123"
+        }
+        login_response = client.post('/api/auth/login', json=login_request_body)
+        user_id = login_response.get_json()['user_id']
+        invalid_token = login_response.get_json()['token'] + 'invalid'
+
+        res = client.get(f'/api/user/{user_id}', headers={'Authorization': f'Bearer {invalid_token}'})
+
+        assert res.status_code == 401
+        assert res.get_json()["error"] == "invalid token"
+
+    def test_get_user_token_expired(self, client):
+        register_request_body = {
+            "name": "John Doe",
+            "email": "z1234567@ad.unsw.edu.au",
+            "z_id": 1234567,
+            "role": "student",
+            "password": "password123"
+        }
+        client.post('/api/auth/register', json=register_request_body)
+
+        login_request_body = {
+            "email": "z1234567@ad.unsw.edu.au",
+            "password": "password123"
+        }
+        login_response = client.post('/api/auth/login', json=login_request_body)
+
+        user_id = login_response.get_json()['user_id']
+        expired_token = create_token(user_id, SECRET_KEY, -1)
+
+        res = client.get(f'/api/user/{user_id}', headers={'Authorization': f'Bearer {expired_token}'})
+
+        assert res.status_code == 401
+        assert res.get_json()["error"] == "invalid token"
+
+    
+    def test_get_user_invalid_id_format(self, client):
+        register_request_body = {
+            "name": "John Doe",
+            "email": "z1234567@ad.unsw.edu.au",
+            "z_id": 1234567,
+            "role": "student",
+            "password": "password123"
+        }
+        client.post('/api/auth/register', json=register_request_body)
+
+        login_request_body = {
+            "email": "z1234567@ad.unsw.edu.au",
+            "password": "password123"
+        }
+        login_response = client.post('/api/auth/login', json=login_request_body)
+        
+        invalid_user_id = 'z1234567'
+        token = login_response.get_json()['token']
+        
+        res = client.get(f'/api/user/{invalid_user_id}', headers={'Authorization': f'Bearer {token}'})
+
+        assert res.status_code == 400
+        assert res.get_json()["error"] == "invalid user ID format"
+
+    def test_get_user_not_found(self, client):
+        register_request_body = {
+            "name": "John Doe",
+            "email": "z1234567@ad.unsw.edu.au",
+            "z_id": 1234567,
+            "role": "student",
+            "password": "password123"
+        }
+        client.post('/api/auth/register', json=register_request_body)
+
+        login_request_body = {
+            "email": "z1234567@ad.unsw.edu.au",
+            "password": "password123"
+        }
+        login_response = client.post('/api/auth/login', json=login_request_body)
+        
+        nonexistent_user = ''.join(reversed(login_response.get_json()['user_id'])) # reverse the id
+        token = login_response.get_json()['token']
+        
+        res = client.get(f'/api/user/{nonexistent_user}', headers={'Authorization': f'Bearer {token}'})
+
+        assert res.status_code == 404
+        assert res.get_json()["error"] == "user not found"

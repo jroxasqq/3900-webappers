@@ -3,6 +3,7 @@ from flask_cors import CORS
 from pymongo import MongoClient
 from dotenv import load_dotenv
 from helpers import hash_password, verify_password, generate_secret_key, create_token, verify_token
+from bson import ObjectId
 import os
 
 
@@ -111,10 +112,40 @@ def user_login():
     token = create_token(str(valid_user.get("_id")), SECRET_KEY)
 
     return jsonify({
+        "user_id": str(valid_user.get('_id')),
         "token": token,
         "message": "user login successful"
     }), 200
 
+@app.route('/api/user/<user_id>', methods=['GET'])
+def get_user(user_id):
+    db = get_db()
 
+    # Extract token from Authorization Header
+    auth_header = request.headers.get('Authorization')
+    if auth_header:
+        token = auth_header.split(" ")[1]
+    else:
+        return jsonify({"error": "token is missing"}), 401
+
+    # Verify token
+    if verify_token(token, SECRET_KEY) is None:
+        return jsonify({"error": "invalid token"}), 401
+
+    # Convert id to ObjectID
+    try:
+        obj_user_id = ObjectId(user_id)
+    except Exception:
+        return jsonify({"error": "invalid user ID format"}), 400
+    
+    # Search DB for user
+    found_user = db.users.find_one({"_id": obj_user_id}, {"hashed_password": 0, "tokens": 0})
+    if not found_user:
+        return jsonify({"error": "user not found"}), 404
+    
+    found_user['_id'] = str(found_user['_id'])
+
+    return jsonify(found_user), 200
+    
 if __name__ == "__main__":
     app.run(debug=True)
