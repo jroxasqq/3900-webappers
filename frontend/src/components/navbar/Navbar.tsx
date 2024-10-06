@@ -36,6 +36,7 @@ const Navbar: React.FC = () => {
       <AppBar
         position='static'
         sx={{ px: '30px', bgcolor: '#ffffff', pt: 1, pb: 1 }}
+        elevation={0}
       >
         <Toolbar sx={{ justifyContent: 'space-between' }} disableGutters>
           <NavbarLogo />

@@ -5,6 +5,7 @@ import { Box, Tabs, Tab } from "@mui/material";
 import TutorialsTabPanel from "@/src/components/classroompage/TutorialsTabPanel";
 import MembersTabPanel from "@/src/components/classroompage/MembersTabPanel";
 import { Classroom } from "@/types";
+import Navbar from "@/src/components/navbar/Navbar";
 
 export default function Page({ }: {
     params: { classroomId: string };
@@ -37,8 +38,9 @@ export default function Page({ }: {
         minHeight: '100vh' ,
       }}
     >
-      <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
-        <Tabs value={tab} onChange={handleChangeTab} aria-label="basic tabs example" centered>
+      <Box sx={{ backgroundColor: 'white' }}>
+        <Navbar/>
+        <Tabs value={tab} onChange={handleChangeTab} centered>
           <Tab label="Tutorials" value="Tutorials" />
           <Tab label="Members" value="Members" />
         </Tabs>
