@@ -1,6 +1,6 @@
 import { TextField } from "@mui/material";
 
-// A text field that uses regex for validity checking
+// a text field that uses regex for validity checking
 const RegexTextField: React.FC<{
   label: string;
   value: string;
@@ -20,12 +20,9 @@ const RegexTextField: React.FC<{
   helperText,
   errorText,
 }) => {
-  const handleInput: React.ChangeEventHandler<HTMLInputElement> = (e) => {
-    const inputValue = e.target.value.toUpperCase();
-    setValue(inputValue);
-
-    // Validate input against the regex
-    if (inputValue.match(regex)) {
+  const handleInput: React.FocusEventHandler<HTMLInputElement> = (e) => {
+    setValue(e.target.value);
+    if (e.target.value.match(regex)) {
       setError(false);
     } else {
       setError(true);
@@ -36,9 +33,9 @@ const RegexTextField: React.FC<{
     <TextField
       label={label}
       variant="outlined"
-      value={value}
+      defaultValue={value}
       error={error}
-      onChange={handleInput}
+      onBlur={handleInput}
       helperText={error ? errorText : helperText}
     />
   );
