@@ -11,12 +11,13 @@ import {
 } from '@mui/material';
 import React, { useState } from 'react';
 import NavbarLogo from './NavbarLogo';
-import { AccountCircle } from '@mui/icons-material';
 import LogoutIcon from '@mui/icons-material/Logout';
 import AddIcon from '@mui/icons-material/Add';
 import { deepPurple } from '@mui/material/colors';
 
-const Navbar: React.FC = () => {
+const Navbar: React.FC<{
+  openPlusModal: () => void,
+}> = ({ openPlusModal }) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 
   const handleMenu = (event: React.MouseEvent<HTMLElement>) => {
@@ -27,22 +28,19 @@ const Navbar: React.FC = () => {
     setAnchorEl(null);
   };
 
-  const handleModal = () => {
-    console.log('Insert add logic');
-  };
-
   return (
     <Box sx={{ flexGrow: 1 }}>
       <AppBar
         position='static'
         sx={{ px: '30px', bgcolor: '#ffffff', pt: 1, pb: 1 }}
+        elevation={0}
       >
         <Toolbar sx={{ justifyContent: 'space-between' }} disableGutters>
           <NavbarLogo />
           <Box sx={{ display: 'flex' }}>
             <IconButton
               aria-label='account of current user'
-              onClick={handleModal}
+              onClick={openPlusModal}
               sx={{ color: 'light-grey' }}
             >
               <AddIcon fontSize='large'/>

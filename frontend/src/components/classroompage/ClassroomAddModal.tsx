@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { ClassroomSummary } from "@/types";
 import { Box, Button, Modal, Typography } from "@mui/material";
 import RegexTextField from "../RegexTextField";
+import ClassroomCreateModal from "./ClassroomCreateModal";
 
 const style = {
   position: 'absolute' as 'absolute',
@@ -29,51 +29,56 @@ const ClassroomArchiveModal: React.FC<{
   const joinClassroom = () => {
     // TODO: make API call to join classroom
   }
-  
+
+  const [createOpen, setCreateOpen] = useState(false);
+
   const openCreateForm = () => {
-    // TODO: make api call
+    setCreateOpen(true);
     closeModal();
   }
 
   return (
-    <Modal
-      open={open}
-      onClose={closeModal}
-      aria-labelledby="modal-modal-title"
-      aria-describedby="modal-modal-description"
-    >
-      <Box sx={style}>
-        <Typography variant="h5">
-          Join a classroom
-        </Typography>
-        <RegexTextField
-          label="Join Code"
-          value={joinCode}
-          setValue={setJoinCode}
-          error={joinCodeError}
-          setError={setJoinCodeError}
-          regex={/^[A-Z0-9]{6}$/}
-          helperText=""
-          errorText="Must be 6 characters"
-        />
-        <Button 
-          variant="contained"
-          disabled={joinCodeError}
-          onClick={joinClassroom}
-        >
-          Join
-        </Button>
-        <Typography variant="subtitle1" sx={{ textAlign: 'center' }}>
-          or create a new one
-        </Typography>
-        <Button
-          variant="contained"
-          onClick={openCreateForm}
-        >
-          Create
-        </Button>
-      </Box>
-    </Modal>
+    <Box>
+      <Modal
+        open={open}
+        onClose={closeModal}
+        aria-labelledby="modal-modal-title"
+        aria-describedby="modal-modal-description"
+      >
+        <Box sx={style}>
+          <Typography variant="h5">
+            Join a classroom
+          </Typography>
+          <RegexTextField
+            label="Join Code"
+            value={joinCode}
+            setValue={setJoinCode}
+            error={joinCodeError}
+            setError={setJoinCodeError}
+            regex={/^[A-Z0-9]{6}$/}
+            helperText=""
+            errorText="Must be 6 characters"
+          />
+          <Button 
+            variant="contained"
+            disabled={joinCodeError}
+            onClick={joinClassroom}
+          >
+            Join
+          </Button>
+          <Typography variant="subtitle1" sx={{ textAlign: 'center' }}>
+            or create a new one
+          </Typography>
+          <Button
+            variant="contained"
+            onClick={openCreateForm}
+          >
+            Create
+          </Button>
+        </Box>
+      </Modal>
+      <ClassroomCreateModal open={createOpen} closeModal={() => setCreateOpen(false)} />
+    </Box>
   )
 }
 

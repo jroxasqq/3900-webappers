@@ -2,6 +2,9 @@ import React, { useEffect, useState } from 'react'
 import { Box, Button, FormControl, Modal, Typography } from '@mui/material'
 import { MuiColorInput } from 'mui-color-input'
 import RegexTextField from '../RegexTextField';
+import axios, { AxiosError } from 'axios';
+import config from '@/src/config.json';
+import { useAppContext } from '@/src/context';
 
 const style = {
   position: 'absolute' as 'absolute',
@@ -37,9 +40,18 @@ const ClassroomCreateModal: React.FC<{
       setEmptyForm(false);
     }
   }, [courseCode, name, term]);
+  const { token } = useAppContext();
 
-  const createClassroom = () => {
-    // TODO: replace with api calls or useContext
+  const createClassroom = async () => {
+    const body = { course_code: courseCode, name, term, colour };
+    try {
+      const res = await axios.post(`${config.BASE_URL}/api/auth/login`, body, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+
+    } catch (error) {
+      console.log(error);
+    }
     closeModal();
   }
 

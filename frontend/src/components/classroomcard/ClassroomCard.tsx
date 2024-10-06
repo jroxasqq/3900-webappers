@@ -25,11 +25,12 @@ const ClassroomCard : React.FC<{
   };
 
   // TODO: get user from local storage to see if they are a student, if they are, change menu accordingly
+  const role = "educator";
 
   return (
     <Box>
       <Card
-        onClick={() => router.push(`/classroom/${classroom._id}`)}
+        onClick={() => router.push(`${role}/classroom/${classroom._id}`)}
         sx={{ marginLeft: 1, marginBottom: 1, width: '23vw' }}
       >
         <CardHeader
