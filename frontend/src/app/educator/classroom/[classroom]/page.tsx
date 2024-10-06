@@ -6,7 +6,6 @@ import TutorialsTabPanel from "@/src/components/classroompage/TutorialsTabPanel"
 import MembersTabPanel from "@/src/components/classroompage/MembersTabPanel";
 import { Classroom } from "@/types";
 import Navbar from "@/src/components/navbar/Navbar";
-import ClassroomAddModal from "@/src/components/classroompage/ClassroomAddModal";
 
 export default function Page({ }: {
     params: { classroomId: string };
@@ -39,7 +38,7 @@ export default function Page({ }: {
       }}
     >
       <Box sx={{ backgroundColor: 'white' }}>
-        <Navbar openAddModal={() => {}} />
+        <Navbar openPlusModal={() => {}} />
         <Tabs value={tab} onChange={handleChangeTab} centered>
           <Tab label="Tutorials" value="Tutorials" />
           <Tab label="Members" value="Members" />
