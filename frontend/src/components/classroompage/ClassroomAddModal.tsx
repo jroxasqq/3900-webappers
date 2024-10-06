@@ -4,7 +4,7 @@ import RegexTextField from "../RegexTextField";
 import ClassroomCreateModal from "./ClassroomCreateModal";
 
 const style = {
-  position: "absolute" as "absolute",
+  position: "absolute" as const,
   top: "50%",
   left: "50%",
   transform: "translate(-50%, -50%)",
@@ -53,7 +53,7 @@ const ClassroomArchiveModal: React.FC<{
           <RegexTextField
             label="Join Code"
             value={joinCode}
-            setValue={setJoinCode}
+            setValue={(value) => setJoinCode(value.toUpperCase())}
             error={joinCodeError}
             setError={setJoinCodeError}
             regex={/^[A-Z0-9]{6}$/}

@@ -1,16 +1,24 @@
-import React, { useState } from 'react'
-import { Box, Card, CardActionArea, CardContent, CardHeader, IconButton, Menu, MenuItem, Typography } from '@mui/material'
-import MoreVertIcon from '@mui/icons-material/MoreVert'
+import React, { useState } from "react";
+import {
+  Box,
+  Card,
+  CardActionArea,
+  CardContent,
+  CardHeader,
+  IconButton,
+  Typography,
+} from "@mui/material";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
 
-import { ClassroomSummary } from '@/types'
+import { ClassroomSummary } from "@/types";
 
-import ClassroomCardMenu from './ClassroomCardMenu'
-import ClassroomArchivedCardMenu from './ClassroomArchivedCardMenu'
-import { useRouter } from 'next/navigation'
+import ClassroomCardMenu from "./ClassroomCardMenu";
+import ClassroomArchivedCardMenu from "./ClassroomArchivedCardMenu";
+import { useRouter } from "next/navigation";
 
 // A component that displays information for a classroom
-const ClassroomCard : React.FC<{
-    classroom: ClassroomSummary;
+const ClassroomCard: React.FC<{
+  classroom: ClassroomSummary;
 }> = ({ classroom }) => {
   const router = useRouter();
 
@@ -31,42 +39,51 @@ const ClassroomCard : React.FC<{
     <Box>
       <Card
         onClick={() => router.push(`${role}/classroom/${classroom._id}`)}
-        sx={{ marginLeft: 1, marginBottom: 1, width: '23vw' }}
+        sx={{ marginLeft: 1, marginBottom: 1, width: "23vw" }}
       >
         <CardHeader
           action={
-          <IconButton aria-label="settings" onClick={openMenu}>
-              <MoreVertIcon style={{ color: 'white' }}/>
-          </IconButton>
+            <IconButton aria-label="settings" onClick={openMenu}>
+              <MoreVertIcon style={{ color: "white" }} />
+            </IconButton>
           }
           sx={{
-              backgroundColor: `${classroom.colour}`,
-              height: 120
+            backgroundColor: `${classroom.colour}`,
+            height: 120,
           }}
         />
         <CardActionArea>
-          <Box sx={{ width: '40vw', height: '130'}}>
-          </Box>
+          <Box sx={{ width: "40vw", height: "130" }}></Box>
           <CardContent>
-            <Typography variant='subtitle1' component='div'>
+            <Typography variant="subtitle1" component="div">
               {classroom.course_code}
             </Typography>
-            <Typography variant='subtitle2' component='div'>
+            <Typography variant="subtitle2" component="div">
               {classroom.name}
             </Typography>
-            <Typography variant='subtitle2' component='div'>
+            <Typography variant="subtitle2" component="div">
               {classroom.term}
             </Typography>
           </CardContent>
         </CardActionArea>
       </Card>
-      { classroom.archived
-        ? <ClassroomArchivedCardMenu classroom={classroom} menu={menu} open={open} closeMenu={closeMenu} />
-        : <ClassroomCardMenu classroom={classroom} menu={menu} open={open} closeMenu={closeMenu} />
-      }
-      
+      {classroom.archived ? (
+        <ClassroomArchivedCardMenu
+          classroom={classroom}
+          menu={menu}
+          open={open}
+          closeMenu={closeMenu}
+        />
+      ) : (
+        <ClassroomCardMenu
+          classroom={classroom}
+          menu={menu}
+          open={open}
+          closeMenu={closeMenu}
+        />
+      )}
     </Box>
-  )
-}
+  );
+};
 
-export default ClassroomCard
+export default ClassroomCard;
