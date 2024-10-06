@@ -172,5 +172,39 @@ def join_classroom():
 
     return jsonify(response)
 
+@app.route('/api/classrooms/remove_users/<classroom_id>', methods=['DELETE'])
+def remove_users(classroom_id):
+    db = get_db()
+    data = request.json
+    user_ids = data.get('user_ids', [])
+    invalid_ids = []
+    removed_ids = []
+
+    for user_id in user_ids:
+        user = db.users.find_one({'_id': int(user_id)})
+        if not user:
+            invalid_ids.append(user_id)
+        else:
+            db.classrooms.update_one(
+                {'_id': int(classroom_id)},
+                {'$pull': {'students': user_id}},
+                # {'$pull': {'educators': user_id}}
+            )
+            removed_ids.append(user_id)
+
+    # response = {}
+
+    # if removed_ids:
+    #     response['message'] = f"Users {removed_ids} removed successfully."
+
+    # if invalid_ids:
+    #     response['error'] = f"Invalid user IDs: {invalid_ids}"
+
+    # return jsonify(response)
+    if invalid_ids:
+        return jsonify({"error": f"Invalid user IDs: {invalid_ids}"}), 400
+
+    return jsonify({"message": "Users removed successfully"}), 200
+
 if __name__ == "__main__":
     app.run(debug=True)
