@@ -165,7 +165,10 @@ def join_classroom():
 
     classroom = db.classrooms.find_one({'join_code': join_code})
     if classroom:
-        db.classrooms.update_one( {'$addToSet': {'students': user_id}})
+        db.classrooms.update_one(
+            {'_id': classroom['_id']},
+            {'$addToSet': {'students': user_id}}
+        )
 
         user = db.users.find_one({'_id': user_id})
         response = {'message': f"{user['name']} joined classroom {classroom['name']} successfully."}
