@@ -2,12 +2,13 @@ from flask import Flask, jsonify, request
 from flask_cors import CORS
 from pymongo import MongoClient
 from dotenv import load_dotenv
-from helpers import hash_password, verify_password, generate_secret_key, create_token, verify_token
+from helpers import hash_password, verify_password, generate_secret_key, create_token, verify_token, generate_join_code
+from bson import ObjectId
 import os
 
 
 #---------------------------------------------------------------------------------#
-#----------------------------------- APP SETUP -----------------------------------# 
+#----------------------------------- APP SETUP -----------------------------------#
 #---------------------------------------------------------------------------------#
 
 app = Flask(__name__)
@@ -25,14 +26,14 @@ def get_db():
     return client['catalyst']
 
 #--------------------------------------------------------------------------------#
-#------------------------------------ ROUTES ------------------------------------# 
+#------------------------------------ ROUTES ------------------------------------#
 #--------------------------------------------------------------------------------#
 # Test route
-@app.route('/', methods=['GET']) 
+@app.route('/', methods=['GET'])
 def hello():
     return "Hello World", 200
 
-# Testing POST 
+# Testing POST
 @app.route('/add', methods=['POST'])
 def add_data():
     data = request.json
@@ -56,7 +57,7 @@ def register_user():
 
     if not user_data:
         return jsonify({"error": "no data provided"}), 400
-    
+
     email = user_data.get('email')
     name = user_data.get('name')
     z_id = user_data.get('z_id')
@@ -69,12 +70,12 @@ def register_user():
     existing_user = db.users.find_one({"email": email})
     if existing_user:
         return jsonify({"error": "user is already registered"}), 400
-    
+
     user_document = {
         "name": name,
         "email": email,
         "z_id": z_id,
-        "role": user_role, 
+        "role": user_role,
         "hashed_password": hash_password(password),
         "tokens": []
     }
@@ -93,7 +94,7 @@ def user_login():
 
     if not user_credentials:
         return jsonify({"error": "no data provided"}), 400
-    
+
     email = user_credentials.get('email')
     password = user_credentials.get('password')
 
@@ -103,18 +104,108 @@ def user_login():
     valid_user = db.users.find_one({"email": email})
     if not valid_user:
         return jsonify({"error": "invalid email or password"}), 401
-    
+
     valid_password = verify_password(password, valid_user.get("hashed_password"))
     if not valid_password:
         return jsonify({"error": "invalid email or password"}), 401
-    
+
     token = create_token(str(valid_user.get("_id")), SECRET_KEY)
 
     return jsonify({
+        "user_id": str(valid_user.get('_id')),
         "token": token,
-        "message": "user login successful"
+        "message": "user login successful",
+        "role": valid_user.get("role"),
     }), 200
 
+@app.route('/api/user/<user_id>', methods=['GET'])
+def get_user(user_id):
+    db = get_db()
 
+    # Extract token from Authorization Header
+    auth_header = request.headers.get('Authorization')
+    if auth_header:
+        token = auth_header.split(" ")[1]
+    else:
+        return jsonify({"error": "token is missing"}), 401
+
+    # Verify token
+    if verify_token(token, SECRET_KEY) is None:
+        return jsonify({"error": "invalid token"}), 401
+
+    # Convert id to ObjectID
+    try:
+        obj_user_id = ObjectId(user_id)
+    except Exception:
+        return jsonify({"error": "invalid user ID format"}), 400
+    
+    # Search DB for user
+    found_user = db.users.find_one({"_id": obj_user_id}, {"hashed_password": 0, "tokens": 0})
+    if not found_user:
+        return jsonify({"error": "user not found"}), 404
+    
+    found_user['_id'] = str(found_user['_id'])
+
+    return jsonify(found_user), 200
+
+@app.route('/api/classroom', methods=['POST'])
+def create_classroom():
+    db = get_db()
+
+    # Extract token from Authorization Header
+    auth_header = request.headers.get('Authorization')
+    if auth_header:
+        token = auth_header.split(" ")[1]
+    else:
+        return jsonify({"error": "token is missing"}), 401
+    
+    payload = verify_token(token, SECRET_KEY)
+    if payload is None:
+        return jsonify({"error": "invalid token"}), 401
+    
+    classroom_data = request.json
+    if not classroom_data:
+        return jsonify({"error": "no data provided"}), 400
+    
+    course_code = classroom_data.get('course_code')
+    name = classroom_data.get('name')
+    term = classroom_data.get('term')
+    colour = classroom_data.get('colour')
+    creator_id = payload.get('user_id')
+
+    if not course_code or not name or not term or not colour:
+        return jsonify({"error": "missing required fields"}), 400
+    
+    query = {
+        "name": name, 
+        "course_code": course_code,
+        "term": term,
+        "educators": creator_id
+    }
+
+    found_classroom = db.classrooms.find_one(query)
+    if found_classroom:
+        return jsonify({"error": "classroom already exists"}), 400
+    
+    classroom_document = {
+        "name": name,
+        "course_code": course_code,
+        "term": term,
+        "colour": colour,
+        "instructor_code": generate_join_code(),
+        "join_code": generate_join_code(),
+        "educators": [creator_id],
+        "tutorials": [],
+        "students": [],
+        "archived": False
+    }
+
+    insert = db.classrooms.insert_one(classroom_document)
+
+    return jsonify({
+        "classroom_id": str(insert.inserted_id),
+        "message": "classroom created successfully"
+    }), 201
+    
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(port=4000, debug=True)

@@ -3,6 +3,8 @@ import secrets
 import bcrypt
 import datetime
 import jwt
+import string
+import random
 
 # Hash a password
 def hash_password(password):
@@ -27,8 +29,8 @@ def generate_secret_key():
                 f.write(f'SECRET_KEY={secret_key}\n')
 
 # create JWT token
-def create_token(user_id, secret_key):
-    expiration_time = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=1) # expires after 1 day (can change)
+def create_token(user_id, secret_key, time_to_expire=3600):
+    expiration_time = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(seconds=time_to_expire) # expires after 1 day (can change)
 
     payload = {
         "user_id": user_id,
@@ -49,3 +51,6 @@ def verify_token(token, secret_key):
     except jwt.InvalidTokenError:
         return None # invalid token
 
+def generate_join_code():
+    characters = string.ascii_uppercase + string.digits
+    return ''.join(random.choices(characters, k=6))
