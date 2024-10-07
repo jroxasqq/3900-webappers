@@ -1,3 +1,4 @@
+import { useAppContext } from "@/src/context";
 import { ClassroomSummary } from "@/types";
 import { Box, Button, Modal, Typography } from "@mui/material";
 
@@ -18,8 +19,11 @@ const ClassroomDeleteModal: React.FC<{
   open: boolean,
   closeModal: () => void,
 }> = ({ classroom, open, closeModal }) => {
+  const { classrooms, setClassrooms } = useAppContext();
+
   const deleteClassroom = () => {
     // TODO: make api call
+    setClassrooms(classrooms.filter((x: ClassroomSummary) => x.classroom_id !== classroom.classroom_id));
     closeModal();
   }
 
@@ -38,7 +42,7 @@ const ClassroomDeleteModal: React.FC<{
         <Typography variant="subtitle1">
           Are you sure you want to delete
           <br/>
-          {classroom.course_code} {classroom.name} - {classroom.term}?
+          {classroom.code} {classroom.name} - {classroom.term}?
         </Typography>
         <br/>
         <Typography variant="subtitle1">

@@ -38,7 +38,7 @@ export default function Page({ }: {
       }}
     >
       <Box sx={{ backgroundColor: 'white' }}>
-        <Navbar openPlusModal={() => {}} />
+        <Navbar openPlusModal={() => {}} headerText={`${classroom.course_code} ${classroom.name} ${classroom.term}`}/>
         <Tabs value={tab} onChange={handleChangeTab} centered>
           <Tab label="Tutorials" value="Tutorials" />
           <Tab label="Members" value="Members" />

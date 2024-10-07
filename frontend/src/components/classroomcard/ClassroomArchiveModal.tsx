@@ -1,3 +1,4 @@
+import { useAppContext } from "@/src/context";
 import { ClassroomSummary } from "@/types";
 import { Box, Button, Modal, Typography } from "@mui/material";
 
@@ -18,9 +19,12 @@ const ClassroomArchiveModal: React.FC<{
   open: boolean,
   closeModal: () => void,
 }> = ({ classroom, open, closeModal }) => {
+  const { classrooms, setClassrooms } = useAppContext();
+
   const archiveClassroom = () => {
     // TODO: make api call
-    classroom.archived = true; // TODO: replace with api call and set state in context or use router.refresh
+    classroom.archived = true;
+    setClassrooms([...classrooms]);
     closeModal();
   }
 
@@ -39,7 +43,7 @@ const ClassroomArchiveModal: React.FC<{
         <Typography variant="subtitle1">
           Are you sure you want to archive
           <br/>
-          {classroom.course_code} {classroom.name} - {classroom.term}?
+          {classroom.code} {classroom.name} - {classroom.term}?
         </Typography>
         <br/>
         <Typography variant="subtitle1">

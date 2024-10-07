@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Box, Card, CardActionArea, CardContent, CardHeader, IconButton, Menu, MenuItem, Typography } from '@mui/material'
 import MoreVertIcon from '@mui/icons-material/MoreVert'
 
@@ -7,6 +7,8 @@ import { ClassroomSummary } from '@/types'
 import ClassroomCardMenu from './ClassroomCardMenu'
 import ClassroomArchivedCardMenu from './ClassroomArchivedCardMenu'
 import { useRouter } from 'next/navigation'
+import axios from 'axios'
+import config from '@/src/config.json';
 
 // A component that displays information for a classroom
 const ClassroomCard : React.FC<{
@@ -24,13 +26,31 @@ const ClassroomCard : React.FC<{
     setMenu(null);
   };
 
-  // TODO: get user from local storage to see if they are a student, if they are, change menu accordingly
-  const role = "educator";
+  const [role, setRole] = useState('');
+
+  useEffect(() => {
+    // fetch user info for modal
+    const fetchUser = async () => {
+      try {
+        const token = localStorage.getItem('token');
+        const userId = localStorage.getItem('userId');
+
+        const res = await axios.get(`${config.BASE_URL}/api/user/${userId}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        setRole(res.data.role);
+
+      } catch (error) {
+        console.log(error);
+      }
+    }
+    fetchUser();
+  }, []);
 
   return (
     <Box>
       <Card
-        onClick={() => router.push(`${role}/classroom/${classroom._id}`)}
+        onClick={() => router.push(`${role}/classroom/${classroom.classroom_id}`)}
         sx={{ marginLeft: 1, marginBottom: 1, width: '23vw' }}
       >
         <CardHeader
@@ -49,7 +69,7 @@ const ClassroomCard : React.FC<{
           </Box>
           <CardContent>
             <Typography variant='subtitle1' component='div'>
-              {classroom.course_code}
+              {classroom.code}
             </Typography>
             <Typography variant='subtitle2' component='div'>
               {classroom.name}

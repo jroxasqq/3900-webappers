@@ -1,6 +1,7 @@
 import React from 'react'
 import { Menu, MenuItem } from '@mui/material'
 import { ClassroomSummary } from '@/types'
+import { useAppContext } from '@/src/context'
 
 // A menu component for archived classrooms
 const ClassroomArchivedCardMenu : React.FC<{
@@ -9,10 +10,12 @@ const ClassroomArchivedCardMenu : React.FC<{
     open: boolean,
     closeMenu: () => void,
 }> = ({ classroom, menu, open, closeMenu }) => {
+  const { classrooms, setClassrooms } = useAppContext();
+
   const unarchiveClassroom = () => {
-    // TODO: replace with api call or setState
+    // TODO: make api call
     classroom.archived = false;
-    console.log("hello");
+    setClassrooms([...classrooms]);
   }
 
   return (
