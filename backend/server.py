@@ -245,6 +245,30 @@ def user_logout():
 def confirm_user(user_id):
     db = get_db()
 
+    # Convert id to ObjectID
+    try:
+        obj_user_id = ObjectId(user_id)
+    except Exception:
+        return jsonify({"error": "invalid user ID format"}), 400
+    
+    user = db.users.find_one({"_id": obj_user_id}, {"hashed_password": 0})
+    if not user:
+        return jsonify({"error": "user not found"}), 404
+    
+    if user['is_confirmed']:
+        return jsonify({"error": "account is already confirmed"}), 400
+    
+    # Update user in DB to confirmed
+    db.users.update_one(
+        {"_id": obj_user_id},
+        {"$set": {"is_confirmed": True}}
+    )
+
+    return jsonify({
+        "user_id": str(obj_user_id),
+        "message": "user account confirmed"
+    }), 200
+
 @app.route('/api/user/<user_id>', methods=['GET'])
 def get_user(user_id):
     db = get_db()
@@ -271,7 +295,7 @@ def get_user(user_id):
         return jsonify({"error": "invalid user ID format"}), 400
     
     # Search DB for user
-    found_user = db.users.find_one({"_id": obj_user_id}, {"hashed_password": 0, "tokens": 0})
+    found_user = db.users.find_one({"_id": obj_user_id}, {"hashed_password": 0})
     if not found_user:
         return jsonify({"error": "user not found"}), 404
     
