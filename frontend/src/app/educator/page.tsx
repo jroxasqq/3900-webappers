@@ -22,7 +22,6 @@ export default function EducatorDashboard() {
         const userId = localStorage.getItem('userId');
     
         const res = await axios.get(`${config.BASE_URL}/api/users/${userId}/classrooms`);
-        console.log(res.data);
         setClassrooms(res.data);
     
       } catch (error) {
