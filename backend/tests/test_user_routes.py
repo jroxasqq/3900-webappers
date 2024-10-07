@@ -191,8 +191,18 @@ class TestUserLogout:
 
         client.post('/api/auth/logout', headers={'Authorization': f'Bearer {token}'})
 
+        classroom_request_body = {
+            "name": "Introduction to Chemistry",
+            "course_code": "CHEM1234",
+            "term": "24T3",
+            "colour": "A3D8E6"
+        }
+
         getuser_denied = client.get(f'/api/user/{user_id}', headers={'Authorization': f'Bearer {token}'})
         assert getuser_denied.status_code == 401
+        
+        create_classroom_denied = client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_request_body)
+        assert create_classroom_denied.status_code == 401
     
 class TestGetUser:
     def test_get_user_success(self, client):
