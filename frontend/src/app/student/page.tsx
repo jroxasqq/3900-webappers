@@ -11,68 +11,33 @@ import {
 } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import ClassroomAddModal from "@/src/components/classroompage/ClassroomAddModal";
+import axios from "axios";
+import { useAppContext } from "@/src/context";
+
+import config from "@/src/config.json";
+import { ClassroomSummary } from "@/types";
 
 export default function StudentDashboard() {
-  const classrooms = [
-    {
-      classroom_id: "1",
-      code: "CHEM1001",
-      name: "Introductory Chemistry",
-      term: "24T3",
-      colour: "#5E87D8",
-      archived: false,
-    },
-    {
-      classroom_id: "2",
-      code: "CHEM1002",
-      name: "Introductory Chemistry",
-      term: "24T3",
-      colour: "#5E87D8",
-      archived: false,
-    },
-    {
-      classroom_id: "3",
-      code: "CHEM1003",
-      name: "Introductory Chemistry",
-      term: "24T3",
-      colour: "#5E87D8",
-      archived: true,
-    },
-    {
-      classroom_id: "4",
-      code: "CHEM1004",
-      name: "Introductory Chemistry",
-      term: "24T3",
-      colour: "#5E87D8",
-      archived: true,
-    },
-    {
-      classroom_id: "5",
-      code: "CHEM1005",
-      name: "Introductory Chemistry",
-      term: "24T3",
-      colour: "#5E87D8",
-      archived: true,
-    },
-    {
-      classroom_id: "6",
-      code: "CHEM1006",
-      name: "Introductory Chemistry",
-      term: "24T3",
-      colour: "#5E87D8",
-      archived: false,
-    },
-    {
-      classroom_id: "7",
-      code: "CHEM1007",
-      name: "Introductory Chemistry",
-      term: "24T3",
-      colour: "#5E87D8",
-      archived: true,
-    },
-  ];
+  const { classrooms, setClassrooms } = useAppContext();
+
+  useEffect(() => {
+    const fetchClassrooms = async () => {
+      try {
+        const userId = localStorage.getItem("userId");
+
+        const res = await axios.get(
+          `${config.BASE_URL}/api/users/${userId}/classrooms`
+        );
+        console.log(res.data);
+        setClassrooms(res.data);
+      } catch (error) {
+        console.log(error);
+      }
+    };
+    fetchClassrooms();
+  }, [setClassrooms]);
 
   const [addOpen, setAddOpen] = useState(false);
 
@@ -82,8 +47,8 @@ export default function StudentDashboard() {
       <ClassroomAddModal open={addOpen} closeModal={() => setAddOpen(false)} />
       <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, pt: 2 }}>
         {classrooms
-          .filter((x) => !x.archived)
-          .map((x) => (
+          .filter((x: ClassroomSummary) => !x.archived)
+          .map((x: ClassroomSummary) => (
             <ClassroomCard key={x.classroom_id} classroom={x} />
           ))}
       </Box>
@@ -99,8 +64,8 @@ export default function StudentDashboard() {
         <AccordionDetails sx={{ backgroundColor: "#F3F5FA", padding: 0 }}>
           <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
             {classrooms
-              .filter((x) => x.archived)
-              .map((x) => (
+              .filter((x: ClassroomSummary) => x.archived)
+              .map((x: ClassroomSummary) => (
                 <ClassroomCard key={x.classroom_id} classroom={x} />
               ))}
           </Box>
