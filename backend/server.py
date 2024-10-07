@@ -14,7 +14,9 @@ import os
 app = Flask(__name__)
 CORS(app)
 
-uri = "mongodb+srv://jacky248199911:iV6Dpj9sm68AQsZy@adaptive-tutorials-clus.zsgje.mongodb.net/?retryWrites=true&w=majority&appName=adaptive-tutorials-cluster"
+# uri = "mongodb+srv://jacky248199911:iV6Dpj9sm68AQsZy@adaptive-tutorials-clus.zsgje.mongodb.net/?retryWrites=true&w=majority&appName=adaptive-tutorials-cluster"
+uri = ("mongodb+srv://jacky248199911:iV6Dpj9sm68AQsZy@adaptive-tutorials-clus.zsgje.mongodb.net/"
+       "?retryWrites=true&w=majority&appName=adaptive-tutorials-cluster&ssl=true&tlsAllowInvalidCertificates=true")
 client = MongoClient(uri)
 generate_secret_key()
 load_dotenv()
@@ -237,6 +239,38 @@ def create_classroom():
         "message": "classroom created successfully"
     }), 201
 
-    
+
+@app.route('/api/classroom/<classroom_id>', methods=['GET'])
+def get_classroom(classroom_id):
+    db = get_db()
+
+    # Extract token and verify
+    auth_header = request.headers.get('Authorization')
+    if not auth_header:
+        return jsonify({"error": "token is missing"}), 401
+
+    token = auth_header.split(" ")[1]
+    payload = verify_token(token, SECRET_KEY)
+    print(payload)
+    if not payload:
+        return jsonify({"error": "Invalid token"}), 401
+
+    # Check format
+    try:
+        obj_class_id = ObjectId(classroom_id)
+    except Exception:
+        return jsonify({"error": "invalid classroom id format"}), 400
+
+    # Query the database
+    classroom = db.classrooms.find_one({"_id": obj_class_id})
+    if not classroom:
+        return jsonify({"error": "Classroom not found"}), 404
+
+    # Convert ObjectId to string
+    classroom['_id'] = str(classroom['_id'])
+
+    return jsonify(classroom), 200
+
+
 if __name__ == "__main__":
     app.run(port=4000, debug=True)
