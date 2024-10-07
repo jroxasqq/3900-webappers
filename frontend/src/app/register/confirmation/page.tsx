@@ -1,7 +1,8 @@
 'use client'
 
 import { useState } from "react";
-import { Typography } from "@mui/material";
+import { Box, Modal, Typography } from "@mui/material";
+import CheckIcon from '@mui/icons-material/Check';
 import { useRouter } from "next/navigation";
 import hash from 'hash-it';
 
@@ -14,10 +15,11 @@ const RegisterConfirmation = () => {
   const email = localStorage.getItem('email');
   const [code, setCode] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
+  const [open, setOpen] = useState(false);
 
   const router = useRouter();
 
-  const handleConfirm = () => {
+  const handleConfirm = async () => {
     const validCode = code.match('^[0-9]{6}$') != null;
 
     if (!validCode) {
@@ -30,6 +32,11 @@ const RegisterConfirmation = () => {
       setErrorMessage('Entered code does not match sent code');
       return;
     }
+
+    // Show registeration success pop-up for 2 seconds.
+    setOpen(true);
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    setOpen(false);
 
     localStorage.removeItem('code');
     router.push('/login');
@@ -56,7 +63,42 @@ const RegisterConfirmation = () => {
       >
         {errorMessage}
       </Typography>
-    </FormBase>
+      <Modal open={open}>
+        <Box
+          sx={{
+            height: '10em',
+            width: '20em',
+            position: "absolute" as const,
+            top: "50%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
+            bgcolor: "background.paper",
+            outline: 'none',
+            borderRadius: '0.5em',
+            boxShadow: '-5px 5px #d0e2fb',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'center'
+          }}
+        >
+          <CheckIcon
+            sx={{
+              color: 'green',
+              fontSize: '5em'
+            }}
+          />
+          <Typography
+            sx={{
+              fontWeight: 'bold'
+            }}
+            variant="h5"
+          >
+            Account Registered!
+          </Typography>
+        </Box>
+      </Modal>
+    </FormBase >
   );
 }
 
