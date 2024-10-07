@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Box, Button, Modal, Typography } from "@mui/material";
 import RegexTextField from "../RegexTextField";
 import ClassroomCreateModal from "./ClassroomCreateModal";
+import axios from "axios";
+import config from "@/src/config.json";
 
 const style = {
   position: "absolute" as const,
@@ -25,6 +27,34 @@ const ClassroomArchiveModal: React.FC<{
 }> = ({ open, closeModal }) => {
   const [joinCode, setJoinCode] = useState("");
   const [joinCodeError, setJoinCodeError] = useState(false);
+  const [user, setUser] = useState({
+    user_id: "",
+    name: "",
+    email: "",
+    role: "",
+  });
+
+  // This is copied from Navbar. Improve for code reusability but this is here to avoid any merge conflicts and further discussion
+  // on how we want to store shared fetchers.
+  useEffect(() => {
+    // fetch user info for modal
+    const fetchUser = async () => {
+      try {
+        const token = localStorage.getItem("token");
+        const userId = localStorage.getItem("userId");
+
+        const res = await axios.get(`${config.BASE_URL}/api/user/${userId}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        res.data.role =
+          res.data.role.charAt(0).toUpperCase() + res.data.role.slice(1);
+        setUser(res.data);
+      } catch (error) {
+        console.log(error);
+      }
+    };
+    fetchUser();
+  }, []);
 
   const joinClassroom = () => {
     // TODO: make API call to join classroom
@@ -36,9 +66,6 @@ const ClassroomArchiveModal: React.FC<{
     setCreateOpen(true);
     closeModal();
   };
-
-  // TODO: get user from local storage to see if they are a student, if they are, change menu accordingly
-  const role = "educator";
 
   return (
     <Box>
@@ -68,7 +95,7 @@ const ClassroomArchiveModal: React.FC<{
             Join
           </Button>
 
-          {role === "educator" && (
+          {user.role === "Educator" && (
             <>
               <Typography variant="subtitle1" sx={{ textAlign: "center" }}>
                 or create a new one
