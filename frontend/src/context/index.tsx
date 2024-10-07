@@ -1,5 +1,6 @@
 "use client";
 
+import { ClassroomSummary } from "@/types";
 import { createContext, useContext, useState } from "react";
 
 const AppContext = createContext<any>(undefined);
@@ -7,15 +8,12 @@ const AppContext = createContext<any>(undefined);
 export const AppWrapper = ({ children }: {
   children: React.ReactNode;
 }) => {
-  let [classrooms, setClassrooms] = useState([]);
-  let [token, setToken] = useState('');
+  let [classrooms, setClassrooms] = useState<ClassroomSummary[]>([]);
 
   return (
     <AppContext.Provider value={{
       classrooms,
-      setClassrooms,
-      token,
-      setToken
+      setClassrooms
     }}>
       {children}
     </AppContext.Provider>

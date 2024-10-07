@@ -9,16 +9,25 @@ import {
   Toolbar,
   Typography,
 } from '@mui/material';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import NavbarLogo from './NavbarLogo';
 import LogoutIcon from '@mui/icons-material/Logout';
 import AddIcon from '@mui/icons-material/Add';
 import { deepPurple } from '@mui/material/colors';
+import axios from 'axios';
+import config from '@/src/config.json';
 
 const Navbar: React.FC<{
   openPlusModal: () => void,
-}> = ({ openPlusModal }) => {
+  headerText?: string,
+}> = ({ openPlusModal, headerText }) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [user, setUser] = useState({
+    "user_id": "",
+    "name": "",
+    "email": "",
+    "role": ""
+  });
 
   const handleMenu = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
@@ -28,6 +37,26 @@ const Navbar: React.FC<{
     setAnchorEl(null);
   };
 
+  useEffect(() => {
+    // fetch user info for modal
+    const fetchUser = async () => {
+      try {
+        const token = localStorage.getItem('token');
+        const userId = localStorage.getItem('userId');
+
+        const res = await axios.get(`${config.BASE_URL}/api/user/${userId}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        res.data.role = res.data.role.charAt(0).toUpperCase() + res.data.role.slice(1);
+        setUser(res.data);
+
+      } catch (error) {
+        console.log(error);
+      }
+    }
+    fetchUser();
+  }, []);
+
   return (
     <Box sx={{ flexGrow: 1 }}>
       <AppBar
@@ -36,7 +65,7 @@ const Navbar: React.FC<{
         elevation={0}
       >
         <Toolbar sx={{ justifyContent: 'space-between' }} disableGutters>
-          <NavbarLogo />
+          <NavbarLogo text={headerText} />
           <Box sx={{ display: 'flex' }}>
             <IconButton
               aria-label='account of current user'
@@ -54,7 +83,7 @@ const Navbar: React.FC<{
                 onClick={handleMenu}
                 sx={{ color: '#000000' }}
               >
-                <Avatar sx={{ bgcolor: deepPurple[500] }}>U</Avatar>
+                <Avatar sx={{ bgcolor: deepPurple[500] }}>{user.name[0]}</Avatar>
               </IconButton>
               <Menu
                 id='menu-appbar'
@@ -73,11 +102,11 @@ const Navbar: React.FC<{
               >
                 <MenuItem onClick={handleClose}>
                   <Box sx={{ display: 'flex' }}>
-                    <Avatar sx={{ bgcolor: deepPurple[500] }}>U</Avatar>
+                    <Avatar sx={{ bgcolor: deepPurple[500] }}>{user.name[0]}</Avatar>
                     <Box sx={{ ml: '10px' }}>
                       {/* TODO Username & S/E variable */}
-                      <Typography fontWeight='semi-bold'>Username</Typography>
-                      <Typography>Student/Educator</Typography>
+                      <Typography fontWeight='semi-bold'>{user.name}</Typography>
+                      <Typography>{user.role}</Typography>
                     </Box>
                   </Box>
                 </MenuItem>

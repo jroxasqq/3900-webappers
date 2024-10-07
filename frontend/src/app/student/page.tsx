@@ -17,56 +17,56 @@ import ClassroomAddModal from "@/src/components/classroompage/ClassroomAddModal"
 export default function StudentDashboard() {
   const classrooms = [
     {
-      _id: "1",
-      course_code: "CHEM1001",
+      classroom_id: "1",
+      code: "CHEM1001",
       name: "Introductory Chemistry",
       term: "24T3",
       colour: "#5E87D8",
       archived: false,
     },
     {
-      _id: "2",
-      course_code: "CHEM1002",
+      classroom_id: "2",
+      code: "CHEM1002",
       name: "Introductory Chemistry",
       term: "24T3",
       colour: "#5E87D8",
       archived: false,
     },
     {
-      _id: "3",
-      course_code: "CHEM1003",
+      classroom_id: "3",
+      code: "CHEM1003",
       name: "Introductory Chemistry",
       term: "24T3",
       colour: "#5E87D8",
       archived: true,
     },
     {
-      _id: "4",
-      course_code: "CHEM1004",
+      classroom_id: "4",
+      code: "CHEM1004",
       name: "Introductory Chemistry",
       term: "24T3",
       colour: "#5E87D8",
       archived: true,
     },
     {
-      _id: "5",
-      course_code: "CHEM1005",
+      classroom_id: "5",
+      code: "CHEM1005",
       name: "Introductory Chemistry",
       term: "24T3",
       colour: "#5E87D8",
       archived: true,
     },
     {
-      _id: "6",
-      course_code: "CHEM1006",
+      classroom_id: "6",
+      code: "CHEM1006",
       name: "Introductory Chemistry",
       term: "24T3",
       colour: "#5E87D8",
       archived: false,
     },
     {
-      _id: "7",
-      course_code: "CHEM1007",
+      classroom_id: "7",
+      code: "CHEM1007",
       name: "Introductory Chemistry",
       term: "24T3",
       colour: "#5E87D8",
@@ -84,7 +84,7 @@ export default function StudentDashboard() {
         {classrooms
           .filter((x) => !x.archived)
           .map((x) => (
-            <ClassroomCard key={x._id} classroom={x} />
+            <ClassroomCard key={x.classroom_id} classroom={x} />
           ))}
       </Box>
       <Accordion sx={{ marginTop: 5 }}>
@@ -101,7 +101,7 @@ export default function StudentDashboard() {
             {classrooms
               .filter((x) => x.archived)
               .map((x) => (
-                <ClassroomCard key={x._id} classroom={x} />
+                <ClassroomCard key={x.classroom_id} classroom={x} />
               ))}
           </Box>
         </AccordionDetails>

@@ -2,8 +2,8 @@
 
 
 export type ClassroomSummary = {
-    _id: string,
-    course_code: string,
+    classroom_id: string,
+    code: string,
     name: string,
     term: string,
     colour: string,

@@ -3,7 +3,7 @@ import React from 'react';
 import Icon from './../../../assets/Catalyst.svg';
 import Image from 'next/image';
 
-const NavbarLogo: React.FC = () => {
+const NavbarLogo: React.FC<{ text?: string }> = ({ text='Catalyst' }) => {
   return (
     <Box>
       <Box
@@ -17,7 +17,8 @@ const NavbarLogo: React.FC = () => {
           variant='h5'
           sx={{ color: '#000000', flexGrow: '1', ml: 1 }}
         >
-          Catalyst
+          {text.length > 60 ?
+        `${text.slice(0, 60 - 3)}...` : text}
         </Typography>
       </Box>
     </Box>
