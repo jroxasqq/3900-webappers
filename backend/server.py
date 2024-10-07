@@ -119,15 +119,15 @@ def user_login():
 def get_user_classrooms(user_id):
     db = get_db()
 
-    user = db.users.find_one({'_id': int(user_id)})
+    user = db.users.find_one({'_id': str(user_id)})
 
     if not user:
         return jsonify({"error": "user not found"}), 404
 
     classrooms = db.classrooms.find({
         '$or': [
-            {'educators': int(user_id)},
-            {'students': int(user_id)}
+            {'educators': str(user_id)},
+            {'students': str(user_id)}
         ]
     })
 
@@ -180,31 +180,35 @@ def remove_users(classroom_id):
     invalid_ids = []
     removed_ids = []
 
+    classroom = db.classrooms.find_one({'_id': str(classroom_id)})
+
+    if not classroom:
+        return jsonify({"error": "Classroom not found"}), 404
+
     for user_id in user_ids:
-        user = db.users.find_one({'_id': int(user_id)})
+        user = db.users.find_one({'_id': str(user_id)})
         if not user:
             invalid_ids.append(user_id)
         else:
-            db.classrooms.update_one(
-                {'_id': int(classroom_id)},
-                {'$pull': {'students': user_id}},
-                # {'$pull': {'educators': user_id}}
-            )
-            removed_ids.append(user_id)
+            if user_id in classroom['educators']:
+                if len(classroom['educators']) <= 1:
+                    return jsonify({"error": f"Cannot remove educator {user_id}, they are the only educator in the classroom."}), 400
+                else:
+                    db.classrooms.update_one(
+                        {'_id': str(classroom_id)},
+                        {'$pull': {'educators': user_id}}
+                    )
+            else:
+                db.classrooms.update_one(
+                    {'_id': str(classroom_id)},
+                    {'$pull': {'students': user_id}},
+                )
+                removed_ids.append(user_id)
 
-    # response = {}
-
-    # if removed_ids:
-    #     response['message'] = f"Users {removed_ids} removed successfully."
-
-    # if invalid_ids:
-    #     response['error'] = f"Invalid user IDs: {invalid_ids}"
-
-    # return jsonify(response)
     if invalid_ids:
         return jsonify({"error": f"Invalid user IDs: {invalid_ids}"}), 400
 
-    return jsonify({"message": "Users removed successfully"}), 200
+    return jsonify({"message": f"Users {removed_ids} removed successfully"}), 200
 
 if __name__ == "__main__":
     app.run(debug=True)
