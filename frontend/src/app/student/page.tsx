@@ -39,6 +39,10 @@ export default function StudentDashboard() {
     fetchClassrooms();
   }, [setClassrooms]);
 
+  useEffect(() => {
+    console.log("Updated classrooms:", classrooms);
+  }, [classrooms]);
+
   const [addOpen, setAddOpen] = useState(false);
 
   return (
