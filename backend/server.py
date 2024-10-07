@@ -122,8 +122,6 @@ def user_login():
 
 @app.route('/api/auth/logout', methods=['POST'])
 def user_logout():
-    db = get_db()
-
     # Extract token from Authorization Header
     auth_header = request.headers.get('Authorization')
     if auth_header:
@@ -131,13 +129,16 @@ def user_logout():
     else:
         return jsonify({"error": "token is missing"}), 401
     
-    if verify_token(token, SECRET_KEY) is None or blacklist.find_one({"token": token}) is not None:
+    # check if valid is invalid
+    if verify_token(token, SECRET_KEY) is None:
+        return jsonify({"error": "invalid token"}), 401
+    
+    # check if token is blacklisted
+    if blacklist.find_one({"token": token}) is not None:
         return jsonify({"error": "invalid token"}), 401
 
-    db.blacklist.insert_one({"token": token})
+    blacklist.insert_one({"token": token})
     return jsonify({"message": "Logged out successfully"}), 200
-
-
 
 @app.route('/api/user/<user_id>', methods=['GET'])
 def get_user(user_id):
@@ -152,6 +153,10 @@ def get_user(user_id):
 
     # Verify token
     if verify_token(token, SECRET_KEY) is None:
+        return jsonify({"error": "invalid token"}), 401
+    
+    # check if token is blacklisted
+    if blacklist.find_one({"token": token}) is not None:
         return jsonify({"error": "invalid token"}), 401
 
     # Convert id to ObjectID
@@ -182,6 +187,10 @@ def create_classroom():
     
     payload = verify_token(token, SECRET_KEY)
     if payload is None:
+        return jsonify({"error": "invalid token"}), 401
+
+    # check if token is blacklisted
+    if blacklist.find_one({"token": token}) is not None:
         return jsonify({"error": "invalid token"}), 401
     
     classroom_data = request.json

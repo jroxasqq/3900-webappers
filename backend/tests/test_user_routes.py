@@ -142,11 +142,57 @@ class TestUserLogin:
         assert response.status_code == 401
         assert response.get_json()["error"] == "invalid email or password"
 
-# class TestUserLogout:
-#     def test_user_logout_success(self, client):
+class TestUserLogout:
+    def test_user_logout_success(self, client):
+        register_request_body = {
+            "name": "John Doe",
+            "email": "z1234567@ad.unsw.edu.au",
+            "z_id": 1234567,
+            "role": "student",
+            "password": "password123"
+        }
+        client.post('/api/auth/register', json=register_request_body)
 
-#     def test_cannot_use_blacklisted_token(self, client):
+        login_request_body = {
+            "email": "z1234567@ad.unsw.edu.au",
+            "password": "password123"
+        }
+        login_response = client.post('/api/auth/login', json=login_request_body)
+        token = login_response.get_json()['token']
 
+        # getuser_success = client.get(f'/api/user/{user_id}', headers={'Authorization': f'Bearer {token}'})
+        # assert getuser_success.status_code == 200
+
+        logout = client.post('/api/auth/logout', headers={'Authorization': f'Bearer {token}'})
+        assert logout.status_code == 200
+        assert logout.get_json()['message'] == "Logged out successfully"
+
+
+    def test_cannot_use_blacklisted_token(self, client):
+        register_request_body = {
+            "name": "John Doe",
+            "email": "z1234567@ad.unsw.edu.au",
+            "z_id": 1234567,
+            "role": "student",
+            "password": "password123"
+        }
+        client.post('/api/auth/register', json=register_request_body)
+
+        login_request_body = {
+            "email": "z1234567@ad.unsw.edu.au",
+            "password": "password123"
+        }
+        login_response = client.post('/api/auth/login', json=login_request_body)
+        user_id = login_response.get_json()['user_id']
+        token = login_response.get_json()['token']
+
+        getuser_success = client.get(f'/api/user/{user_id}', headers={'Authorization': f'Bearer {token}'})
+        assert getuser_success.status_code == 200
+
+        client.post('/api/auth/logout', headers={'Authorization': f'Bearer {token}'})
+
+        getuser_denied = client.get(f'/api/user/{user_id}', headers={'Authorization': f'Bearer {token}'})
+        assert getuser_denied.status_code == 401
     
 class TestGetUser:
     def test_get_user_success(self, client):
