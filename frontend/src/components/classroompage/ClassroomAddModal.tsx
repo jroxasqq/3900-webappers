@@ -46,8 +46,6 @@ const ClassroomArchiveModal: React.FC<{
         const res = await axios.get(`${config.BASE_URL}/api/user/${userId}`, {
           headers: { Authorization: `Bearer ${token}` },
         });
-        res.data.role =
-          res.data.role.charAt(0).toUpperCase() + res.data.role.slice(1);
         setUser(res.data);
       } catch (error) {
         console.log(error);
@@ -95,7 +93,7 @@ const ClassroomArchiveModal: React.FC<{
             Join
           </Button>
 
-          {user.role === "Educator" && (
+          {user.role === "educator" && (
             <>
               <Typography variant="subtitle1" sx={{ textAlign: "center" }}>
                 or create a new one
