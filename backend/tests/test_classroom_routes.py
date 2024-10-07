@@ -416,3 +416,339 @@ def test_get_classrooms_invalid_token(client):
     # Assert response was successful
     assert get_response.status_code == 401
     assert get_response.get_json()["error"] == "Invalid token"
+
+########################################
+#                                      #
+#  PUT api/classrooms/{classroom_id}   #
+#                                      #
+########################################
+
+# Successful update
+def test_update_one_detail_successful(client):
+    # Register user
+    register_request_body = {
+        "name": "John Doe",
+        "email": "z1234567@ad.unsw.edu.au",
+        "z_id": 1234567,
+        "role": "student",
+        "password": "password123"
+    }
+    client.post('/api/auth/register', json=register_request_body)
+    # Login with user
+    login_request_body = {
+        "email": "z1234567@ad.unsw.edu.au",
+        "password": "password123"
+    }
+    login_response = client.post('/api/auth/login', json=login_request_body)
+    user_id = login_response.get_json()['user_id']
+    token = login_response.get_json()['token']
+    # Create classroom request body
+    classroom_request_body = {
+        "name": "Introductory to Chemistry",
+        "course_code": "CHEM1234",
+        "term": "24T3",
+        "colour": "A3D8E6"
+    }
+    post_classroom_response = client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_request_body)
+
+    # Extract information from post request
+    classroom_id = post_classroom_response.get_json()["classroom_id"]
+    
+    # Updated data
+    updated_data = {
+        "name": "Introduction to Chemistry"
+    }
+    # Put request
+    put_response = client.put(f'/api/classroom/{classroom_id}', headers={'Authorization': f'Bearer {token}'},json=updated_data)
+    assert put_response.status_code == 200
+    assert put_response.get_json()["message"] == "classroom updated successfully"
+
+    # Check data for classroom has been updated
+    get_response = client.get(f'/api/classroom/{classroom_id}', headers={'Authorization': f'Bearer {token}'})
+    data = get_response.get_json()
+    
+    assert len(data) == 11
+    assert data["name"] == "Introduction to Chemistry"
+# Classroom not found
+def test_update_multiple_details_successful(client):
+    # Register user
+    register_request_body = {
+        "name": "John Doe",
+        "email": "z1234567@ad.unsw.edu.au",
+        "z_id": 1234567,
+        "role": "student",
+        "password": "password123"
+    }
+    client.post('/api/auth/register', json=register_request_body)
+    # Login with user
+    login_request_body = {
+        "email": "z1234567@ad.unsw.edu.au",
+        "password": "password123"
+    }
+    login_response = client.post('/api/auth/login', json=login_request_body)
+    user_id = login_response.get_json()['user_id']
+    token = login_response.get_json()['token']
+    # Create classroom request body
+    classroom_request_body = {
+        "name": "Introductory to Chemistry",
+        "course_code": "CHEM1234",
+        "term": "24T3",
+        "colour": "A3D8E6"
+    }
+    post_classroom_response = client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_request_body)
+
+    # Extract information from post request
+    classroom_id = post_classroom_response.get_json()["classroom_id"]
+    
+    # Register a 2nd user
+    register_request_body = {
+        "name": "John Smith",
+        "email": "z1234937@ad.unsw.edu.au",
+        "z_id": 1234937,
+        "role": "educator",
+        "password": "password123"
+    }
+    register_response = client.post('/api/auth/register', json=register_request_body)
+    user_id2 = register_response.get_json()['user_id']
+    # Updated data
+    updated_data = {
+        "name": "Introduction to Chemistry",
+        "course_code": "CHEM1001",
+        "term": "25T1",
+        "educators": [user_id2]
+    }
+    # Put request
+    put_response = client.put(f'/api/classroom/{classroom_id}', headers={'Authorization': f'Bearer {token}'},json=updated_data)
+    assert put_response.status_code == 200
+    assert put_response.get_json()["message"] == "classroom updated successfully"
+
+    # Check data for classroom has been updated
+    get_response = client.get(f'/api/classroom/{classroom_id}', headers={'Authorization': f'Bearer {token}'})
+    data = get_response.get_json()
+    
+    assert len(data) == 11
+    assert data["name"] == "Introduction to Chemistry"
+    assert data["course_code"] == "CHEM1001"
+    assert data["term"] == "25T1"
+    assert data["educators"] == [user_id2]
+
+# Invalid data
+def test_update_classroom_invalid_data(client):
+    register_request_body = {
+        "name": "John Doe",
+        "email": "z1234567@ad.unsw.edu.au",
+        "z_id": 1234567,
+        "role": "student",
+        "password": "password123"
+    }
+    client.post('/api/auth/register', json=register_request_body)
+    # Login with user
+    login_request_body = {
+        "email": "z1234567@ad.unsw.edu.au",
+        "password": "password123"
+    }
+    login_response = client.post('/api/auth/login', json=login_request_body)
+    user_id = login_response.get_json()['user_id']
+    token = login_response.get_json()['token']
+    # Create classroom request body
+    classroom_request_body = {
+        "name": "Introductory to Chemistry",
+        "course_code": "CHEM1234",
+        "term": "24T3",
+        "colour": "A3D8E6"
+    }
+    post_classroom_response = client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_request_body)
+
+    # Extract information from post request
+    classroom_id = post_classroom_response.get_json()["classroom_id"]
+    
+    # Register a 2nd user
+    register_request_body = {
+        "name": "John Smith",
+        "email": "z1234937@ad.unsw.edu.au",
+        "z_id": 1234937,
+        "role": "educator",
+        "password": "password123"
+    }
+    register_response = client.post('/api/auth/register', json=register_request_body)
+    user_id2 = register_response.get_json()['user_id']
+    # Updated data
+    updated_data = {
+        "name": "Introduction to Chemistry",
+        "course_code": "CHEM1001",
+        "term": "25T1",
+        "educators": [user_id2]
+    }
+    # Put request
+    put_response = client.put(f'/api/classroom/{classroom_id}', headers={'Authorization': f'Bearer {token}'},json=updated_data)
+    assert put_response.status_code == 200
+    assert put_response.get_json()["message"] == "classroom updated successfully"
+
+    # Check data for classroom has been updated
+    get_response = client.get(f'/api/classroom/{classroom_id}', headers={'Authorization': f'Bearer {token}'})
+    data = get_response.get_json()
+    
+    assert len(data) == 11
+    assert data["name"] == "Introduction to Chemistry"
+    assert data["course_code"] == "CHEM1001"
+    assert data["term"] == "25T1"
+    assert data["educators"] == [user_id2]
+
+
+# missing token
+def test_update_classroom_missing_token(client):
+    # Register user
+    register_request_body = {
+        "name": "John Doe",
+        "email": "z1234567@ad.unsw.edu.au",
+        "z_id": 1234567,
+        "role": "student",
+        "password": "password123"
+    }
+    client.post('/api/auth/register', json=register_request_body)
+    # Login with user
+    login_request_body = {
+        "email": "z1234567@ad.unsw.edu.au",
+        "password": "password123"
+    }
+    login_response = client.post('/api/auth/login', json=login_request_body)
+    user_id = login_response.get_json()['user_id']
+    token = login_response.get_json()['token']
+    # Create classroom request body
+    classroom_request_body = {
+        "name": "Introductory to Chemistry",
+        "course_code": "CHEM1234",
+        "term": "24T3",
+        "colour": "A3D8E6"
+    }
+    post_classroom_response = client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_request_body)
+
+    # Extract information from post request
+    classroom_id = post_classroom_response.get_json()["classroom_id"]
+    
+    # Updated data
+    updated_data = {
+        "name": "Introduction to Chemistry"
+    }
+    # Put request
+    put_response = client.put(f'/api/classroom/{classroom_id}',json=updated_data)
+    assert put_response.status_code == 401
+    assert put_response.get_json()["error"] == "token is missing"
+
+# invalid token
+def test_update_classroom_invalid_token(client):
+    # Register user
+    register_request_body = {
+        "name": "John Doe",
+        "email": "z1234567@ad.unsw.edu.au",
+        "z_id": 1234567,
+        "role": "student",
+        "password": "password123"
+    }
+    client.post('/api/auth/register', json=register_request_body)
+    # Login with user
+    login_request_body = {
+        "email": "z1234567@ad.unsw.edu.au",
+        "password": "password123"
+    }
+    login_response = client.post('/api/auth/login', json=login_request_body)
+    user_id = login_response.get_json()['user_id']
+    token = login_response.get_json()['token']
+    # Create classroom request body
+    classroom_request_body = {
+        "name": "Introductory to Chemistry",
+        "course_code": "CHEM1234",
+        "term": "24T3",
+        "colour": "A3D8E6"
+    }
+    post_classroom_response = client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_request_body)
+
+    # Extract information from post request
+    classroom_id = post_classroom_response.get_json()["classroom_id"]
+    
+    # Updated data
+    updated_data = {
+        "name": "Introduction to Chemistry"
+    }
+    invalid_token = "invalid-token"
+    # Put request
+    put_response = client.put(f'/api/classroom/{classroom_id}', headers={'Authorization': f'Bearer {invalid_token}'},json=updated_data)
+    assert put_response.status_code == 401
+    assert put_response.get_json()["error"] == "Invalid token"
+
+# Invalid classroom ID format
+def test_update_classroom_invalid_classroomid_format(client):
+    # Register user
+    register_request_body = {
+        "name": "John Doe",
+        "email": "z1234567@ad.unsw.edu.au",
+        "z_id": 1234567,
+        "role": "student",
+        "password": "password123"
+    }
+    client.post('/api/auth/register', json=register_request_body)
+    # Login with user
+    login_request_body = {
+        "email": "z1234567@ad.unsw.edu.au",
+        "password": "password123"
+    }
+    login_response = client.post('/api/auth/login', json=login_request_body)
+    user_id = login_response.get_json()['user_id']
+    token = login_response.get_json()['token']
+    # Create classroom request body
+    classroom_request_body = {
+        "name": "Introductory to Chemistry",
+        "course_code": "CHEM1234",
+        "term": "24T3",
+        "colour": "A3D8E6"
+    }
+    post_classroom_response = client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_request_body)
+
+    invalid_classroom_id = "invalid_id"
+    
+    # Updated data
+    updated_data = {
+        "name": "Introduction to Chemistry"
+    }
+    # Put request
+    put_response = client.put(f'/api/classroom/{invalid_classroom_id}', headers={'Authorization': f'Bearer {token}'},json=updated_data)
+    assert put_response.status_code == 400
+    assert put_response.get_json()["error"] == "invalid classroom id format"
+
+# No data provided
+def test_update_classroom_no_data(client):
+    # Register user
+    register_request_body = {
+        "name": "John Doe",
+        "email": "z1234567@ad.unsw.edu.au",
+        "z_id": 1234567,
+        "role": "student",
+        "password": "password123"
+    }
+    client.post('/api/auth/register', json=register_request_body)
+    # Login with user
+    login_request_body = {
+        "email": "z1234567@ad.unsw.edu.au",
+        "password": "password123"
+    }
+    login_response = client.post('/api/auth/login', json=login_request_body)
+    user_id = login_response.get_json()['user_id']
+    token = login_response.get_json()['token']
+    # Create classroom request body
+    classroom_request_body = {
+        "name": "Introductory to Chemistry",
+        "course_code": "CHEM1234",
+        "term": "24T3",
+        "colour": "A3D8E6"
+    }
+    post_classroom_response = client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_request_body)
+
+    # Extract information from post request
+    classroom_id = post_classroom_response.get_json()["classroom_id"]
+    # Updated data
+    updated_data = {}
+    # Put request
+    put_response = client.put(f'/api/classroom/{classroom_id}', headers={'Authorization': f'Bearer {token}'},json=updated_data)
+    print(put_response.get_json())
+    assert put_response.status_code == 400
+    assert put_response.get_json()["error"] == "no data provided"
