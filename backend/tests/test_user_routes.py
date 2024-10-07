@@ -141,6 +141,12 @@ class TestUserLogin:
 
         assert response.status_code == 401
         assert response.get_json()["error"] == "invalid email or password"
+
+# class TestUserLogout:
+#     def test_user_logout_success(self, client):
+
+#     def test_cannot_use_blacklisted_token(self, client):
+
     
 class TestGetUser:
     def test_get_user_success(self, client):

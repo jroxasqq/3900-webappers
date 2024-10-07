@@ -25,6 +25,8 @@ def get_db():
         return client['test_db']
     return client['catalyst']
 
+blacklist = get_db().blacklist
+
 #--------------------------------------------------------------------------------#
 #------------------------------------ ROUTES ------------------------------------#
 #--------------------------------------------------------------------------------#
@@ -118,6 +120,25 @@ def user_login():
         "role": valid_user.get("role"),
     }), 200
 
+@app.route('/api/auth/logout', methods=['POST'])
+def user_logout():
+    db = get_db()
+
+    # Extract token from Authorization Header
+    auth_header = request.headers.get('Authorization')
+    if auth_header:
+        token = auth_header.split(" ")[1]
+    else:
+        return jsonify({"error": "token is missing"}), 401
+    
+    if verify_token(token, SECRET_KEY) is None or blacklist.find_one({"token": token}) is not None:
+        return jsonify({"error": "invalid token"}), 401
+
+    db.blacklist.insert_one({"token": token})
+    return jsonify({"message": "Logged out successfully"}), 200
+
+
+
 @app.route('/api/user/<user_id>', methods=['GET'])
 def get_user(user_id):
     db = get_db()
@@ -206,6 +227,7 @@ def create_classroom():
         "classroom_id": str(insert.inserted_id),
         "message": "classroom created successfully"
     }), 201
+
     
 if __name__ == "__main__":
     app.run(port=4000, debug=True)
