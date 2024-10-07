@@ -81,7 +81,7 @@ def register_user():
         "z_id": z_id,
         "role": user_role,
         "hashed_password": hash_password(password),
-        "tokens": []
+        "is_confirmed": False
     }
 
     result = db.users.insert_one(user_document)
@@ -112,6 +112,10 @@ def user_login():
     valid_password = verify_password(password, valid_user.get("hashed_password"))
     if not valid_password:
         return jsonify({"error": "invalid email or password"}), 401
+    
+    is_confirmed = valid_user.get("is_confirmed")
+    if not is_confirmed:
+        return jsonify({"error": "account has not yet been confirmed"}), 403
 
     token = create_token(str(valid_user.get("_id")), SECRET_KEY)
 
@@ -216,6 +220,7 @@ def remove_users(classroom_id):
         return jsonify({"error": f"Invalid user IDs: {invalid_ids}"}), 400
 
     return jsonify({"message": f"Users {removed_ids} removed successfully"}), 200
+
 @app.route('/api/auth/logout', methods=['POST'])
 def user_logout():
     # Extract token from Authorization Header
@@ -235,6 +240,10 @@ def user_logout():
 
     blacklist.insert_one({"token": token})
     return jsonify({"message": "Logged out successfully"}), 200
+
+@app.route('/api/auth/confirm/<user_id>', method=['POST'])
+def confirm_user(user_id):
+    db = get_db()
 
 @app.route('/api/user/<user_id>', methods=['GET'])
 def get_user(user_id):
