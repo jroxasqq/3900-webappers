@@ -251,7 +251,6 @@ def get_classroom(classroom_id):
 
     token = auth_header.split(" ")[1]
     payload = verify_token(token, SECRET_KEY)
-    print(payload)
     if not payload:
         return jsonify({"error": "Invalid token"}), 401
 
@@ -271,6 +270,54 @@ def get_classroom(classroom_id):
 
     return jsonify(classroom), 200
 
+@app.route('/api/classroom/<classroom_id>', methods=['PUT'])
+def update_classroom(classroom_id):
+    db = get_db()
+
+    # Extract token and verify
+    auth_header = request.headers.get('Authorization')
+    if not auth_header:
+        return jsonify({"error": "token is missing"}), 401
+
+    token = auth_header.split(" ")[1]
+    payload = verify_token(token, SECRET_KEY)
+    if not payload:
+        return jsonify({"error": "Invalid token"}), 401
+
+    # Check format
+    try:
+        obj_class_id = ObjectId(classroom_id)
+    except Exception:
+        return jsonify({"error": "invalid classroom id format"}), 400
+
+    # Query the database
+    classroom = db.classrooms.find_one({"_id": obj_class_id})
+    if not classroom:
+        return jsonify({"error": "Classroom not found"}), 404
+
+    # Get updated data
+    update_data = request.json
+    if not update_data:
+        return jsonify({"error": "no data provided"}), 400
+    # Prepare the update document
+    update_fields = {}
+    allowed_updates = ['name', 'course_code', 'term', 'colour', 'educators', 'tutorials', 'students', 'instructor_code', 'join_code', 'archived']
+    for field in allowed_updates:
+        if field in update_data:
+            if field in ['educators', 'tutorials', 'students'] and not isinstance(update_data[field], list):
+                return jsonify({"error": f"{field} must be a list"}), 400
+            update_fields[field] = update_data[field]
+
+    # Check if there are any fields to update
+    if not update_fields:
+        return jsonify({"error": "no fields to update"}), 400
+
+    # Update the classroom in the database
+    db.classrooms.update_one({"_id": obj_class_id}, {"$set": update_fields})
+
+    return jsonify({
+        "message": "classroom updated successfully"
+    }), 200
 
 if __name__ == "__main__":
     app.run(port=4000, debug=True)
