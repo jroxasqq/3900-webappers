@@ -2,6 +2,10 @@ import React, { useEffect, useState } from 'react'
 import { Box, Button, FormControl, Modal, Typography } from '@mui/material'
 import { MuiColorInput } from 'mui-color-input'
 import RegexTextField from '../RegexTextField';
+import axios from 'axios';
+import config from '@/src/config.json';
+import { useAppContext } from '@/src/context';
+import { ClassroomSummary } from '@/types';
 
 const style = {
   position: 'absolute' as 'absolute',
@@ -19,6 +23,8 @@ const ClassroomCreateModal: React.FC<{
   open: boolean,
   closeModal: () => void,
 }> = ({ open, closeModal }) => {
+  const { classrooms, setClassrooms } = useAppContext();
+
   const [courseCode, setCourseCode] = useState("");
   const [courseCodeError, setCourseCodeError] = useState(false);
 
@@ -38,12 +44,39 @@ const ClassroomCreateModal: React.FC<{
     }
   }, [courseCode, name, term]);
 
-  const createClassroom = () => {
-    // TODO: replace with api calls or useContext
+  const createClassroom = async () => {
+    const body = { course_code: courseCode, name, term, colour };
+    const token = localStorage.getItem('token');
+    
+    // reset fields
+    setCourseCode("");
+    setName("");
+    setTerm("");
+    setColour("#FFFFFF");
+
+    try {
+      const res = await axios.post(`${config.BASE_URL}/api/classroom`, body, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+
+      const newClassroom: ClassroomSummary = {
+        classroom_id: res.data.classroom_id,
+        code: courseCode,
+        name,
+        term,
+        colour,
+        archived: false
+      }
+      setClassrooms([...classrooms, newClassroom]);
+
+    } catch (error) {
+      console.log(error);
+    }
     closeModal();
   }
 
   return (
+      // TODO: redirect to log in if user not logged in
       <Modal
         open={open}
         onClose={closeModal}

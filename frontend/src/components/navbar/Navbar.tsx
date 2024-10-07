@@ -9,15 +9,28 @@ import {
   Toolbar,
   Typography,
 } from '@mui/material';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import NavbarLogo from './NavbarLogo';
-import { AccountCircle } from '@mui/icons-material';
 import LogoutIcon from '@mui/icons-material/Logout';
 import AddIcon from '@mui/icons-material/Add';
 import { deepPurple } from '@mui/material/colors';
+import axios from 'axios';
+import config from '@/src/config.json';
+import { useRouter } from 'next/navigation';
 
-const Navbar: React.FC = () => {
+const Navbar: React.FC<{
+  openPlusModal: () => void,
+  headerText?: string,
+}> = ({ openPlusModal, headerText }) => {
+  const router = useRouter();
+
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [user, setUser] = useState({
+    "user_id": "",
+    "name": "",
+    "email": "",
+    "role": ""
+  });
 
   const handleMenu = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
@@ -27,22 +40,59 @@ const Navbar: React.FC = () => {
     setAnchorEl(null);
   };
 
-  const handleModal = () => {
-    console.log('Insert add logic');
-  };
+  useEffect(() => {
+    // fetch user info for modal
+    const fetchUser = async () => {
+      try {
+        const token = localStorage.getItem('token');
+        const userId = localStorage.getItem('userId');
+
+        const res = await axios.get(`${config.BASE_URL}/api/user/${userId}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        res.data.role = res.data.role.charAt(0).toUpperCase() + res.data.role.slice(1);
+        setUser(res.data);
+
+      } catch (error) {
+        console.log(error);
+      }
+    }
+    fetchUser();
+  }, []);
+
+  const handleLogout = async () => {
+    try {
+      const token = localStorage.getItem('token');
+
+      await axios.post(`${config.BASE_URL}/api/auth/logout`, {}, {
+        headers: { Authorization: `Bearer ${token}`}
+      });
+
+      // Remove token and userId value.
+      localStorage.removeItem('token');
+      localStorage.removeItem('userId');
+
+      // Redirect to login page.
+      router.push(`/login`);
+    } catch (error) {
+      console.log(error);
+    }
+
+  }
 
   return (
     <Box sx={{ flexGrow: 1 }}>
       <AppBar
         position='static'
         sx={{ px: '30px', bgcolor: '#ffffff', pt: 1, pb: 1 }}
+        elevation={0}
       >
         <Toolbar sx={{ justifyContent: 'space-between' }} disableGutters>
-          <NavbarLogo />
+          <NavbarLogo text={headerText} />
           <Box sx={{ display: 'flex' }}>
             <IconButton
               aria-label='account of current user'
-              onClick={handleModal}
+              onClick={openPlusModal}
               sx={{ color: 'light-grey' }}
             >
               <AddIcon fontSize='large'/>
@@ -56,7 +106,7 @@ const Navbar: React.FC = () => {
                 onClick={handleMenu}
                 sx={{ color: '#000000' }}
               >
-                <Avatar sx={{ bgcolor: deepPurple[500] }}>U</Avatar>
+                <Avatar sx={{ bgcolor: deepPurple[500] }}>{user.name[0]}</Avatar>
               </IconButton>
               <Menu
                 id='menu-appbar'
@@ -75,16 +125,16 @@ const Navbar: React.FC = () => {
               >
                 <MenuItem onClick={handleClose}>
                   <Box sx={{ display: 'flex' }}>
-                    <Avatar sx={{ bgcolor: deepPurple[500] }}>U</Avatar>
+                    <Avatar sx={{ bgcolor: deepPurple[500] }}>{user.name[0]}</Avatar>
                     <Box sx={{ ml: '10px' }}>
                       {/* TODO Username & S/E variable */}
-                      <Typography fontWeight='semi-bold'>Username</Typography>
-                      <Typography>Student/Educator</Typography>
+                      <Typography fontWeight='semi-bold'>{user.name}</Typography>
+                      <Typography>{user.role}</Typography>
                     </Box>
                   </Box>
                 </MenuItem>
                 <MenuItem onClick={handleClose}>
-                  <Box sx={{ display: 'flex' }}>
+                  <Box sx={{ display: 'flex' }} onClick={handleLogout} >
                     <LogoutIcon sx={{ mr: '10px' }} />
                     <Typography>Sign out</Typography>
                   </Box>
