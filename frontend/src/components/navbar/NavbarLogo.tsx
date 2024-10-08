@@ -1,24 +1,39 @@
-import { Box, Typography } from '@mui/material';
-import React from 'react';
-import Icon from './../../../assets/Catalyst.svg';
-import Image from 'next/image';
+import { Box, Typography } from "@mui/material";
+import React from "react";
+import Icon from "./../../../assets/Catalyst.svg";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
 
-const NavbarLogo: React.FC<{ text?: string }> = ({ text='Catalyst' }) => {
+const NavbarLogo: React.FC<{
+  text?: string;
+  role?: string;
+}> = ({ text = "Catalyst", role }) => {
+  const router = useRouter();
+
   return (
     <Box>
       <Box
         sx={{
-          display: 'flex',
-          alignItems: 'center',
+          display: "flex",
+          alignItems: "center",
         }}
       >
-        <Image src={Icon} width={50} height={50} alt='Catalyst logo' />
+        <Image
+          src={Icon}
+          width={50}
+          height={50}
+          alt="Catalyst logo"
+          onClick={() => {
+            router.push(`/${role}`);
+          }}
+          style={{ cursor: "pointer" }}
+          className="logo-hover"
+        />
         <Typography
-          variant='h5'
-          sx={{ color: '#000000', flexGrow: '1', ml: 1 }}
+          variant="h5"
+          sx={{ color: "#000000", flexGrow: "1", ml: 1 }}
         >
-          {text.length > 60 ?
-        `${text.slice(0, 60 - 3)}...` : text}
+          {text.length > 60 ? `${text.slice(0, 60 - 3)}...` : text}
         </Typography>
       </Box>
     </Box>
