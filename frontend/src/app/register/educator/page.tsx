@@ -55,13 +55,14 @@ const EducatorRegistration = () => {
     };
 
     try {
-      await axios.post(`${config.BASE_URL}/api/auth/register`, body);
+      const res = await axios.post(`${config.BASE_URL}/api/auth/register`, body);
 
       localStorage.setItem('email', email);
 
       // Simple hash function for security.
       const code = (Math.floor(100000 + Math.random() * 900000)).toString();
       localStorage.setItem('code', hash(code).toString());
+      localStorage.setItem('userId', res.data.user_id);
 
       sendEmail(email, code);
 

@@ -4,7 +4,10 @@ import { useState } from "react";
 import { Box, Modal, Typography } from "@mui/material";
 import CheckIcon from '@mui/icons-material/Check';
 import { useRouter } from "next/navigation";
+import axios, { AxiosError } from 'axios';
 import hash from 'hash-it';
+
+import config from '@/src/config.json';
 
 import FormBase from "@/src/components/forms/FormBase";
 import FormButton from "@/src/components/forms/FormButton";
@@ -33,13 +36,20 @@ const RegisterConfirmation = () => {
       return;
     }
 
-    // Show registeration success pop-up for 2 seconds.
-    setOpen(true);
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    setOpen(false);
+    try {
+      await axios.post(`${config.BASE_URL}/api/auth/confirm/${localStorage.getItem('userId')}`);
 
-    localStorage.removeItem('code');
-    router.push('/login');
+      // Show registeration success pop-up for 2 seconds.
+      setOpen(true);
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      setOpen(false);
+
+      localStorage.removeItem('code');
+      router.push('/login');
+    } catch (error) {
+      if (error instanceof AxiosError)
+        setErrorMessage(error.response?.data?.error);
+    }
   }
 
   return (
