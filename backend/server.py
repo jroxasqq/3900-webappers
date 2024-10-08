@@ -81,7 +81,7 @@ def register_user():
         "z_id": z_id,
         "role": user_role,
         "hashed_password": hash_password(password),
-        "tokens": []
+        "is_confirmed": False
     }
 
     result = db.users.insert_one(user_document)
@@ -112,6 +112,10 @@ def user_login():
     valid_password = verify_password(password, valid_user.get("hashed_password"))
     if not valid_password:
         return jsonify({"error": "invalid email or password"}), 401
+    
+    is_confirmed = valid_user.get("is_confirmed")
+    if not is_confirmed:
+        return jsonify({"error": "account has not yet been confirmed"}), 403
 
     token = create_token(str(valid_user.get("_id")), SECRET_KEY)
 
@@ -268,6 +272,7 @@ def remove_users(classroom_id):
         return jsonify({"error": f"Invalid user IDs: {invalid_ids}"}), 400
 
     return jsonify({"message": f"Users {removed_ids} removed successfully"}), 200
+
 @app.route('/api/auth/logout', methods=['POST'])
 def user_logout():
     # Extract token from Authorization Header
@@ -287,6 +292,34 @@ def user_logout():
 
     blacklist.insert_one({"token": token})
     return jsonify({"message": "Logged out successfully"}), 200
+
+@app.route('/api/auth/confirm/<user_id>', methods=['POST'])
+def confirm_user(user_id):
+    db = get_db()
+
+    # Convert id to ObjectID
+    try:
+        obj_user_id = ObjectId(user_id)
+    except Exception:
+        return jsonify({"error": "invalid user ID format"}), 400
+    
+    user = db.users.find_one({"_id": obj_user_id}, {"hashed_password": 0})
+    if not user:
+        return jsonify({"error": "user not found"}), 404
+    
+    if user['is_confirmed']:
+        return jsonify({"error": "account is already confirmed"}), 400
+    
+    # Update user in DB to confirmed
+    db.users.update_one(
+        {"_id": obj_user_id},
+        {"$set": {"is_confirmed": True}}
+    )
+
+    return jsonify({
+        "user_id": str(obj_user_id),
+        "message": "user account confirmed successfully"
+    }), 200
 
 @app.route('/api/user/<user_id>', methods=['GET'])
 def get_user(user_id):
@@ -314,7 +347,7 @@ def get_user(user_id):
         return jsonify({"error": "invalid user ID format"}), 400
     
     # Search DB for user
-    found_user = db.users.find_one({"_id": obj_user_id}, {"hashed_password": 0, "tokens": 0})
+    found_user = db.users.find_one({"_id": obj_user_id}, {"hashed_password": 0})
     if not found_user:
         return jsonify({"error": "user not found"}), 404
     
