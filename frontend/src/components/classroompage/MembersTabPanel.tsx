@@ -1,6 +1,7 @@
 import { Classroom, User } from "@/types";
 import { Box, IconButton, Paper, Typography } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
+import CircleIcon from "@mui/icons-material/Circle";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import config from "@/src/config.json";
@@ -116,9 +117,18 @@ const MembersTabPanel: React.FC<{
           <Typography variant="h6">Instructors</Typography>
           {instructors.map((x) => (
             <Box key={x._id} sx={{ display: "flex", alignItems: "center" }}>
-              <IconButton onClick={() => leaveClassroom(x._id)}>
-                <CloseIcon fontSize="small" />
-              </IconButton>
+              {role === "student" && (
+                <>
+                  <CircleIcon sx={{ height: "10px" }} />
+                </>
+              )}
+              {role === "educator" && (
+                <>
+                  <IconButton onClick={() => leaveClassroom(x._id)}>
+                    <CloseIcon fontSize="small" />
+                  </IconButton>
+                </>
+              )}
               <Typography variant="body1">{x.name}</Typography>
             </Box>
           ))}
@@ -132,9 +142,18 @@ const MembersTabPanel: React.FC<{
           <Typography variant="h6">Students</Typography>
           {students.map((x) => (
             <Box key={x._id} sx={{ display: "flex", alignItems: "center" }}>
-              <IconButton onClick={() => leaveClassroom(x._id)}>
-                <CloseIcon fontSize="small" />
-              </IconButton>
+              {role === "student" && (
+                <>
+                  <CircleIcon sx={{ height: "10px" }} />
+                </>
+              )}
+              {role === "educator" && (
+                <>
+                  <IconButton onClick={() => leaveClassroom(x._id)}>
+                    <CloseIcon fontSize="small" />
+                  </IconButton>
+                </>
+              )}
               <Typography variant="body1">
                 {x.name} - {x.z_id}
               </Typography>
