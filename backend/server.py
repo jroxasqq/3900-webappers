@@ -203,20 +203,19 @@ def join_classroom():
             }
         else:
             return jsonify({"error": "only students can use the student join code"}), 400
-    
-    classroom = db.classrooms.find_one({'instructor_code': join_code})
-    if classroom:
-        if user['role'] == 'educator':
-            db.classrooms.update_one({'instructor_code': join_code}, {'$addToSet': {'educators': user_id}})
-            response = {
-                'message': f"{user['name']} joined classroom {classroom['name']} successfully.",
-                'classroomId': str(classroom['_id'])
-            }
+    else:
+        classroom = db.classrooms.find_one({'instructor_code': join_code})
+        if classroom:
+            if user['role'] == 'educator':
+                db.classrooms.update_one({'instructor_code': join_code}, {'$addToSet': {'educators': user_id}})
+                response = {
+                    'message': f"{user['name']} joined classroom {classroom['name']} successfully.",
+                    'classroomId': str(classroom['_id'])
+                }
+            else:
+                return jsonify({"error": "only educators can use the educator join code"}), 400
         else:
-            return jsonify({"error": "only educators can use the educator join code"}), 400
-
-    if not classroom:
-        return jsonify({"error": "join code is not valid"}), 404
+            return jsonify({"error": "join code is not valid"}), 404
     
     return jsonify(response)
 

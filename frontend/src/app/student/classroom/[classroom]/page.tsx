@@ -10,14 +10,14 @@ import React, { useState } from "react";
 function StudentClassroomDashboard() {
   const classroom: Classroom = {
     _id: "1",
-    educators: [1, 2],
+    educators: ["1", "2"],
     course_code: "CHEM1001",
     name: "Introductory Chemistry",
     term: "24T3",
     instructor_code: "XY27GH",
     join_code: "29GHI",
-    tutorials: [1, 2, 3, 4],
-    students: [1, 2, 3, 4, 5, 6],
+    tutorials: ["1", "2", "3", "4"],
+    students: ["1", "2", "3", "4", "5", "6"],
     colour: "#5E87D8",
     archived: false,
   };

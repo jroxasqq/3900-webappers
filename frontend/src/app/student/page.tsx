@@ -30,7 +30,6 @@ export default function StudentDashboard() {
         const res = await axios.get(
           `${config.BASE_URL}/api/users/${userId}/classrooms`
         );
-        console.log(res.data);
         setClassrooms(res.data);
       } catch (error) {
         console.log(error);
