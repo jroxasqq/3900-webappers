@@ -5,22 +5,43 @@ import TutorialsTabPanel from "@/src/components/classroompage/TutorialsTabPanel"
 import Navbar from "@/src/components/navbar/Navbar";
 import { Classroom } from "@/types";
 import { Box, Tab, Tabs } from "@mui/material";
-import React, { useState } from "react";
+import axios from "axios";
+import config from "@/src/config.json";
+import React, { useEffect, useState } from "react";
 
-function StudentClassroomDashboard() {
-  const classroom: Classroom = {
-    _id: "1",
-    educators: ["1", "2"],
-    course_code: "CHEM1001",
-    name: "Introductory Chemistry",
-    term: "24T3",
-    instructor_code: "XY27GH",
-    join_code: "29GHI",
-    tutorials: ["1", "2", "3", "4"],
-    students: ["1", "2", "3", "4", "5", "6"],
-    colour: "#5E87D8",
+function Page({ params }: { params: { classroomid: string } }) {
+  const [classroom, setClassroom] = useState<Classroom>({
+    _id: "",
+    educators: [],
+    course_code: "",
+    name: "",
+    term: "",
+    instructor_code: "",
+    join_code: "",
+    tutorials: [],
+    students: [],
+    colour: "",
     archived: false,
-  };
+  });
+
+  useEffect(() => {
+    const fetchClassroom = async () => {
+      try {
+        const token = localStorage.getItem("token");
+
+        const res = await axios.get(
+          `${config.BASE_URL}/api/classroom/${params.classroomid}`,
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        );
+        setClassroom(res.data);
+      } catch (error) {
+        console.log(error);
+      }
+    };
+    fetchClassroom();
+  }, [params.classroomid]);
 
   const [tab, setTab] = useState("Tutorials");
   const handleChangeTab = (_: React.SyntheticEvent, newValue: string) => {
@@ -50,4 +71,4 @@ function StudentClassroomDashboard() {
   );
 }
 
-export default StudentClassroomDashboard;
+export default Page;
