@@ -11,6 +11,24 @@ const MembersTabPanel: React.FC<{
 }> = ({ classroom }) => {
   const [instructors, setInstructors] = useState<User[]>([]);
   const [students, setStudents] = useState<User[]>([]);
+  const [role, setRole] = useState("");
+
+  useEffect(() => {
+    const fetchRole = async () => {
+      try {
+        const token = localStorage.getItem("token");
+        const userId = localStorage.getItem("userId");
+
+        const res = await axios.get(`${config.BASE_URL}/api/user/${userId}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        setRole(res.data.role);
+      } catch (error) {
+        console.log(error);
+      }
+    };
+    fetchRole();
+  }, []);
 
   const fetchUser = (userId: string) => {
     const token = localStorage.getItem("token");
@@ -78,12 +96,16 @@ const MembersTabPanel: React.FC<{
               {classroom.join_code}
             </Typography>
           </Box>
-          <Box>
-            <Typography variant="h6">Instructor Join Code</Typography>
-            <Typography variant="h6" color="#3235FF" fontWeight="bold">
-              {classroom.instructor_code}
-            </Typography>
-          </Box>
+          {role === "educator" && (
+            <>
+              <Box>
+                <Typography variant="h6">Instructor Join Code</Typography>
+                <Typography variant="h6" color="#3235FF" fontWeight="bold">
+                  {classroom.instructor_code}
+                </Typography>
+              </Box>
+            </>
+          )}
         </Box>
         <Box
           sx={{
