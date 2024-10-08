@@ -2,6 +2,8 @@ import { Classroom, User } from "@/types";
 import { Box, IconButton, Paper, Typography } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import CircleIcon from "@mui/icons-material/Circle";
+import VisibilityIcon from "@mui/icons-material/Visibility";
+import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import config from "@/src/config.json";
@@ -13,6 +15,7 @@ const MembersTabPanel: React.FC<{
   const [instructors, setInstructors] = useState<User[]>([]);
   const [students, setStudents] = useState<User[]>([]);
   const [role, setRole] = useState("");
+  const [showInstructorCode, setShowInstructorCode] = useState<boolean>(false);
 
   useEffect(() => {
     const fetchRole = async () => {
@@ -98,14 +101,24 @@ const MembersTabPanel: React.FC<{
             </Typography>
           </Box>
           {role === "educator" && (
-            <>
-              <Box>
+            <Box>
+              <Box sx={{ display: "flex" }}>
                 <Typography variant="h6">Instructor Join Code</Typography>
-                <Typography variant="h6" color="#3235FF" fontWeight="bold">
-                  {classroom.instructor_code}
-                </Typography>
+                <IconButton
+                  onClick={() => setShowInstructorCode((prev) => !prev)}
+                  sx={{ ml: "10px", p: "0" }}
+                >
+                  {showInstructorCode ? (
+                    <VisibilityOffIcon />
+                  ) : (
+                    <VisibilityIcon />
+                  )}
+                </IconButton>
               </Box>
-            </>
+              <Typography variant="h6" color="#3235FF" fontWeight="bold">
+                {showInstructorCode ? classroom.instructor_code : "••••••"}
+              </Typography>
+            </Box>
           )}
         </Box>
         <Box
