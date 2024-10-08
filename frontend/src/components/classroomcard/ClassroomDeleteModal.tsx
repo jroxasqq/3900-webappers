@@ -5,7 +5,7 @@ import axios from "axios";
 import config from "@/src/config.json";
 
 const style = {
-  position: 'absolute' as 'absolute',
+  position: 'absolute',
   top: '50%',
   left: '50%',
   transform: 'translate(-50%, -50%)',
@@ -26,11 +26,11 @@ const ClassroomDeleteModal: React.FC<{
   const deleteClassroom = async () => {
     try {
       // TODO: update api call if needed
-      // const token = localStorage.getItem('token');
+      const token = localStorage.getItem('token');
 
-      // await axios.delete(`${config.BASE_URL}/api/classroom/${classroom.classroom_id}`, {
-      //   headers: { Authorization: `Bearer ${token}`}
-      // });
+      await axios.delete(`${config.BASE_URL}/api/classroom/${classroom.classroom_id}`, {
+        headers: { Authorization: `Bearer ${token}`}
+      });
 
       // Update classroom context.
       setClassrooms(classrooms.filter((x: ClassroomSummary) => x.classroom_id !== classroom.classroom_id));
