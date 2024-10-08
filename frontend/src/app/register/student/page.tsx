@@ -4,8 +4,10 @@ import { useState } from "react";
 import { Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
 import axios, { AxiosError } from 'axios';
+import hash from 'hash-it';
 
 import config from '@/src/config.json';
+import sendEmail from '@/src/helper';
 
 import FormBase from "@/src/components/forms/FormBase";
 import BackLink from "@/src/components/forms/BackLink";
@@ -53,8 +55,17 @@ const StudentRegistration = () => {
     };
 
     try {
-      await axios.post(`${config.BASE_URL}/api/auth/register`, body);
+      const res = await axios.post(`${config.BASE_URL}/api/auth/register`, body);
+
       localStorage.setItem('email', email);
+
+      // Simple hash function for security.
+      const code = (Math.floor(100000 + Math.random() * 900000)).toString();
+      localStorage.setItem('code', hash(code).toString());
+      localStorage.setItem('userId', res.data.user_id);
+
+      sendEmail(email, code);
+
       router.push('/register/confirmation');
     } catch (error) {
       if (error instanceof AxiosError)
