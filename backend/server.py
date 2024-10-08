@@ -496,5 +496,37 @@ def update_classroom(classroom_id):
         "message": "classroom updated successfully"
     }), 200
 
+@app.route('/api/classroom/<classroom_id>', methods=['DELETE'])
+def delete_classroom(classroom_id):
+    db = get_db()
+
+    # Extract token and verify
+    auth_header = request.headers.get('Authorization')
+    if not auth_header:
+        return jsonify({"error": "token is missing"}), 401
+
+    token = auth_header.split(" ")[1]
+    payload = verify_token(token, SECRET_KEY)
+    if not payload:
+        return jsonify({"error": "Invalid token"}), 401
+
+    # Check format of classroom_id
+    try:
+        obj_class_id = ObjectId(classroom_id)
+    except Exception:
+        return jsonify({"error": "invalid classroom id format"}), 400
+
+    # Check if the classroom exists
+    classroom = db.classrooms.find_one({"_id": obj_class_id})
+    if not classroom:
+        return jsonify({"error": "Classroom not found"}), 404
+
+    # Delete the classroom
+    delete_result = db.classrooms.delete_one({"_id": obj_class_id})
+    if delete_result.deleted_count == 0:
+        return jsonify({"error": "Failed to delete classroom"}), 500
+
+    return jsonify({"message": "Classroom deleted successfully"}), 200
+
 if __name__ == "__main__":
     app.run(port=4000, debug=True)
