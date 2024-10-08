@@ -530,3 +530,77 @@ def test_update_classroom_no_data(client):
     print(put_response.get_json())
     assert put_response.status_code == 400
     assert put_response.get_json()["error"] == "no data provided"
+
+########################################
+#                                      #
+# DELETE api/classrooms/{classroom_id} #
+#                                      #
+########################################
+def test_delete_classrooms_successful(client):
+    # Register user
+    register_response = client.post('/api/auth/register', json=register_data)
+    user_id = register_response.get_json()["user_id"]
+
+    client.post(f'/api/auth/confirm/{user_id}')
+    # Login with user
+    login_response = client.post('/api/auth/login', json=login_data)
+    user_id = login_response.get_json()['user_id']
+    token = login_response.get_json()['token']
+    # Create classroom request body
+    post_classroom_response = client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_data)
+
+    # Extract information from post request
+    classroom_id = post_classroom_response.get_json()["classroom_id"]
+
+    # Delete request
+    delete_response = client.delete(f'/api/classroom/{classroom_id}', headers={'Authorization': f'Bearer {token}'})
+    assert delete_response.status_code == 200
+    # Ensure classroom has been deleted
+    get_response = client.get(f'/api/classroom/{classroom_id}', headers={'Authorization': f'Bearer {token}'})
+    # Assert classroom not found
+    assert get_response.status_code == 404
+    assert get_response.get_json()["error"] == "Classroom not found"
+
+# Invalid classroom id
+def test_delete_classrooms_invalid_id(client):
+    # Register user
+    register_response = client.post('/api/auth/register', json=register_data)
+    user_id = register_response.get_json()["user_id"]
+
+    client.post(f'/api/auth/confirm/{user_id}')
+    # Login with user
+    login_response = client.post('/api/auth/login', json=login_data)
+    user_id = login_response.get_json()['user_id']
+    token = login_response.get_json()['token']
+    # Create classroom request body
+    post_classroom_response = client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_data)
+
+    # Extract information from post request
+    classroom_id = post_classroom_response.get_json()["classroom_id"]
+    invalid_id = "invalid-id"
+    # Delete request
+    delete_response = client.delete(f'/api/classroom/{invalid_id}', headers={'Authorization': f'Bearer {token}'})
+    assert delete_response.status_code == 400
+    assert delete_response.get_json()["error"] == "invalid classroom id format"
+
+def test_delete_classrooms_twice(client):
+    # Register user
+    register_response = client.post('/api/auth/register', json=register_data)
+    user_id = register_response.get_json()["user_id"]
+
+    client.post(f'/api/auth/confirm/{user_id}')
+    # Login with user
+    login_response = client.post('/api/auth/login', json=login_data)
+    user_id = login_response.get_json()['user_id']
+    token = login_response.get_json()['token']
+    # Create classroom request body
+    post_classroom_response = client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_data)
+
+    # Extract information from post request
+    classroom_id = post_classroom_response.get_json()["classroom_id"]
+    # Delete request
+    delete_response = client.delete(f'/api/classroom/{classroom_id}', headers={'Authorization': f'Bearer {token}'})
+    delete_response2 = client.delete(f'/api/classroom/{classroom_id}', headers={'Authorization': f'Bearer {token}'})
+    assert delete_response.status_code == 200
+    assert delete_response2.status_code == 404
+    assert delete_response2.get_json()["error"] == "Classroom not found"
