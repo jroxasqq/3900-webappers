@@ -14,7 +14,9 @@ import os
 app = Flask(__name__)
 CORS(app)
 
-uri = "mongodb+srv://jacky248199911:iV6Dpj9sm68AQsZy@adaptive-tutorials-clus.zsgje.mongodb.net/?retryWrites=true&w=majority&appName=adaptive-tutorials-cluster"
+# uri = "mongodb+srv://jacky248199911:iV6Dpj9sm68AQsZy@adaptive-tutorials-clus.zsgje.mongodb.net/?retryWrites=true&w=majority&appName=adaptive-tutorials-cluster"
+uri = ("mongodb+srv://jacky248199911:iV6Dpj9sm68AQsZy@adaptive-tutorials-clus.zsgje.mongodb.net/"
+       "?retryWrites=true&w=majority&appName=adaptive-tutorials-cluster&ssl=true&tlsAllowInvalidCertificates=true")
 client = MongoClient(uri)
 generate_secret_key()
 load_dotenv()
@@ -79,7 +81,7 @@ def register_user():
         "z_id": z_id,
         "role": user_role,
         "hashed_password": hash_password(password),
-        "tokens": []
+        "is_confirmed": False
     }
 
     result = db.users.insert_one(user_document)
@@ -110,6 +112,10 @@ def user_login():
     valid_password = verify_password(password, valid_user.get("hashed_password"))
     if not valid_password:
         return jsonify({"error": "invalid email or password"}), 401
+    
+    is_confirmed = valid_user.get("is_confirmed")
+    if not is_confirmed:
+        return jsonify({"error": "account has not yet been confirmed"}), 403
 
     token = create_token(str(valid_user.get("_id")), SECRET_KEY)
 
@@ -119,6 +125,153 @@ def user_login():
         "message": "user login successful",
         "role": valid_user.get("role"),
     }), 200
+
+@app.route('/api/users/<user_id>/classrooms', methods=['GET'])
+def get_user_classrooms(user_id):
+    db = get_db()
+
+    # Convert id to ObjectID
+    try:
+        obj_user_id = ObjectId(user_id)
+    except Exception:
+        return jsonify({"error": "invalid user ID format"}), 400
+    
+    # Search DB for user
+    found_user = db.users.find_one({"_id": obj_user_id}, {"hashed_password": 0, "tokens": 0})
+    if not found_user:
+        return jsonify({"error": "user not found"}), 404
+
+    classrooms = db.classrooms.find({
+        '$or': [
+            {'educators': str(user_id)},
+            {'students': str(user_id)}
+        ]
+    })
+
+    classroom_list = []
+    for classroom in classrooms:
+        classroom_list.append({
+            "classroom_id": str(classroom['_id']),
+            "code": classroom['course_code'],
+            "name": classroom['name'],
+            "term": classroom['term'],
+            "colour": classroom['colour'],
+            "archived": classroom['archived']
+        })
+
+    return jsonify(classroom_list), 200
+
+@app.route('/api/classrooms/join', methods=['PUT'])
+def join_classroom():
+    db = get_db()
+
+    auth_header = request.headers.get('Authorization')
+    if auth_header:
+        token = auth_header.split(" ")[1]
+    else:
+        return jsonify({"error": "token is missing"}), 401
+    
+    data = request.json
+    join_code = data.get('join_code')
+    if not join_code:
+        return jsonify({"error": "join_code is missing"}), 400
+
+    payload = verify_token(token, SECRET_KEY)
+    if payload is None:
+        return jsonify({"error": "invalid token"}), 401
+    
+    user_id = payload.get('user_id')
+
+    # Convert id to ObjectID
+    try:
+        obj_user_id = ObjectId(user_id)
+    except Exception:
+        return jsonify({"error": "invalid user ID format"}), 400
+    
+    # Search DB for user
+    user = db.users.find_one({"_id": obj_user_id}, {"hashed_password": 0, "tokens": 0})
+    if not user:
+        return jsonify({"error": "user not found"}), 404
+
+    classroom = db.classrooms.find_one({'join_code': join_code})
+    if classroom:
+        if user['role'] == 'student':
+            db.classrooms.update_one({'join_code': join_code}, {'$addToSet': {'students': user_id}})
+            response = {
+                'message': f"{user['name']} joined classroom {classroom['name']} successfully.",
+                'classroomId': str(classroom['_id'])
+            }
+        else:
+            return jsonify({"error": "only students can use the student join code"}), 400
+    
+    classroom = db.classrooms.find_one({'instructor_code': join_code})
+    if classroom:
+        if user['role'] == 'educator':
+            db.classrooms.update_one({'instructor_code': join_code}, {'$addToSet': {'educators': user_id}})
+            response = {
+                'message': f"{user['name']} joined classroom {classroom['name']} successfully.",
+                'classroomId': str(classroom['_id'])
+            }
+        else:
+            return jsonify({"error": "only educators can use the educator join code"}), 400
+
+    if not classroom:
+        return jsonify({"error": "join code is not valid"}), 404
+    
+    return jsonify(response)
+
+@app.route('/api/classrooms/remove_users/<classroom_id>', methods=['DELETE'])
+def remove_users(classroom_id):
+    db = get_db()
+    data = request.json
+    user_ids = data.get('user_ids', [])
+    invalid_ids = []
+    removed_ids = []
+
+    # Check format
+    try:
+        obj_class_id = ObjectId(classroom_id)
+    except Exception:
+        return jsonify({"error": "invalid classroom id format"}), 400
+
+    # Query the database
+    classroom = db.classrooms.find_one({"_id": obj_class_id})
+    if not classroom:
+        return jsonify({"error": "Classroom not found"}), 404
+
+    for user_id in user_ids:
+        # Convert id to ObjectID
+        try:
+            obj_user_id = ObjectId(user_id)
+        except Exception:
+            invalid_ids.append(str(user_id))
+            continue
+        
+        # Search DB for user
+        found_user = db.users.find_one({"_id": obj_user_id}, {"hashed_password": 0, "tokens": 0})
+        if not found_user:
+            invalid_ids.append(user_id)
+        else:
+            if user_id in classroom['educators']:
+                if len(classroom['educators']) <= 1:
+                    return jsonify({"error": f"Cannot remove educator {user_id}, they are the only educator in the classroom."}), 400
+                else:
+                    db.classrooms.update_one(
+                        {'_id': ObjectId(classroom_id)},
+                        {'$pull': {'educators': user_id}}
+                    )
+                    removed_ids.append(user_id)
+            else:
+                db.classrooms.update_one(
+                    {'_id': ObjectId(classroom_id)},
+                    {'$pull': {'students': user_id}},
+                )
+                removed_ids.append(user_id)
+
+    if invalid_ids:
+        return jsonify({"error": f"Invalid user IDs: {invalid_ids}"}), 400
+
+    return jsonify({"message": f"Users {removed_ids} removed successfully"}), 200
 
 @app.route('/api/auth/logout', methods=['POST'])
 def user_logout():
@@ -139,6 +292,34 @@ def user_logout():
 
     blacklist.insert_one({"token": token})
     return jsonify({"message": "Logged out successfully"}), 200
+
+@app.route('/api/auth/confirm/<user_id>', methods=['POST'])
+def confirm_user(user_id):
+    db = get_db()
+
+    # Convert id to ObjectID
+    try:
+        obj_user_id = ObjectId(user_id)
+    except Exception:
+        return jsonify({"error": "invalid user ID format"}), 400
+    
+    user = db.users.find_one({"_id": obj_user_id}, {"hashed_password": 0})
+    if not user:
+        return jsonify({"error": "user not found"}), 404
+    
+    if user['is_confirmed']:
+        return jsonify({"error": "account is already confirmed"}), 400
+    
+    # Update user in DB to confirmed
+    db.users.update_one(
+        {"_id": obj_user_id},
+        {"$set": {"is_confirmed": True}}
+    )
+
+    return jsonify({
+        "user_id": str(obj_user_id),
+        "message": "user account confirmed successfully"
+    }), 200
 
 @app.route('/api/user/<user_id>', methods=['GET'])
 def get_user(user_id):
@@ -166,7 +347,7 @@ def get_user(user_id):
         return jsonify({"error": "invalid user ID format"}), 400
     
     # Search DB for user
-    found_user = db.users.find_one({"_id": obj_user_id}, {"hashed_password": 0, "tokens": 0})
+    found_user = db.users.find_one({"_id": obj_user_id}, {"hashed_password": 0})
     if not found_user:
         return jsonify({"error": "user not found"}), 404
     
@@ -237,6 +418,84 @@ def create_classroom():
         "message": "classroom created successfully"
     }), 201
 
-    
+@app.route('/api/classroom/<classroom_id>', methods=['GET'])
+def get_classroom(classroom_id):
+    db = get_db()
+
+    # Extract token and verify
+    auth_header = request.headers.get('Authorization')
+    if not auth_header:
+        return jsonify({"error": "token is missing"}), 401
+
+    token = auth_header.split(" ")[1]
+    payload = verify_token(token, SECRET_KEY)
+    if not payload:
+        return jsonify({"error": "Invalid token"}), 401
+
+    # Check format
+    try:
+        obj_class_id = ObjectId(classroom_id)
+    except Exception:
+        return jsonify({"error": "invalid classroom id format"}), 400
+
+    # Query the database
+    classroom = db.classrooms.find_one({"_id": obj_class_id})
+    if not classroom:
+        return jsonify({"error": "Classroom not found"}), 404
+
+    # Convert ObjectId to string
+    classroom['_id'] = str(classroom['_id'])
+
+    return jsonify(classroom), 200
+
+@app.route('/api/classroom/<classroom_id>', methods=['PUT'])
+def update_classroom(classroom_id):
+    db = get_db()
+
+    # Extract token and verify
+    auth_header = request.headers.get('Authorization')
+    if not auth_header:
+        return jsonify({"error": "token is missing"}), 401
+
+    token = auth_header.split(" ")[1]
+    payload = verify_token(token, SECRET_KEY)
+    if not payload:
+        return jsonify({"error": "Invalid token"}), 401
+
+    # Check format
+    try:
+        obj_class_id = ObjectId(classroom_id)
+    except Exception:
+        return jsonify({"error": "invalid classroom id format"}), 400
+
+    # Query the database
+    classroom = db.classrooms.find_one({"_id": obj_class_id})
+    if not classroom:
+        return jsonify({"error": "Classroom not found"}), 404
+
+    # Get updated data
+    update_data = request.json
+    if not update_data:
+        return jsonify({"error": "no data provided"}), 400
+    # Prepare the update document
+    update_fields = {}
+    allowed_updates = ['name', 'course_code', 'term', 'colour', 'educators', 'tutorials', 'students', 'instructor_code', 'join_code', 'archived']
+    for field in allowed_updates:
+        if field in update_data:
+            if field in ['educators', 'tutorials', 'students'] and not isinstance(update_data[field], list):
+                return jsonify({"error": f"{field} must be a list"}), 400
+            update_fields[field] = update_data[field]
+
+    # Check if there are any fields to update
+    if not update_fields:
+        return jsonify({"error": "no fields to update"}), 400
+
+    # Update the classroom in the database
+    db.classrooms.update_one({"_id": obj_class_id}, {"$set": update_fields})
+
+    return jsonify({
+        "message": "classroom updated successfully"
+    }), 200
+
 if __name__ == "__main__":
     app.run(port=4000, debug=True)

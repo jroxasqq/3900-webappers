@@ -4,6 +4,8 @@ import { MuiColorInput } from 'mui-color-input'
 import { ClassroomSummary } from '@/types'
 import RegexTextField from '../RegexTextField';
 import { useAppContext } from '@/src/context';
+import axios from 'axios';
+import config from '@/src/config.json';
 
 const style = {
   position: 'absolute' as 'absolute',
@@ -37,14 +39,29 @@ const ClassroomEditModal: React.FC<{
 
 
 
-  const saveChanges = () => {
-    // TODO: add api calls
+  const saveChanges = async () => {
+    try {
+      const token = localStorage.getItem('token');
 
-    classroom.code = courseCode;
-    classroom.name = name;
-    classroom.term = term;
-    classroom.colour = colour;
-    setClassrooms([...classrooms]);
+      await axios.put(`${config.BASE_URL}/api/classroom/${classroom.classroom_id}`, {
+        course_code: courseCode,
+        name,
+        term,
+        colour
+      }, {
+        headers: { Authorization: `Bearer ${token}`}
+      });
+
+      // Update classroom context.
+      classroom.code = courseCode;
+      classroom.name = name;
+      classroom.term = term;
+      classroom.colour = colour;
+      setClassrooms([...classrooms]);
+
+    } catch (error) {
+      console.log(error);
+    }
 
     closeModal();
   }

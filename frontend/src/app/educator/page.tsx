@@ -22,7 +22,6 @@ export default function EducatorDashboard() {
         const userId = localStorage.getItem('userId');
     
         const res = await axios.get(`${config.BASE_URL}/api/users/${userId}/classrooms`);
-        console.log(res.data);
         setClassrooms(res.data);
     
       } catch (error) {
@@ -36,6 +35,7 @@ export default function EducatorDashboard() {
   const [addOpen, setAddOpen] = useState(false);
 
   return (
+    // TODO: redirect to log in if user not logged in
     <Box sx={{ backgroundColor: '#F3F5FA', minHeight: '100vh' }}>
       <Navbar openPlusModal={() => setAddOpen(true)} />
         <ClassroomAddModal open={addOpen} closeModal={() => setAddOpen(false)} />

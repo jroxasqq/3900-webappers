@@ -12,14 +12,14 @@ export type ClassroomSummary = {
 
 export type Classroom = {
     _id: string,
-    educators: number[],
+    educators: string[],
     course_code: string,
     name: string,
     term: string,
     instructor_code: string,
     join_code: string,
-    tutorials: number[],
-    students: number[],
+    tutorials: string[],
+    students: string[],
     colour: string,
     archived: boolean,
 }
@@ -31,4 +31,12 @@ export type TutorialSummary = {
     status: string,
     submissions: number[],
     colour: string,
+}
+
+export type User = {
+    email: string,
+    name: string,
+    role: string,
+    z_id: string,
+    _id: string,
 }
