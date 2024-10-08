@@ -26,6 +26,8 @@ const NavbarLogo: React.FC<{
           onClick={() => {
             router.push(`/${role}`);
           }}
+          style={{ cursor: "pointer" }}
+          className="logo-hover"
         />
         <Typography
           variant="h5"
