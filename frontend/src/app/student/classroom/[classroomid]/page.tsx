@@ -9,7 +9,7 @@ import axios from "axios";
 import config from "@/src/config.json";
 import React, { useEffect, useState } from "react";
 
-function Page({ params }: { params: { classroomid: string } }) {
+export default function Page({ params }: { params: { classroomid: string } }) {
   const [classroom, setClassroom] = useState<Classroom>({
     _id: "",
     educators: [],
@@ -56,7 +56,10 @@ function Page({ params }: { params: { classroomid: string } }) {
       }}
     >
       <Box sx={{ backgroundColor: "white" }}>
-        <Navbar openPlusModal={() => {}} />
+        <Navbar
+          openPlusModal={() => {}}
+          headerText={`${classroom.course_code} ${classroom.name} ${classroom.term}`}
+        />
         <Tabs value={tab} onChange={handleChangeTab} centered>
           <Tab label="Tutorials" value="Tutorials" />
           <Tab label="Members" value="Members" />
@@ -70,5 +73,3 @@ function Page({ params }: { params: { classroomid: string } }) {
     </Box>
   );
 }
-
-export default Page;
