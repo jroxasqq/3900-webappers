@@ -35,6 +35,7 @@ export default function EducatorDashboard() {
   const [addOpen, setAddOpen] = useState(false);
 
   return (
+    // TODO: redirect to log in if user not logged in
     <Box sx={{ backgroundColor: '#F3F5FA', minHeight: '100vh' }}>
       <Navbar openPlusModal={() => setAddOpen(true)} />
         <ClassroomAddModal open={addOpen} closeModal={() => setAddOpen(false)} />

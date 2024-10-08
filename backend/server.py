@@ -126,9 +126,15 @@ def user_login():
 def get_user_classrooms(user_id):
     db = get_db()
 
-    user = db.users.find_one({'_id': str(user_id)})
-
-    if not user:
+    # Convert id to ObjectID
+    try:
+        obj_user_id = ObjectId(user_id)
+    except Exception:
+        return jsonify({"error": "invalid user ID format"}), 400
+    
+    # Search DB for user
+    found_user = db.users.find_one({"_id": obj_user_id}, {"hashed_password": 0, "tokens": 0})
+    if not found_user:
         return jsonify({"error": "user not found"}), 404
 
     classrooms = db.classrooms.find({
@@ -154,13 +160,15 @@ def get_user_classrooms(user_id):
 @app.route('/api/classrooms/join', methods=['PUT'])
 def join_classroom():
     db = get_db()
-    data = request.json
-    token = data.get('token')
-    join_code = data.get('join_code')
 
-    if not token:
-        return jsonify({"error": "token is missing"}), 400
+    auth_header = request.headers.get('Authorization')
+    if auth_header:
+        token = auth_header.split(" ")[1]
+    else:
+        return jsonify({"error": "token is missing"}), 401
     
+    data = request.json
+    join_code = data.get('join_code')
     if not join_code:
         return jsonify({"error": "join_code is missing"}), 400
 
@@ -170,13 +178,42 @@ def join_classroom():
     
     user_id = payload.get('user_id')
 
+    # Convert id to ObjectID
+    try:
+        obj_user_id = ObjectId(user_id)
+    except Exception:
+        return jsonify({"error": "invalid user ID format"}), 400
+    
+    # Search DB for user
+    user = db.users.find_one({"_id": obj_user_id}, {"hashed_password": 0, "tokens": 0})
+    if not user:
+        return jsonify({"error": "user not found"}), 404
+
     classroom = db.classrooms.find_one({'join_code': join_code})
     if classroom:
-        db.classrooms.update_one( {'$addToSet': {'students': user_id}})
+        if user['role'] == 'student':
+            db.classrooms.update_one({'join_code': join_code}, {'$addToSet': {'students': user_id}})
+            response = {
+                'message': f"{user['name']} joined classroom {classroom['name']} successfully.",
+                'classroomId': str(classroom['_id'])
+            }
+        else:
+            return jsonify({"error": "only students can use the student join code"}), 400
+    
+    classroom = db.classrooms.find_one({'instructor_code': join_code})
+    if classroom:
+        if user['role'] == 'educator':
+            db.classrooms.update_one({'instructor_code': join_code}, {'$addToSet': {'educators': user_id}})
+            response = {
+                'message': f"{user['name']} joined classroom {classroom['name']} successfully.",
+                'classroomId': str(classroom['_id'])
+            }
+        else:
+            return jsonify({"error": "only educators can use the educator join code"}), 400
 
-        user = db.users.find_one({'_id': user_id})
-        response = {'message': f"{user['name']} joined classroom {classroom['name']} successfully."}
-
+    if not classroom:
+        return jsonify({"error": "join code is not valid"}), 404
+    
     return jsonify(response)
 
 @app.route('/api/classrooms/remove_users/<classroom_id>', methods=['DELETE'])
@@ -187,14 +224,28 @@ def remove_users(classroom_id):
     invalid_ids = []
     removed_ids = []
 
-    classroom = db.classrooms.find_one({'_id': str(classroom_id)})
+    # Check format
+    try:
+        obj_class_id = ObjectId(classroom_id)
+    except Exception:
+        return jsonify({"error": "invalid classroom id format"}), 400
 
+    # Query the database
+    classroom = db.classrooms.find_one({"_id": obj_class_id})
     if not classroom:
         return jsonify({"error": "Classroom not found"}), 404
 
     for user_id in user_ids:
-        user = db.users.find_one({'_id': str(user_id)})
-        if not user:
+        # Convert id to ObjectID
+        try:
+            obj_user_id = ObjectId(user_id)
+        except Exception:
+            invalid_ids.append(str(user_id))
+            continue
+        
+        # Search DB for user
+        found_user = db.users.find_one({"_id": obj_user_id}, {"hashed_password": 0, "tokens": 0})
+        if not found_user:
             invalid_ids.append(user_id)
         else:
             if user_id in classroom['educators']:
@@ -202,12 +253,13 @@ def remove_users(classroom_id):
                     return jsonify({"error": f"Cannot remove educator {user_id}, they are the only educator in the classroom."}), 400
                 else:
                     db.classrooms.update_one(
-                        {'_id': str(classroom_id)},
+                        {'_id': ObjectId(classroom_id)},
                         {'$pull': {'educators': user_id}}
                     )
+                    removed_ids.append(user_id)
             else:
                 db.classrooms.update_one(
-                    {'_id': str(classroom_id)},
+                    {'_id': ObjectId(classroom_id)},
                     {'$pull': {'students': user_id}},
                 )
                 removed_ids.append(user_id)
@@ -332,7 +384,6 @@ def create_classroom():
         "classroom_id": str(insert.inserted_id),
         "message": "classroom created successfully"
     }), 201
-
 
 @app.route('/api/classroom/<classroom_id>', methods=['GET'])
 def get_classroom(classroom_id):

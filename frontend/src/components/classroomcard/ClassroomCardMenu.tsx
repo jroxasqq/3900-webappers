@@ -4,6 +4,9 @@ import { ClassroomSummary } from '@/types';
 import ClassroomEditModal from './ClassroomEditModal';
 import ClassroomDeleteModal from './ClassroomDeleteModal';
 import ClassroomArchiveModal from './ClassroomArchiveModal';
+import config from '@/src/config.json';
+import axios from 'axios';
+import { useAppContext } from '@/src/context';
 
 // A menu component for classrooms
 const ClassroomCardMenu : React.FC<{
@@ -15,11 +18,23 @@ const ClassroomCardMenu : React.FC<{
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [archiveOpen, setArchiveOpen] = useState(false);
+  const { classrooms, setClassrooms } = useAppContext();
 
-  const leaveClassroom = () => {
-    //TODO: make api call to leave classroom
-    // update classrooms state
-    // display error when trying to leave if only educator in classroom
+  const leaveClassroom = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const userId = localStorage.getItem('userId');
+
+      await axios.delete(`${config.BASE_URL}/api/classrooms/remove_users/${classroom.classroom_id}`, {
+        headers: { Authorization: `Bearer ${token}`},
+        data: { user_ids: [userId] }
+      });
+  
+      // Update classroom context.
+      setClassrooms(classrooms.filter((x: ClassroomSummary) => x.classroom_id !== classroom.classroom_id));
+    } catch (error) {
+      console.log(error);
+    }
   }
 
   return (

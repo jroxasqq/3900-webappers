@@ -4,6 +4,7 @@ import RegexTextField from "../RegexTextField";
 import ClassroomCreateModal from "./ClassroomCreateModal";
 import axios from "axios";
 import config from "@/src/config.json";
+import { useAppContext } from "@/src/context";
 
 const style = {
   position: "absolute" as const,
@@ -25,6 +26,7 @@ const ClassroomArchiveModal: React.FC<{
   open: boolean;
   closeModal: () => void;
 }> = ({ open, closeModal }) => {
+  const { setClassrooms } = useAppContext();
   const [joinCode, setJoinCode] = useState("");
   const [joinCodeError, setJoinCodeError] = useState(false);
   const [user, setUser] = useState({
@@ -54,8 +56,28 @@ const ClassroomArchiveModal: React.FC<{
     fetchUser();
   }, []);
 
-  const joinClassroom = () => {
-    // TODO: make API call to join classroom
+  const joinClassroom = async () => {
+    try {
+      const token = localStorage.getItem('token');
+
+      await axios.put(`${config.BASE_URL}/api/classrooms/join`, {
+        join_code: joinCode,
+      }, {
+        headers: { Authorization: `Bearer ${token}`}
+      });
+
+      // Update classroom context.
+      const userId = localStorage.getItem('userId');
+    
+      const res = await axios.get(`${config.BASE_URL}/api/users/${userId}/classrooms`);
+      setClassrooms(res.data);
+
+      setJoinCode("");
+      closeModal();
+
+    } catch (error) {
+      console.log(error);
+    }
   };
 
   const [createOpen, setCreateOpen] = useState(false);

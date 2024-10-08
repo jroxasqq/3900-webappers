@@ -76,7 +76,6 @@ const ClassroomCreateModal: React.FC<{
   }
 
   return (
-      // TODO: redirect to log in if user not logged in
       <Modal
         open={open}
         onClose={closeModal}
