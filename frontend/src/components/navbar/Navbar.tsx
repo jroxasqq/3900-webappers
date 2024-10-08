@@ -127,7 +127,6 @@ const Navbar: React.FC<{
                   <Box sx={{ display: 'flex' }}>
                     <Avatar sx={{ bgcolor: deepPurple[500] }}>{user.name[0]}</Avatar>
                     <Box sx={{ ml: '10px' }}>
-                      {/* TODO Username & S/E variable */}
                       <Typography fontWeight='semi-bold'>{user.name}</Typography>
                       <Typography>{user.role}</Typography>
                     </Box>

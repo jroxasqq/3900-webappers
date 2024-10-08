@@ -1,112 +1,61 @@
-import { Classroom } from '@/types'
+import { Classroom, User } from '@/types'
 import { Box, IconButton, Paper, Typography } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close';
+import { useEffect, useState } from 'react';
+import axios from 'axios';
+import config from '@/src/config.json';
+import local from 'next/font/local';
 
 // A tab panel that displays classroom join codes and members
 const MembersTabPanel : React.FC<{
     classroom: Classroom
 }> = ({ classroom }) => {
-  // TODO: replace with api call using classroom.instructors
-  const instructors = [
-    {
-      "user_id": "user_001",
-      "name": "John Doe",
-      "email": "john@example.com",
-      "role": "instructor"
-    },
-    {
-      "user_id": "user_002",
-      "name": "Jane Doe",
-      "email": "jane@example.com",
-      "role": "instructor"
+  const [instructors, setInstructors] = useState<User[]>([]);
+  const [students, setStudents] = useState<User[]>([]);
+
+  const fetchUser = (userId: string) => {
+    const token = localStorage.getItem('token');
+
+    return axios.get(`${config.BASE_URL}/api/user/${userId}`, {
+      headers: { Authorization: `Bearer ${token}` }
+      })
+      .then(res => res.data)
+      .catch(error => console.log(error));
+  }
+
+  useEffect(() => {
+    const fetchMembers = async() => {
+      Promise.all(classroom.educators.map(fetchUser))
+        .then(res => setInstructors(res))
+        .catch(e => console.log(e));
+      
+      Promise.all(classroom.students.map(fetchUser))
+        .then(res => setStudents(res))
+        .catch(e => console.log(e));
     }
-  ]
 
-  // TODO: replace with api call using classroom.students
-  const students = [
-    {
-      "user_id": "user_001",
-      "name": "Student1",
-      "email": "john@example.com",
-      "role": "student",
-      "zid": "z1234567"
-    },
-    {
-      "user_id": "user_002",
-      "name": "Student1",
-      "email": "john@example.com",
-      "role": "student",
-      "zid": "z1234567"
-    },
-    {
-      "user_id": "user_003",
-      "name": "Student1",
-      "email": "john@example.com",
-      "role": "student",
-      "zid": "z1234567"
-    },
-    {
-      "user_id": "user_004",
-      "name": "Student1",
-      "email": "john@example.com",
-      "role": "student",
-      "zid": "z1234567"
-    },
-    {
-      "user_id": "user_005",
-      "name": "Student1",
-      "email": "john@example.com",
-      "role": "student",
-      "zid": "z1234567"
-    },
-    {
-      "user_id": "user_006",
-      "name": "Student1",
-      "email": "john@example.com",
-      "role": "student",
-      "zid": "z1234567"
-    },
-    {
-      "user_id": "user_007",
-      "name": "Student1",
-      "email": "john@example.com",
-      "role": "student",
-      "zid": "z1234567"
-    },
-    {
-      "user_id": "user_001",
-      "name": "Student1",
-      "email": "john@example.com",
-      "role": "student",
-      "zid": "z1234567"
-    },
-    {
-      "user_id": "user_008",
-      "name": "Student1",
-      "email": "john@example.com",
-      "role": "student",
-      "zid": "z1234567"
-    },
-    {
-      "user_id": "user_009",
-      "name": "Student1",
-      "email": "john@example.com",
-      "role": "student",
-      "zid": "z1234567"
-    },
-    {
-      "user_id": "user_010",
-      "name": "Student1",
-      "email": "john@example.com",
-      "role": "student",
-      "zid": "z1234567"
-    },
-  ]
+    fetchMembers();
+  }, [])
 
-  const leaveClassroom = (user_id: string) => {
-    // TODO: api call to leave classroom
-    // update states of members lists
-    console.log(`${user_id} leave ${classroom.name}`);
+
+  const leaveClassroom = async (userId: string) => {
+    try {
+      const token = localStorage.getItem('token');
+
+      const res = await axios.delete(`${config.BASE_URL}/api/classrooms/remove_users/${classroom._id}`, {
+        headers: { Authorization: `Bearer ${token}`},
+        data: { user_ids: [userId] }
+      });
+
+      console.log(res);
+  
+      // Update members state.
+      setInstructors(instructors.filter(x => x._id !== userId));
+      setStudents(students.filter(x => x._id !== userId));
+
+    } catch (error) {
+      console.log(error);
+    }
   }
 
 
@@ -149,8 +98,8 @@ const MembersTabPanel : React.FC<{
             Instructors
           </Typography>
           {instructors.map(x => (
-            <Box sx={{ display: 'flex', alignItems: 'center'}}>
-              <IconButton onClick={() => leaveClassroom(x.user_id)}>
+            <Box key={x._id} sx={{ display: 'flex', alignItems: 'center'}}>
+              <IconButton onClick={() => leaveClassroom(x._id)}>
                 <CloseIcon fontSize='small'/>
               </IconButton>
               <Typography variant='body1'>
@@ -169,12 +118,12 @@ const MembersTabPanel : React.FC<{
           Students
         </Typography>
         {students.map(x => (
-          <Box sx={{ display: 'flex', alignItems: 'center'}}>
-            <IconButton onClick={() => leaveClassroom(x.user_id)}>
+          <Box key={x._id} sx={{ display: 'flex', alignItems: 'center'}}>
+            <IconButton onClick={() => leaveClassroom(x._id)}>
               <CloseIcon fontSize='small'/>
             </IconButton>
             <Typography variant='body1'>
-              {x.name} - {x.zid}
+              {x.name} - {x.z_id}
             </Typography>
           </Box>
         ))}

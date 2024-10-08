@@ -1,6 +1,8 @@
 import { useAppContext } from "@/src/context";
 import { ClassroomSummary } from "@/types";
 import { Box, Button, Modal, Typography } from "@mui/material";
+import axios from "axios";
+import config from "@/src/config.json";
 
 const style = {
   position: 'absolute' as 'absolute',
@@ -21,9 +23,21 @@ const ClassroomDeleteModal: React.FC<{
 }> = ({ classroom, open, closeModal }) => {
   const { classrooms, setClassrooms } = useAppContext();
 
-  const deleteClassroom = () => {
-    // TODO: make api call
-    setClassrooms(classrooms.filter((x: ClassroomSummary) => x.classroom_id !== classroom.classroom_id));
+  const deleteClassroom = async () => {
+    try {
+      // TODO: update api call if needed
+      // const token = localStorage.getItem('token');
+
+      // await axios.delete(`${config.BASE_URL}/api/classroom/${classroom.classroom_id}`, {
+      //   headers: { Authorization: `Bearer ${token}`}
+      // });
+
+      // Update classroom context.
+      setClassrooms(classrooms.filter((x: ClassroomSummary) => x.classroom_id !== classroom.classroom_id));
+
+    } catch (error) {
+      console.log(error);
+    }
     closeModal();
   }
 

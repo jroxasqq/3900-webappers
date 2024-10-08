@@ -2,6 +2,8 @@ import React from 'react'
 import { Menu, MenuItem } from '@mui/material'
 import { ClassroomSummary } from '@/types'
 import { useAppContext } from '@/src/context'
+import axios from 'axios'
+import config from '@/src/config.json';
 
 // A menu component for archived classrooms
 const ClassroomArchivedCardMenu : React.FC<{
@@ -12,10 +14,23 @@ const ClassroomArchivedCardMenu : React.FC<{
 }> = ({ classroom, menu, open, closeMenu }) => {
   const { classrooms, setClassrooms } = useAppContext();
 
-  const unarchiveClassroom = () => {
-    // TODO: make api call
-    classroom.archived = false;
-    setClassrooms([...classrooms]);
+  const unarchiveClassroom = async () => {
+    try {
+      const token = localStorage.getItem('token');
+
+      await axios.put(`${config.BASE_URL}/api/classroom/${classroom.classroom_id}`, {
+        archived: false,
+      }, {
+        headers: { Authorization: `Bearer ${token}`}
+      });
+
+      // Update classroom context.
+      classroom.archived = false;
+      setClassrooms([...classrooms]);
+
+    } catch (error) {
+      console.log(error);
+    }
   }
 
   return (
