@@ -241,7 +241,7 @@ def user_logout():
     blacklist.insert_one({"token": token})
     return jsonify({"message": "Logged out successfully"}), 200
 
-@app.route('/api/auth/confirm/<user_id>', method=['POST'])
+@app.route('/api/auth/confirm/<user_id>', methods=['POST'])
 def confirm_user(user_id):
     db = get_db()
 
@@ -266,7 +266,7 @@ def confirm_user(user_id):
 
     return jsonify({
         "user_id": str(obj_user_id),
-        "message": "user account confirmed"
+        "message": "user account confirmed successfully"
     }), 200
 
 @app.route('/api/user/<user_id>', methods=['GET'])
