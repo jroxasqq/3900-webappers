@@ -8,9 +8,7 @@ import ClassroomCard from "@/src/components/classroomcard/ClassroomCard"
 import Navbar from '@/src/components/navbar/Navbar';
 import ClassroomAddModal from '@/src/components/classroompage/ClassroomAddModal';
 import { useAppContext } from '@/src/context';
-import axios from 'axios';
 
-import config from '@/src/config.json';
 import { ClassroomSummary } from '@/types';
 import { fetchClassrooms } from '@/src/fetchHelpers';
 
