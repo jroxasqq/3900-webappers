@@ -6,7 +6,7 @@ import Navbar from "@/src/components/navbar/Navbar";
 import { Classroom } from "@/types";
 import { Box, Tab, Tabs } from "@mui/material";
 import React, { useEffect, useState } from "react";
-import { fetchClassroom } from "@/src/helper";
+import { fetchClassroom } from "@/src/fetchHelpers";
 
 export default function Page({ params }: { params: { classroomid: string } }) {
   const [classroom, setClassroom] = useState<Classroom>({

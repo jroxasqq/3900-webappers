@@ -1,9 +1,6 @@
-import { useAppContext } from "@/src/context";
 import { ClassroomSummary } from "@/types";
 import { Box, Button, Modal, Typography } from "@mui/material";
-import axios from "axios";
-import config from '@/src/config.json';
-import { editClassroom } from "@/src/helper";
+import { editClassroom } from "@/src/fetchHelpers";
 
 const style = {
   position: 'absolute' as 'absolute',
@@ -42,7 +39,7 @@ const ClassroomArchiveModal: React.FC<{
         <Typography variant="subtitle1">
           Are you sure you want to archive
           <br/>
-          {classroom.code} {classroom.name} - {classroom.term}?
+          {classroom.course_code} {classroom.name} - {classroom.term}?
         </Typography>
         <br/>
         <Typography variant="subtitle1">

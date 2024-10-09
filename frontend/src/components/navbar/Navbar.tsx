@@ -17,7 +17,7 @@ import { deepPurple } from "@mui/material/colors";
 import axios from "axios";
 import config from "@/src/config.json";
 import { useRouter } from "next/navigation";
-import { fetchUser } from "@/src/helper";
+import { fetchUser } from "@/src/fetchHelpers";
 
 const Navbar: React.FC<{
   openPlusModal: () => void;

@@ -5,7 +5,7 @@ import ClassroomCreateModal from "./ClassroomCreateModal";
 import axios from "axios";
 import config from "@/src/config.json";
 import { useAppContext } from "@/src/context";
-import { fetchRole } from "@/src/helper";
+import { fetchRole } from "@/src/fetchHelpers";
 
 const style = {
   position: "absolute" as const,

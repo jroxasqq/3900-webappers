@@ -2,9 +2,7 @@ import React from 'react'
 import { Menu, MenuItem } from '@mui/material'
 import { ClassroomSummary } from '@/types'
 import { useAppContext } from '@/src/context'
-import axios from 'axios'
-import config from '@/src/config.json';
-import { editClassroom } from '@/src/helper'
+import { editClassroom } from '@/src/fetchHelpers'
 
 // A menu component for archived classrooms
 const ClassroomArchivedCardMenu : React.FC<{

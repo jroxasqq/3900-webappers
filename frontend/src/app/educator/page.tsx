@@ -12,7 +12,7 @@ import axios from 'axios';
 
 import config from '@/src/config.json';
 import { ClassroomSummary } from '@/types';
-import { fetchClassrooms } from '@/src/helper';
+import { fetchClassrooms } from '@/src/fetchHelpers';
 
 export default function EducatorDashboard() {
   const { classrooms , setClassrooms } = useAppContext();

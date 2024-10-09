@@ -6,7 +6,7 @@ import TutorialsTabPanel from "@/src/components/classroompage/TutorialsTabPanel"
 import MembersTabPanel from "@/src/components/classroompage/MembersTabPanel";
 import { Classroom } from "@/types";
 import Navbar from "@/src/components/navbar/Navbar";
-import { fetchClassroom } from "@/src/helper";
+import { fetchClassroom } from "@/src/fetchHelpers";
 
 export default function Page({ params }: { params: { classroomid: string } }) {
   const [classroom, setClassroom] = useState<Classroom>({

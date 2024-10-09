@@ -13,12 +13,10 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 
 import React, { useEffect, useState } from "react";
 import ClassroomAddModal from "@/src/components/classroompage/ClassroomAddModal";
-import axios from "axios";
 import { useAppContext } from "@/src/context";
 
-import config from "@/src/config.json";
 import { ClassroomSummary } from "@/types";
-import { fetchClassrooms } from "@/src/helper";
+import { fetchClassrooms } from "@/src/fetchHelpers";
 
 export default function StudentDashboard() {
   const { classrooms, setClassrooms } = useAppContext();

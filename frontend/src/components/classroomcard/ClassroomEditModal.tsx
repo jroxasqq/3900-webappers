@@ -3,7 +3,7 @@ import { Box, Button, FormControl, Modal, Typography } from '@mui/material'
 import { MuiColorInput } from 'mui-color-input'
 import { ClassroomSummary } from '@/types'
 import RegexTextField from '../RegexTextField';
-import { editClassroom } from '@/src/helper';
+import { editClassroom } from '@/src/fetchHelpers';
 
 const style = {
   position: 'absolute' as 'absolute',
@@ -22,7 +22,7 @@ const ClassroomEditModal: React.FC<{
   open: boolean,
   closeModal: () => void,
 }> = ({ classroom, open, closeModal }) => {
-  const [courseCode, setCourseCode] = useState(classroom.code);
+  const [courseCode, setCourseCode] = useState(classroom.course_code);
   const [courseCodeError, setCourseCodeError] = useState(false);
 
   const [name, setName] = useState(classroom.name);
@@ -37,7 +37,7 @@ const ClassroomEditModal: React.FC<{
 
   const saveChanges = async () => {
     editClassroom(classroom.classroom_id, {
-      code: courseCode,
+      course_code: courseCode,
       name,
       term,
       colour

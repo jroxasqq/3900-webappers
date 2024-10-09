@@ -4,7 +4,7 @@ import { ClassroomSummary } from "@/types";
 import ClassroomEditModal from "./ClassroomEditModal";
 import ClassroomDeleteModal from "./ClassroomDeleteModal";
 import ClassroomArchiveModal from "./ClassroomArchiveModal";
-import { fetchRole, leaveClassroom } from "@/src/helper";
+import { fetchRole, leaveClassroom } from "@/src/fetchHelpers";
 
 // A menu component for classrooms
 const ClassroomCardMenu: React.FC<{

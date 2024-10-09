@@ -7,7 +7,7 @@ import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import config from "@/src/config.json";
-import { fetchRole } from "@/src/helper";
+import { fetchRole } from "@/src/fetchHelpers";
 
 // A tab panel that displays classroom join codes and members
 const MembersTabPanel: React.FC<{

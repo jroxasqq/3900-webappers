@@ -15,7 +15,7 @@ import { ClassroomSummary } from "@/types";
 import ClassroomCardMenu from './ClassroomCardMenu'
 import ClassroomArchivedCardMenu from './ClassroomArchivedCardMenu'
 import { useRouter } from 'next/navigation'
-import { fetchRole } from "@/src/helper";
+import { fetchRole } from "@/src/fetchHelpers";
 
 
 // A component that displays information for a classroom
@@ -62,7 +62,7 @@ const ClassroomCard: React.FC<{
           <Box sx={{ width: "40vw", height: "130" }}></Box>
           <CardContent>
             <Typography variant='subtitle1' component='div'>
-              {classroom.code}
+              {classroom.course_code}
             </Typography>
             <Typography variant="subtitle2" component="div">
               {classroom.name}
