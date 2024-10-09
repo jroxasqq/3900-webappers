@@ -17,6 +17,7 @@ import { deepPurple } from "@mui/material/colors";
 import axios from "axios";
 import config from "@/src/config.json";
 import { useRouter } from "next/navigation";
+import { fetchUser } from "@/src/helper";
 
 const Navbar: React.FC<{
   openPlusModal: () => void;
@@ -26,10 +27,11 @@ const Navbar: React.FC<{
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [user, setUser] = useState({
-    user_id: "",
-    name: "",
     email: "",
+    _id: "",
+    name: "",
     role: "",
+    z_id: "",
   });
 
   const handleMenu = (event: React.MouseEvent<HTMLElement>) => {
@@ -42,20 +44,7 @@ const Navbar: React.FC<{
 
   useEffect(() => {
     // fetch user info for modal
-    const fetchUser = async () => {
-      try {
-        const token = localStorage.getItem("token");
-        const userId = localStorage.getItem("userId");
-
-        const res = await axios.get(`${config.BASE_URL}/api/user/${userId}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        setUser(res.data);
-      } catch (error) {
-        console.log(error);
-      }
-    };
-    fetchUser();
+    fetchUser(setUser);
   }, []);
 
   const handleLogout = async () => {

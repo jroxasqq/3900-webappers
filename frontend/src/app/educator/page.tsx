@@ -12,24 +12,13 @@ import axios from 'axios';
 
 import config from '@/src/config.json';
 import { ClassroomSummary } from '@/types';
+import { fetchClassrooms } from '@/src/helper';
 
 export default function EducatorDashboard() {
   const { classrooms , setClassrooms } = useAppContext();
 
   useEffect(() => {
-    const fetchClassrooms = async () => {
-      try {
-        const userId = localStorage.getItem('userId');
-    
-        const res = await axios.get(`${config.BASE_URL}/api/users/${userId}/classrooms`);
-        setClassrooms(res.data);
-    
-      } catch (error) {
-        console.log(error);
-      }
-    }
-    fetchClassrooms();
-
+    fetchClassrooms(setClassrooms);
   }, [setClassrooms]);
 
   const [addOpen, setAddOpen] = useState(false);

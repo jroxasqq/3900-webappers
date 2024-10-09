@@ -7,6 +7,7 @@ import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import config from "@/src/config.json";
+import { fetchRole } from "@/src/helper";
 
 // A tab panel that displays classroom join codes and members
 const MembersTabPanel: React.FC<{
@@ -18,20 +19,7 @@ const MembersTabPanel: React.FC<{
   const [showInstructorCode, setShowInstructorCode] = useState<boolean>(false);
 
   useEffect(() => {
-    const fetchRole = async () => {
-      try {
-        const token = localStorage.getItem("token");
-        const userId = localStorage.getItem("userId");
-
-        const res = await axios.get(`${config.BASE_URL}/api/user/${userId}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        setRole(res.data.role);
-      } catch (error) {
-        console.log(error);
-      }
-    };
-    fetchRole();
+    fetchRole(setRole);
   }, []);
 
   const fetchUser = (userId: string) => {

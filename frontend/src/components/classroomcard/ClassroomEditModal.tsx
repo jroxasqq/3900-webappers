@@ -3,9 +3,7 @@ import { Box, Button, FormControl, Modal, Typography } from '@mui/material'
 import { MuiColorInput } from 'mui-color-input'
 import { ClassroomSummary } from '@/types'
 import RegexTextField from '../RegexTextField';
-import { useAppContext } from '@/src/context';
-import axios from 'axios';
-import config from '@/src/config.json';
+import { editClassroom } from '@/src/helper';
 
 const style = {
   position: 'absolute' as 'absolute',
@@ -24,8 +22,6 @@ const ClassroomEditModal: React.FC<{
   open: boolean,
   closeModal: () => void,
 }> = ({ classroom, open, closeModal }) => {
-  const { classrooms, setClassrooms } = useAppContext();
-
   const [courseCode, setCourseCode] = useState(classroom.code);
   const [courseCodeError, setCourseCodeError] = useState(false);
 
@@ -40,28 +36,12 @@ const ClassroomEditModal: React.FC<{
 
 
   const saveChanges = async () => {
-    try {
-      const token = localStorage.getItem('token');
-
-      await axios.put(`${config.BASE_URL}/api/classroom/${classroom.classroom_id}`, {
-        course_code: courseCode,
-        name,
-        term,
-        colour
-      }, {
-        headers: { Authorization: `Bearer ${token}`}
-      });
-
-      // Update classroom context.
-      classroom.code = courseCode;
-      classroom.name = name;
-      classroom.term = term;
-      classroom.colour = colour;
-      setClassrooms([...classrooms]);
-
-    } catch (error) {
-      console.log(error);
-    }
+    editClassroom(classroom.classroom_id, {
+      code: courseCode,
+      name,
+      term,
+      colour
+    }, classroom);
 
     closeModal();
   }
