@@ -536,14 +536,14 @@ def insert_response(tutorial_id, content_id):
     # Check response data is valid
     if not response_data:
         return jsonify({"error": "response data is missing"}), 400
-
+    
     # Extract token from Authorization Header
     auth_header = request.headers.get('Authorization')
     if auth_header:
         token = auth_header.split(" ")[1]
     else:
         return jsonify({"error": "token is missing"}), 401
-
+    
     # Verify token
     payload = verify_token(token, SECRET_KEY)
     if payload is None:
@@ -561,12 +561,60 @@ def insert_response(tutorial_id, content_id):
 
     return jsonify({"message": "Response created successfully"}), 201
 
+    # Extract token from Authorization Header
+@app.route('/api/tutorials', methods=['POST'])
+def create_tutorial():
+    db = get_db()
+    auth_header = request.headers.get('Authorization')
+    if auth_header:
+        token = auth_header.split(" ")[1]
+    else:
+        return jsonify({"error": "token is missing"}), 401
+
+    payload = verify_token(token, SECRET_KEY)
+    if payload is None:
+        return jsonify({"error": "invalid token"}), 401
+
+    if blacklist.find_one({"token": token}) is not None:
+        return jsonify({"error": "invalid token"}), 401
+
+    user = db.users.find_one({'_id': payload.get('user_id')})
+    if user['type'] != 'educator':
+        return jsonify({"error": "Only educators can create tutorials"}), 401
+
+    tutorial_data = request.json
+    if not tutorial_data:
+        return jsonify({"error": "no data provided"}), 400
     
+    title = tutorial_data.get('title')
+    description = tutorial_data.get('description')
+    deadline = tutorial_data.get('deadline')
+    release_date = tutorial_data.get('release_date')
+    status = tutorial_data.get('status')
+    visibility = tutorial_data.get('visibility')
 
-
+    if not title or not description or not deadline or not release_date or not status or not visibility:
+        return jsonify({"error": "missing required fields"}), 400
     
+    found_tutorial = db.tutorials.find_one({"title": title})
+    if found_tutorial:
+        return jsonify({"error": "tutorial with the same name already exists"}), 400
 
+    tutorial_document = {
+        "title": title,
+        "description": description,
+        "deadline": deadline,
+        "release_date": release_date,
+        "status": status,
+        "visibility": visibility,
+        "creator_id": payload.get('user_id')
+    }
 
+    insert = db.tutorials.insert_one(tutorial_document)
+    return jsonify({
+        "tutorial_id": str(insert.inserted_id),
+        "message": "tutorial created successfully"
+    }), 201
 
 if __name__ == "__main__":
     app.run(port=4000, debug=True)
