@@ -582,7 +582,7 @@ def create_tutorial():
         "message": "tutorial created successfully"
     }), 201
 
-@app.route('/api/tutorials/<tutorial_id>/responses', method=['GET'])
+@app.route('/api/tutorials/<tutorial_id>/responses', methods=['GET'])
 def get_tutorial_responses(tutorial_id):
     db = get_db()
     view = request.args.get("view")
@@ -614,6 +614,7 @@ def get_tutorial_responses(tutorial_id):
     if not tutorial:
         return jsonify({"error": "Tutorial not found"}), 404
     
+    # Generate aggregate pipeline to query the database
     if view == "summary":
         pipeline = [
             {"$match": {"tutorial_id": tutorial_id}},
@@ -642,6 +643,7 @@ def get_tutorial_responses(tutorial_id):
                 "average_time_taken": 1,
                 "content_details.name": 1,
                 "content_details.page_order": 1,
+                "content_details.has_adaptive": 1
             }}, 
 
             {"$sort": {"content_details.page_order": 1}}
@@ -678,8 +680,11 @@ def get_tutorial_responses(tutorial_id):
 
             {"$sort": {"user_details.z_id": 1}}
         ]
+    else:
+        return jsonify({"error": "Invalid view parameter"}), 400
 
-
+    res = list(db.responses.aggregate(pipeline))
+    return jsonify(res), 200
 
 if __name__ == "__main__":
     app.run(port=4000, debug=True)
