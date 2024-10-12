@@ -575,10 +575,5 @@ def get_response(tutorial_id, content_id):
 
     return jsonify(response), 200
 
-
-
-
-
-
 if __name__ == "__main__":
     app.run(port=4000, debug=True)
