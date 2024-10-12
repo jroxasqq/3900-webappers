@@ -582,5 +582,104 @@ def create_tutorial():
         "message": "tutorial created successfully"
     }), 201
 
+@app.route('/api/tutorials/<tutorial_id>/responses', method=['GET'])
+def get_tutorial_responses(tutorial_id):
+    db = get_db()
+    view = request.args.get("view")
+
+    # Grab token from authorisation header
+    auth_header = request.headers.get('Authorization')
+    if auth_header:
+        token = auth_header.split(" ")[1]
+    else:
+        return jsonify({"error": "token is missing"}), 401
+
+    # verify token
+    payload = verify_token(token, SECRET_KEY)
+    if payload is None:
+        return jsonify({"error": "invalid token"}), 401
+
+    # check if token is blacklisted
+    if blacklist.find_one({"token": token}) is not None:
+        return jsonify({"error": "invalid token"}), 401
+    
+    # validate tutorial_id format
+    try:
+        tutorial_id = ObjectId(tutorial_id)
+    except Exception:
+        return jsonify({"error": "Invalid tutorial ID format"}), 400
+
+    # Check if the tutorial exists
+    tutorial = db.tutorials.find_one({"_id": tutorial_id})
+    if not tutorial:
+        return jsonify({"error": "Tutorial not found"}), 404
+    
+    if view == "summary":
+        pipeline = [
+            {"$match": {"tutorial_id": tutorial_id}},
+
+            {"$group": {
+                "_id": "$content_id",
+                "total_responses": {"$sum": 1},
+                "correct_responses": {"$sum": {"$cond": ["$is_correct", 1, 0]}},
+                "average_time_taken": {"$avg": "$time_taken"}
+            }},
+
+            {"$lookup": {
+                "from": "content",
+                "localField": "_id",
+                "foreignField": "_id",
+                "as": "content_details"
+            }},
+
+            {"$unwind": "$content_details"},
+
+            {"$project": {
+                "_id": 0,
+                "content_id": {"$toString": "$_id"},
+                "total_responses": 1,
+                "correct_responses": 1,
+                "average_time_taken": 1,
+                "content_details.name": 1,
+                "content_details.page_order": 1,
+            }}, 
+
+            {"$sort": {"content_details.page_order": 1}}
+        ]
+    elif view == "individual":
+        pipeline = [
+            {"$match": {"tutorial_id": tutorial_id}},
+
+            {"$group": {
+                "_id": "$user_id",
+                "total_responses": {"$sum": 1},
+                "correct_responses": {"$sum": {"$cond": ["$is_correct", 1, 0]}},
+                "total_time_taken": {"$sum": "$time_taken"}
+            }},
+
+            {"$lookup": {
+                "from": "users",
+                "localField": "_id",
+                "foreignField": "_id",
+                "as": "user_details"
+            }},
+
+            {"$unwind": "$user_details"},
+
+            {"$project": {
+                "_id": 0,
+                "user_id": {"$toString": "_id"},
+                "total_responses": 1,
+                "correct_responses": 1,
+                "total_time_taken": 1,
+                "user_details.name": 1,
+                "user_details.z_id": 1,
+            }}, 
+
+            {"$sort": {"user_details.z_id": 1}}
+        ]
+
+
+
 if __name__ == "__main__":
     app.run(port=4000, debug=True)
