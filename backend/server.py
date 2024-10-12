@@ -582,5 +582,35 @@ def create_tutorial():
         "message": "tutorial created successfully"
     }), 201
 
+@app.route('/api/tutorials/<tutorial_id>', methods=['GET'])
+def get_tutorial(tutorial_id):
+    db = get_db()
+
+    # Extract token and verify
+    auth_header = request.headers.get('Authorization')
+    if not auth_header:
+        return jsonify({"error": "token is missing"}), 401
+
+    token = auth_header.split(" ")[1]
+    payload = verify_token(token, SECRET_KEY)
+    if not payload:
+        return jsonify({"error": "Invalid token"}), 401
+
+    # Check format of tutorial_id
+    try:
+        obj_tutorial_id = ObjectId(tutorial_id)
+    except Exception:
+        return jsonify({"error": "invalid tutorial id format"}), 400
+
+    # Query the database
+    tutorial = db.tutorials.find_one({"_id": obj_tutorial_id})
+    if not tutorial:
+        return jsonify({"error": "Tutorial not found"}), 404
+
+    # Convert ObjectId to string
+    tutorial['_id'] = str(tutorial['_id'])
+
+    return jsonify(tutorial), 200
+
 if __name__ == "__main__":
     app.run(port=4000, debug=True)
