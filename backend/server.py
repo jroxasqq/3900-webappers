@@ -582,5 +582,45 @@ def create_tutorial():
         "message": "tutorial created successfully"
     }), 201
 
+@app.route('/api/tutorials/<tutorial_id>/content', methods=['GET'])
+def get_content(tutorial_id):
+    db = get_db()
+
+    # Extract token
+    auth_header = request.headers.get('Authorization')
+    if auth_header:
+        token = auth_header.split(" ")[1]
+    else:
+        return jsonify({"error": "token is missing"}), 401
+
+    # Verify token
+    payload = verify_token(token, SECRET_KEY)
+    if payload is None:
+        return jsonify({"error": "invalid token"}), 401
+    
+    # Check if token is in blacklist
+    if blacklist.find_one({"token": token}) is not None:
+        return jsonify({"error": "invalid token"}), 401
+    
+    # Check format of id
+    try:
+        tutorial_id = ObjectId(tutorial_id)
+    except Exception:
+        return jsonify({"error": "invalid id format"}), 400
+
+    # Check if tutorial exists
+    tutorial = db.classrooms.find_one({"_id": tutorial_id})
+    if not tutorial:
+        return jsonify({"error": "Tutorial not found"}), 404
+    
+    # grab all content for tutorial in order of page number
+    content_list = list(db.content.find({"tutorial_id": tutorial_id}).sort("page_order", 1))
+
+    # convert to string
+    for content in content_list:
+        content["_id"] = str(content["_id"])
+    
+    return jsonify(content_list), 200
+
 if __name__ == "__main__":
     app.run(port=4000, debug=True)
