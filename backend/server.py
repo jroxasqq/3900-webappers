@@ -539,7 +539,7 @@ def get_response(tutorial_id, content_id):
     else:
         return jsonify({"error": "token is missing"}), 401
     
-    # check if valid is invalid
+    # verify token
     payload = verify_token(token, SECRET_KEY)
     if payload is None:
         return jsonify({"error": "invalid token"}), 401
