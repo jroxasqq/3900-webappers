@@ -528,5 +528,57 @@ def delete_classroom(classroom_id):
 
     return jsonify({"message": "Classroom deleted successfully"}), 200
 
+@app.route('/api/tutorial/<tutorial_id>/content/<content_id>/response', methods=["GET"])
+def get_response(tutorial_id, content_id):
+    db = get_db()
+
+    # Extract token from Authorization Header
+    auth_header = request.headers.get('Authorization')
+    if auth_header:
+        token = auth_header.split(" ")[1]
+    else:
+        return jsonify({"error": "token is missing"}), 401
+    
+    # check if valid is invalid
+    payload = verify_token(token, SECRET_KEY)
+    if payload is None:
+        return jsonify({"error": "invalid token"}), 401
+    
+    # check if token is blacklisted
+    if blacklist.find_one({"token": token}) is not None:
+        return jsonify({"error": "invalid token"}), 401
+    
+    # Check format of ids
+    try:
+        user_id = ObjectId(payload.get("user_id"))
+        tutorial_id = ObjectId(tutorial_id)
+        content_id = ObjectId(content_id)
+    except Exception:
+        return jsonify({"error": "invalid id format"}), 400
+    
+    # Find response in database
+    response = db.responses.find_one({
+        "user_id": user_id,
+        "tutorial_id": tutorial_id,
+        "content_id": content_id
+    })
+
+    # If response not found
+    if response is None:
+        return jsonify({"error": "response not found"}), 404
+
+    # convert from ObjectId to string
+    response["_id"] = str(response["_id"])
+    response["user_id"] = str(response["user_id"])
+    response["tutorial_id"] = str(response["tutorial_id"])
+    response["content_id"] = str(response["content_id"])
+
+    return jsonify(response), 200
+
+
+
+
+
+
 if __name__ == "__main__":
     app.run(port=4000, debug=True)
