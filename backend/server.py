@@ -528,5 +528,45 @@ def delete_classroom(classroom_id):
 
     return jsonify({"message": "Classroom deleted successfully"}), 200
 
+@app.route('/api/tutorial/<tutorial_id>/content/<content_id>/response', methods=['POST'])
+def insert_response(tutorial_id, content_id):
+    db = get_db()
+    response_data = request.json
+
+    # Check response data is valid
+    if not response_data:
+        return jsonify({"error": "response data is missing"}), 400
+
+    # Extract token from Authorization Header
+    auth_header = request.headers.get('Authorization')
+    if auth_header:
+        token = auth_header.split(" ")[1]
+    else:
+        return jsonify({"error": "token is missing"}), 401
+
+    # Verify token
+    payload = verify_token(token, SECRET_KEY)
+    if payload is None:
+        return jsonify({"error": "invalid token"}), 401
+    
+    # check if token is blacklisted
+    if blacklist.find_one({"token": token}) is not None:
+        return jsonify({"error": "invalid token"}), 401
+    
+    # generate response object and insert into db
+    response_data["tutorial_id"] = tutorial_id
+    response_data["content_id"] = content_id
+    response_data["user_id"] = payload.get("user_id")
+    db.responses.insert_one(response_data)
+
+    return jsonify({"message": "Response created successfully"}), 201
+
+    
+
+
+    
+
+
+
 if __name__ == "__main__":
     app.run(port=4000, debug=True)
