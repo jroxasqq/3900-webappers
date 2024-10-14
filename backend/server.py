@@ -528,8 +528,8 @@ def delete_classroom(classroom_id):
 
     return jsonify({"message": "Classroom deleted successfully"}), 200
 
-@app.route('/api/tutorials', methods=['POST'])
-def create_tutorial():
+@app.route('/api/classrooms/<classroom_id>/tutorials', methods=['POST'])
+def create_tutorial(classroom_id):
     db = get_db()
     auth_header = request.headers.get('Authorization')
     if auth_header:
@@ -548,6 +548,15 @@ def create_tutorial():
     if user['type'] != 'educator':
         return jsonify({"error": "Only educators can create tutorials"}), 401
 
+    try:
+        obj_class_id = ObjectId(classroom_id)
+    except Exception:
+        return jsonify({"error": "invalid classroom id format"}), 400
+
+    classroom = db.classrooms.find_one({"_id": obj_class_id})
+    if not classroom:
+        return jsonify({"error": "Classroom not found"}), 404
+
     tutorial_data = request.json
     if not tutorial_data:
         return jsonify({"error": "no data provided"}), 400
@@ -562,7 +571,7 @@ def create_tutorial():
     if not title or not description or not deadline or not release_date or not status or not visibility:
         return jsonify({"error": "missing required fields"}), 400
     
-    found_tutorial = db.tutorials.find_one({"title": title})
+    found_tutorial = db.tutorials.find_one({"title": title, "classroom_id": obj_class_id})
     if found_tutorial:
         return jsonify({"error": "tutorial with the same name already exists"}), 400
 
@@ -573,7 +582,8 @@ def create_tutorial():
         "release_date": release_date,
         "status": status,
         "visibility": visibility,
-        "creator_id": payload.get('user_id')
+        "creator_id": payload.get('user_id'),
+        "classroom_id": obj_class_id
     }
 
     insert = db.tutorials.insert_one(tutorial_document)
