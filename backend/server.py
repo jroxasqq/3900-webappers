@@ -616,7 +616,7 @@ def add_content(tutorial_id):
         return jsonify({"error": "invalid token"}), 401
     
     # check if all necesary data is present 
-    keys = ["type", "parent", "order"]
+    keys = ["type", "parent"]
     if not all(k in content_data for k in keys):
         return jsonify({"error": "missing required data for content"}), 400
 
@@ -645,7 +645,7 @@ def add_content(tutorial_id):
             return jsonify({"error": "adaptive_section parameter is required and must be an integer"}), 400
         
         adaptive_order = parent_content.get("adaptive_pathway_order", [])
-        
+
         # Ensure adaptive_section index is within bounds
         if adaptive_section < 0 or adaptive_section > len(adaptive_order):
             return jsonify({"error": "adaptive_section index out of range"}), 400
@@ -680,7 +680,7 @@ def add_content(tutorial_id):
 
         # Update order in database
         db.tutorials.update_one(
-                {"_id": tutorial_id},
+                {"_id": ObjectId(tutorial_id)},
                 {"$set": {"order": content_order}}
         )
 
