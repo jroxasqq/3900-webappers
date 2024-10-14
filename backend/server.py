@@ -584,7 +584,8 @@ def create_tutorial(classroom_id):
         "status": status,
         "visibility": visibility,
         "creator_id": payload.get('user_id'),
-        "classroom_id": obj_class_id
+        "classroom_id": obj_class_id,
+        "order": []
     }
 
     insert = db.tutorials.insert_one(tutorial_document)
@@ -626,20 +627,63 @@ def add_content(tutorial_id):
     
     # add new fields
     content_data["tutorial_id"] = tutorial_id
+    content_data["adaptive_pathway_order"] = []
 
-    # no parent i.e. part of linear pathway
-    if content_data["parent"] is None:
-        new_id = db.content.insert_one(content_data).inserted_id
-
-    # parent is present i.e. part of adaptive pathway
-    else:
+    # check if parent is valid
+    if content_data["parent"] is not None:
         parent_id = ObjectId(content_data["parent"])
-        new_id = db.content.insert_one(content_data).inserted_id
 
-        # find parent content object 
         parent_content = db.content.find_one({"_id": parent_id})
         if not parent_content:
             return jsonify({"error": "cannot find parent object"}), 404
+        
+        # Insert new content into databse
+        new_id = db.content.insert_one(content_data).inserted_id
+
+        adaptive_section = request.args.get('adaptive_section', type=int)
+        if adaptive_section is None:
+            return jsonify({"error": "adaptive_section parameter is required and must be an integer"}), 400
+        
+        adaptive_order = parent_content.get("adaptive_pathway_order", [])
+        
+        # Ensure adaptive_section index is within bounds
+        if adaptive_section < 0 or adaptive_section > len(adaptive_order):
+            return jsonify({"error": "adaptive_section index out of range"}), 400
+
+        # Insert new content ID into the adaptive pathway order
+        adaptive_order.insert(adaptive_section, str(new_id))
+
+        # Update the parent's adaptive pathway order in the database
+        db.content.update_one(
+            {"_id": parent_id},
+            {"$set": {"adaptive_pathway_order": adaptive_order}}
+        )
+
+    else:
+        # Get the section query parameter
+        section = request.args.get('section', type=int)
+        if section is None:
+            return jsonify({"error": "section parameter is required and must be an integer"}), 400 
+
+        # retrieve current "order" of tutorial
+        content_order = found_tutorial.get("order", [])
+
+        # Ensure section index is within bounds
+        if section < 0 or section > len(content_order):
+            return jsonify({"error": "section index out of range"}), 400
+    
+        # Insert new content into databse
+        new_id = db.content.insert_one(content_data).inserted_id
+
+        # insert content ID into order array
+        content_order.insert(section, str(new_id))
+
+        # Update order in database
+        db.tutorials.update_one(
+                {"_id": tutorial_id},
+                {"$set": {"order": content_order}}
+        )
+
     
     return jsonify({
         "content_id": str(new_id),
