@@ -4,6 +4,7 @@ from pymongo import MongoClient
 from dotenv import load_dotenv
 from helpers import hash_password, verify_password, generate_secret_key, create_token, verify_token, generate_join_code
 from bson import ObjectId
+from collections import defaultdict
 import os
 
 
@@ -609,18 +610,28 @@ def get_content(tutorial_id):
         return jsonify({"error": "invalid id format"}), 400
 
     # Check if tutorial exists
-    tutorial = db.classrooms.find_one({"_id": tutorial_id})
+    tutorial = db.tutorials.find_one({"_id": tutorial_id})
     if not tutorial:
         return jsonify({"error": "Tutorial not found"}), 404
     
     # grab all content for tutorial in order of page number
-    content_list = list(db.content.find({"tutorial_id": tutorial_id}).sort("page_order", 1))
+    parent_list = list(db.content.find({"tutorial_id": tutorial_id, "parent": None}).sort("page_order", 1))
+    child_list = list(db.content.find({"tutorial_id": tutorial_id, "parent": {"$ne": None}}).sort("page_order", 1))
 
-    # convert to string
-    for content in content_list:
-        content["_id"] = str(content["_id"])
+
+    # Make a dictionary for children
+    child_dict = defaultdict(list)
+    for child in child_list:
+        child["parent"] = str(child["parent"])
+        child_dict[child["parent"]].append(child)
+
+    # Add children to parent objects
+    for parent in parent_list:
+        parent["_id"] = str(parent["_id"])
+        children = sorted(child_dict[parent["_id"]], key=lambda x: x["order"])
+        parent["children"] = children
     
-    return jsonify(content_list), 200
+    return jsonify(parent_list), 200
 
 if __name__ == "__main__":
     app.run(port=4000, debug=True)
