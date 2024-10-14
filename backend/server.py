@@ -582,5 +582,68 @@ def create_tutorial():
         "message": "tutorial created successfully"
     }), 201
 
+@app.route('/api/tutorial/<tutorial_id>/content', methods=['POST']) 
+def add_content(tutorial_id):
+    db = get_db()
+    content_data = request.json
+
+    # extract token from authorisation header
+    auth_header = request.headers.get('Authorization')
+    if auth_header:
+        token = auth_header.split(" ")[1]
+    else:
+        return jsonify({"error": "token is missing"}), 401
+
+    # verify token 
+    payload = verify_token(token, SECRET_KEY)
+    if payload is None:
+        return jsonify({"error": "invalid token"}), 401
+
+    # check if token is blacklisted
+    if blacklist.find_one({"token": token}) is not None:
+        return jsonify({"error": "invalid token"}), 401
+    
+    # check if all necesary data is present 
+    keys = ["type", "parent", "order"]
+    if not all(k in content_data for k in keys):
+        return jsonify({"error": "missing required data for content"}), 400
+
+    # check if valid tutorial
+    found_tutorial = db.tutorials.find_one({"_id": ObjectId(tutorial_id)})
+    if not found_tutorial:
+        return jsonify({"error": "tutorial does not exist"}), 404
+    
+    # add new fields
+    content_data["children"] = []
+    content_data["tutorial_id"] = ObjectId(tutorial_id)
+
+    # no parent i.e. part of linear pathway
+    if content_data["parent"] is None:
+        new_id = db.content.insert_one(content_data)
+
+    # parent is present i.e. part of adaptive pathway
+    else:
+        parent_id = ObjectId(content_data["parent"])
+        new_id = db.content.insert_one(content_data)
+
+        # find parent content object 
+        parent_content = db.content.find_one({"_id": parent_id})
+        if not parent_content:
+            return jsonify({"error": "cannot find parent object"}), 404
+
+        # push child_id into parent's children attribute
+        db.content.update_one(
+            {"_id": parent_id}, 
+            {"$push": {"children": new_id}}
+        )
+    
+    return jsonify({
+        "content_id": new_id,
+        "message": "content added successfully"
+    }), 201
+
+
+
+
 if __name__ == "__main__":
     app.run(port=4000, debug=True)
