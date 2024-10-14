@@ -647,7 +647,7 @@ def add_content(tutorial_id):
     }), 201
 
 
-@app.route('/api/tutorials/<tutorial_id>/content', methods=['GET'])
+@app.route('/api/tutorial/<tutorial_id>/content', methods=['GET'])
 def get_content(tutorial_id):
     db = get_db()
 
@@ -679,13 +679,13 @@ def get_content(tutorial_id):
         return jsonify({"error": "Tutorial not found"}), 404
     
     # grab all content for tutorial in order of page number
-    parent_list = list(db.content.find({"tutorial_id": tutorial_id, "parent": None}).sort("page_order", 1))
-    child_list = list(db.content.find({"tutorial_id": tutorial_id, "parent": {"$ne": None}}).sort("page_order", 1))
-
+    parent_list = list(db.content.find({"tutorial_id": str(tutorial_id), "parent": None}).sort("order", 1))
+    child_list = list(db.content.find({"tutorial_id": str(tutorial_id), "parent": {"$ne": None}}).sort("order", 1))
 
     # Make a dictionary for children
     child_dict = defaultdict(list)
     for child in child_list:
+        child["_id"] = str(child["_id"])
         child["parent"] = str(child["parent"])
         child_dict[child["parent"]].append(child)
 

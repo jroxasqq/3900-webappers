@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
 from bson import ObjectId
 from server import get_db
+from pprint import pp
 
 current_time = datetime.now(timezone.utc)
 future_time = current_time + timedelta(weeks=1)
@@ -279,4 +280,181 @@ class TestCreateContent:
         assert child_res.status_code == 404
         assert child_res.get_json().get("error") == "cannot find parent object"
 
+class TestGetContent():
+    # test a single content object
+    def test_get_single_content(self, client):
+        # Register user
+        reg_res = client.post('/api/auth/register', json=register_data)
+        user_id = reg_res.get_json()["user_id"]
 
+        # confirm registration
+        client.post(f'/api/auth/confirm/{user_id}')
+
+        # Login with user
+        login_res = client.post('/api/auth/login', json=login_data)
+        user_id = login_res.get_json()['user_id']
+        token = login_res.get_json()['token']
+
+        # Create classroom 
+        class_res = client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_data)
+        class_id = class_res.get_json()["classroom_id"]
+
+        # Create tutorial
+        tute_res = client.post(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'},json=tutorial_data)
+        tute_id = tute_res.get_json()["tutorial_id"]
+
+        # Create content
+        client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=content_data_1)
+
+        # Get content
+        res = client.get(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'})
+        content_list = res.get_json()
+
+        assert res.status_code == 200
+        assert len(content_list) == 1
+        assert content_list[0].get("type") == "multiple choice"
+
+    # test multiple parent content objects 
+    def test_get_multiple_content(self, client):
+        reg_res = client.post('/api/auth/register', json=register_data)
+        user_id = reg_res.get_json()["user_id"]
+
+        # confirm registration
+        client.post(f'/api/auth/confirm/{user_id}')
+
+        # Login with user
+        login_res = client.post('/api/auth/login', json=login_data)
+        user_id = login_res.get_json()['user_id']
+        token = login_res.get_json()['token']
+
+        # Create classroom 
+        class_res = client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_data)
+        class_id = class_res.get_json()["classroom_id"]
+
+        # Create tutorial
+        tute_res = client.post(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'},json=tutorial_data)
+        tute_id = tute_res.get_json()["tutorial_id"]
+
+        # Create content
+        client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=content_data_1)
+        client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=content_data_2)
+        client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=content_data_3)
+
+        # Get content
+        res = client.get(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'})
+        content_list = res.get_json()
+
+        assert res.status_code == 200
+        assert len(content_list) == 3
+        assert content_list[0].get("type") == "multiple choice"
+        assert content_list[1].get("type") == "video"
+        assert content_list[2].get("type") == "drag and drop"
+
+        assert content_list[0].get("order") == 1
+        assert content_list[1].get("order") == 2
+        assert content_list[2].get("order") == 3
+
+    # test adaptive pathways 
+    def test_adaptive_pathways(self, client):
+        reg_res = client.post('/api/auth/register', json=register_data)
+        user_id = reg_res.get_json()["user_id"]
+
+        # confirm registration
+        client.post(f'/api/auth/confirm/{user_id}')
+
+        # Login with user
+        login_res = client.post('/api/auth/login', json=login_data)
+        user_id = login_res.get_json()['user_id']
+        token = login_res.get_json()['token']
+
+        # Create classroom 
+        class_res = client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_data)
+        class_id = class_res.get_json()["classroom_id"]
+
+        # Create tutorial
+        tute_res = client.post(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'},json=tutorial_data)
+        tute_id = tute_res.get_json()["tutorial_id"]
+
+        # Create content
+        client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=content_data_1)
+        parent1 = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=content_data_2).get_json()["content_id"]
+        parent2 = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=content_data_3).get_json()["content_id"]
+
+        # create adaptive pathway content
+        adaptive1 = {
+            "type": "multiple choice",
+            "parent": parent1,
+            "order": 1,
+            "question": "What is the chemical symbol for water?",
+            "options": ["H2", "O2", "CO2", "H2O"],
+            "correct_answer": 3
+        }
+        adaptive2 = {
+            "type": "multiple choice",
+            "parent": parent1,
+            "order": 2,
+            "question": "Which gas is most abundant in the Earth's atmosphere?",
+            "options": ["Oxygen", "Nitrogen", "Carbon Dioxide", "Argon"],
+            "correct_answer": 1
+        }
+        adaptive3 = {
+            "type": "multiple choice",
+            "parent": parent1,
+            "order": 3,
+            "question": "What is the pH value of a neutral substance like pure water?",
+            "options": ["0", "7", "14", "1"],
+            "correct_answer": 1
+        }
+        adaptive4 = {
+            "type": "multiple choice",
+            "parent": parent2,
+            "order": 1,
+            "question": "Which element is a metal?",
+            "options": ["Helium", "Oxygen", "Sodium", "Chlorine"],
+            "correct_answer": 2
+        }
+        adaptive5 = {
+            "type": "multiple choice",
+            "parent": parent2,
+            "order": 2,
+            "question": "What is the charge of an electron?",
+            "options": ["Positive", "Negative", "Neutral", "Variable"],
+            "correct_answer": 1
+        }
+
+        client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=adaptive1)
+        client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=adaptive2)
+        client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=adaptive3)
+        client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=adaptive4)
+        client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=adaptive5)
+
+        # Get content
+        res = client.get(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'})
+        content_list = res.get_json()
+
+        assert res.status_code == 200
+        assert len(content_list) == 3
+
+        assert content_list[0].get("type") == "multiple choice"
+        assert content_list[1].get("type") == "video"
+        assert content_list[2].get("type") == "drag and drop"
+
+        assert content_list[0].get("order") == 1
+        assert content_list[1].get("order") == 2
+        assert content_list[2].get("order") == 3
+
+        assert len(content_list[0].get("children")) == 0
+        assert len(content_list[1].get("children")) == 3
+        assert len(content_list[2].get("children")) == 2
+
+        adaptive_pathway1 = content_list[1].get("children")
+        adaptive_pathway2 = content_list[2].get("children")
+
+        assert adaptive_pathway1[0].get("question") == "What is the chemical symbol for water?"
+        assert adaptive_pathway1[1].get("question") == "Which gas is most abundant in the Earth's atmosphere?"
+        assert adaptive_pathway1[2].get("question") == "What is the pH value of a neutral substance like pure water?"
+        assert adaptive_pathway2[0].get("question") == "Which element is a metal?"
+        assert adaptive_pathway2[1].get("question") == "What is the charge of an electron?"
+
+        pp(content_list)
+        assert 1 == 2
