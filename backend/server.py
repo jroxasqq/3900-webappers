@@ -615,16 +615,16 @@ def add_content(tutorial_id):
     
     # add new fields
     content_data["children"] = []
-    content_data["tutorial_id"] = ObjectId(tutorial_id)
+    content_data["tutorial_id"] = tutorial_id
 
     # no parent i.e. part of linear pathway
     if content_data["parent"] is None:
-        new_id = db.content.insert_one(content_data)
+        new_id = db.content.insert_one(content_data).inserted_id
 
     # parent is present i.e. part of adaptive pathway
     else:
         parent_id = ObjectId(content_data["parent"])
-        new_id = db.content.insert_one(content_data)
+        new_id = db.content.insert_one(content_data).inserted_id
 
         # find parent content object 
         parent_content = db.content.find_one({"_id": parent_id})
@@ -638,11 +638,9 @@ def add_content(tutorial_id):
         )
     
     return jsonify({
-        "content_id": new_id,
+        "content_id": str(new_id),
         "message": "content added successfully"
     }), 201
-
-
 
 
 if __name__ == "__main__":
