@@ -544,8 +544,8 @@ def create_tutorial(classroom_id):
     if blacklist.find_one({"token": token}) is not None:
         return jsonify({"error": "invalid token"}), 401
 
-    user = db.users.find_one({'_id': payload.get('user_id')})
-    if user['type'] != 'educator':
+    user = db.users.find_one({'_id': ObjectId(payload.get('user_id'))})
+    if user['role'] != 'educator':
         return jsonify({"error": "Only educators can create tutorials"}), 401
 
     try:
@@ -624,7 +624,6 @@ def add_content(tutorial_id):
         return jsonify({"error": "tutorial does not exist"}), 404
     
     # add new fields
-    content_data["children"] = []
     content_data["tutorial_id"] = tutorial_id
 
     # no parent i.e. part of linear pathway
@@ -640,12 +639,6 @@ def add_content(tutorial_id):
         parent_content = db.content.find_one({"_id": parent_id})
         if not parent_content:
             return jsonify({"error": "cannot find parent object"}), 404
-
-        # push child_id into parent's children attribute
-        db.content.update_one(
-            {"_id": parent_id}, 
-            {"$push": {"children": new_id}}
-        )
     
     return jsonify({
         "content_id": str(new_id),
