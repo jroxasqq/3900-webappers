@@ -198,7 +198,7 @@ class TestCreateContent:
         parent_id = parent_res.get_json()["content_id"]
         parent = get_content_by_id(parent_id)
 
-        child_data = content_data_3
+        child_data = content_data_3.copy()
         child_data["parent"] = parent_id
 
         child_res = client.post(f'/api/tutorial/{tute_id}/content?adaptive_section=0', headers={'Authorization': f'Bearer {token}'},json=child_data)
@@ -266,7 +266,7 @@ class TestCreateContent:
         # Create content
         client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=content_data_1)
 
-        child_data = content_data_3
+        child_data = content_data_3.copy()
         child_data["parent"] = tute_id
         child_res = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=child_data)
         
@@ -331,7 +331,7 @@ class TestCreateContent:
         parent = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=content_data_1)
         parent_id = parent.get_json()["content_id"]
 
-        child_data = content_data_3
+        child_data = content_data_3.copy()
         child_data["parent"] = parent_id
 
         # adaptive_section out of range
@@ -405,8 +405,8 @@ class TestGetContent():
         client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=content_data_1)
         client.post(f'/api/tutorial/{tute_id}/content?section=1', headers={'Authorization': f'Bearer {token}'},json=content_data_2)
         client.post(f'/api/tutorial/{tute_id}/content?section=2', headers={'Authorization': f'Bearer {token}'},json=content_data_3)
-
         # Get content
+
         res = client.get(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'})
         content_list = res.get_json()
 
