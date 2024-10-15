@@ -722,24 +722,35 @@ def get_content(tutorial_id):
     if not tutorial:
         return jsonify({"error": "Tutorial not found"}), 404
     
-    # grab all content for tutorial in order of page number
-    parent_list = list(db.content.find({"tutorial_id": str(tutorial_id), "parent": None}).sort("order", 1))
-    child_list = list(db.content.find({"tutorial_id": str(tutorial_id), "parent": {"$ne": None}}).sort("order", 1))
-
-    # Make a dictionary for children
-    child_dict = defaultdict(list)
-    for child in child_list:
-        child["_id"] = str(child["_id"])
-        child["parent"] = str(child["parent"])
-        child_dict[child["parent"]].append(child)
-
-    # Add children to parent objects
-    for parent in parent_list:
-        parent["_id"] = str(parent["_id"])
-        children = sorted(child_dict[parent["_id"]], key=lambda x: x["order"])
-        parent["children"] = children
+    order = tutorial.get("order", [])
     
-    return jsonify(parent_list), 200
+    # grab all content for the tutorial
+    parent_list = list(db.content.find({"tutorial_id": str(tutorial_id), "parent": None}))
+    child_list = list(db.content.find({"tutorial_id": str(tutorial_id), "parent": {"$ne": None}}))
+
+    # Make dictionary for content for easy lookup
+    parent_dict = {str(parent["_id"]): parent for parent in parent_list}
+
+    # Make sorted parent list
+    sorted_parent_list = [ parent_dict[content_id] for content_id in order ]
+
+    # Make a dictionary for children for easy lookup
+    child_dict = {str(child["_id"]): child for child in child_list}
+    
+    # Attach children to their respective parents according to adaptive_pathway_order
+    for parent in sorted_parent_list:
+        parent["_id"] = str(parent["_id"]) # covert to str
+        child_order = parent.get("adaptive_pathway_order", [])
+        parent["adaptive_pathway"] = []
+
+        # append children to parents according to order
+        for child_id in child_order:
+            child = child_dict[child_id]
+            child["_id"] = str(child["_id"])
+            parent["adaptive_pathway"].append(child)
+
+
+    return jsonify(sorted_parent_list), 200
 
 if __name__ == "__main__":
     app.run(port=4000, debug=True)
