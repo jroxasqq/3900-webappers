@@ -4,6 +4,8 @@ from pymongo import MongoClient
 from dotenv import load_dotenv
 from helpers import hash_password, verify_password, generate_secret_key, create_token, verify_token, generate_join_code
 from bson import ObjectId
+from collections import defaultdict
+from pprint import pp
 import os
 
 
@@ -583,7 +585,8 @@ def create_tutorial(classroom_id):
         "status": status,
         "visibility": visibility,
         "creator_id": payload.get('user_id'),
-        "classroom_id": obj_class_id
+        "classroom_id": obj_class_id,
+        "order": []
     }
 
     insert = db.tutorials.insert_one(tutorial_document)
@@ -614,7 +617,7 @@ def add_content(tutorial_id):
         return jsonify({"error": "invalid token"}), 401
     
     # check if all necesary data is present 
-    keys = ["type", "parent", "order"]
+    keys = ["type", "title", "adaptive_pathway"]
     if not all(k in content_data for k in keys):
         return jsonify({"error": "missing required data for content"}), 400
 
@@ -626,25 +629,83 @@ def add_content(tutorial_id):
     # add new fields
     content_data["tutorial_id"] = tutorial_id
 
-    # no parent i.e. part of linear pathway
-    if content_data["parent"] is None:
-        new_id = db.content.insert_one(content_data).inserted_id
+    # Get the section query parameter
+    section = request.args.get('section', type=int)
+    if section is None:
+        return jsonify({"error": "section parameter is required and must be an integer"}), 400 
 
-    # parent is present i.e. part of adaptive pathway
-    else:
-        parent_id = ObjectId(content_data["parent"])
-        new_id = db.content.insert_one(content_data).inserted_id
+    # retrieve current "order" of tutorial
+    content_order = found_tutorial.get("order", [])
 
-        # find parent content object 
-        parent_content = db.content.find_one({"_id": parent_id})
-        if not parent_content:
-            return jsonify({"error": "cannot find parent object"}), 404
+    # Ensure section index is within bounds
+    if section < 0 or section > len(content_order):
+        return jsonify({"error": "section index out of range"}), 400
+
+    # Insert new content into databse
+    new_id = db.content.insert_one(content_data).inserted_id
+
+    # insert content ID into order array
+    content_order.insert(section, str(new_id))
+
+    # Update order in database
+    db.tutorials.update_one(
+            {"_id": ObjectId(tutorial_id)},
+            {"$set": {"order": content_order}}
+    )
+
     
     return jsonify({
         "content_id": str(new_id),
         "message": "content added successfully"
     }), 201
 
+
+@app.route('/api/tutorial/<tutorial_id>/content', methods=['GET'])
+def get_content(tutorial_id):
+    db = get_db()
+
+    # Extract token
+    auth_header = request.headers.get('Authorization')
+    if auth_header:
+        token = auth_header.split(" ")[1]
+    else:
+        return jsonify({"error": "token is missing"}), 401
+
+    # Verify token
+    payload = verify_token(token, SECRET_KEY)
+    if payload is None:
+        return jsonify({"error": "invalid token"}), 401
+    
+    # Check if token is in blacklist
+    if blacklist.find_one({"token": token}) is not None:
+        return jsonify({"error": "invalid token"}), 401
+    
+    # Check format of id
+    try:
+        tutorial_id = ObjectId(tutorial_id)
+    except Exception:
+        return jsonify({"error": "invalid id format"}), 400
+
+    # Check if tutorial exists
+    tutorial = db.tutorials.find_one({"_id": tutorial_id})
+    if not tutorial:
+        return jsonify({"error": "Tutorial not found"}), 404
+
+    # get the order of the questions  
+    order = tutorial.get("order", [])
+    
+    # grab all content for the tutorial
+    content_list = list(db.content.find({"tutorial_id": str(tutorial_id)}))
+
+    # Make dictionary for content for easy lookup
+    content_dict = {str(content["_id"]): content for content in content_list}
+
+    # Sort the content
+    sorted_content_list = [ content_dict[content_id] for content_id in order ]
+    for content in sorted_content_list:
+        content["_id"] = str(content["_id"])
+
+    return jsonify(sorted_content_list), 200
 
 if __name__ == "__main__":
     app.run(port=4000, debug=True)
