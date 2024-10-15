@@ -617,7 +617,7 @@ def add_content(tutorial_id):
         return jsonify({"error": "invalid token"}), 401
     
     # check if all necesary data is present 
-    keys = ["type", "parent"]
+    keys = ["type", "title", "adaptive_pathway"]
     if not all(k in content_data for k in keys):
         return jsonify({"error": "missing required data for content"}), 400
 
@@ -628,62 +628,60 @@ def add_content(tutorial_id):
     
     # add new fields
     content_data["tutorial_id"] = tutorial_id
-    content_data["adaptive_pathway_order"] = []
 
-    # check if parent is valid
-    if content_data["parent"] is not None:
-        parent_id = ObjectId(content_data["parent"])
+    # # check if parent is valid
+    # if content_data["parent"] is not None:
+    #     parent_id = ObjectId(content_data["parent"])
 
-        parent_content = db.content.find_one({"_id": parent_id})
-        if not parent_content:
-            return jsonify({"error": "cannot find parent object"}), 404
+    #     parent_content = db.content.find_one({"_id": parent_id})
+    #     if not parent_content:
+    #         return jsonify({"error": "cannot find parent object"}), 404
         
-        # Insert new content into databse
-        new_id = db.content.insert_one(content_data).inserted_id
+    #     # Insert new content into databse
+    #     new_id = db.content.insert_one(content_data).inserted_id
 
-        adaptive_section = request.args.get('adaptive_section', type=int)
-        if adaptive_section is None:
-            return jsonify({"error": "adaptive_section parameter is required and must be an integer"}), 400
+    #     adaptive_section = request.args.get('adaptive_section', type=int)
+    #     if adaptive_section is None:
+    #         return jsonify({"error": "adaptive_section parameter is required and must be an integer"}), 400
         
-        adaptive_order = parent_content.get("adaptive_pathway_order", [])
+    #     adaptive_order = parent_content.get("adaptive_pathway_order", [])
 
-        # Ensure adaptive_section index is within bounds
-        if adaptive_section < 0 or adaptive_section > len(adaptive_order):
-            return jsonify({"error": "adaptive_section index out of range"}), 400
+    #     # Ensure adaptive_section index is within bounds
+    #     if adaptive_section < 0 or adaptive_section > len(adaptive_order):
+    #         return jsonify({"error": "adaptive_section index out of range"}), 400
 
-        # Insert new content ID into the adaptive pathway order
-        adaptive_order.insert(adaptive_section, str(new_id))
+    #     # Insert new content ID into the adaptive pathway order
+    #     adaptive_order.insert(adaptive_section, str(new_id))
 
-        # Update the parent's adaptive pathway order in the database
-        db.content.update_one(
-            {"_id": parent_id},
-            {"$set": {"adaptive_pathway_order": adaptive_order}}
-        )
+    #     # Update the parent's adaptive pathway order in the database
+    #     db.content.update_one(
+    #         {"_id": parent_id},
+    #         {"$set": {"adaptive_pathway_order": adaptive_order}}
+    #     )
 
-    else:
-        # Get the section query parameter
-        section = request.args.get('section', type=int)
-        if section is None:
-            return jsonify({"error": "section parameter is required and must be an integer"}), 400 
+    # Get the section query parameter
+    section = request.args.get('section', type=int)
+    if section is None:
+        return jsonify({"error": "section parameter is required and must be an integer"}), 400 
 
-        # retrieve current "order" of tutorial
-        content_order = found_tutorial.get("order", [])
+    # retrieve current "order" of tutorial
+    content_order = found_tutorial.get("order", [])
 
-        # Ensure section index is within bounds
-        if section < 0 or section > len(content_order):
-            return jsonify({"error": "section index out of range"}), 400
-    
-        # Insert new content into databse
-        new_id = db.content.insert_one(content_data).inserted_id
+    # Ensure section index is within bounds
+    if section < 0 or section > len(content_order):
+        return jsonify({"error": "section index out of range"}), 400
 
-        # insert content ID into order array
-        content_order.insert(section, str(new_id))
+    # Insert new content into databse
+    new_id = db.content.insert_one(content_data).inserted_id
 
-        # Update order in database
-        db.tutorials.update_one(
-                {"_id": ObjectId(tutorial_id)},
-                {"$set": {"order": content_order}}
-        )
+    # insert content ID into order array
+    content_order.insert(section, str(new_id))
+
+    # Update order in database
+    db.tutorials.update_one(
+            {"_id": ObjectId(tutorial_id)},
+            {"$set": {"order": content_order}}
+    )
 
     
     return jsonify({
@@ -726,32 +724,18 @@ def get_content(tutorial_id):
     order = tutorial.get("order", [])
     
     # grab all content for the tutorial
-    parent_list = list(db.content.find({"tutorial_id": str(tutorial_id), "parent": None}))
-    child_list = list(db.content.find({"tutorial_id": str(tutorial_id), "parent": {"$ne": None}}))
+    content_list = list(db.content.find({"tutorial_id": str(tutorial_id)}))
 
     # Make dictionary for content for easy lookup
-    parent_dict = {str(parent["_id"]): parent for parent in parent_list}
+    content_dict = {str(content["_id"]): content for content in content_list}
 
-    # Make sorted parent list
-    sorted_parent_list = [ parent_dict[content_id] for content_id in order ]
-
-    # Make a dictionary for children for easy lookup
-    child_dict = {str(child["_id"]): child for child in child_list}
-    
-    # Attach children to their respective parents according to adaptive_pathway_order
-    for parent in sorted_parent_list:
-        parent["_id"] = str(parent["_id"]) # covert to str
-        child_order = parent.get("adaptive_pathway_order", [])
-        parent["adaptive_pathway"] = []
-
-        # append children to parents according to order
-        for child_id in child_order:
-            child = child_dict[child_id]
-            child["_id"] = str(child["_id"])
-            parent["adaptive_pathway"].append(child)
+    # Make sorted content list
+    sorted_content_list = [ content_dict[content_id] for content_id in order ]
+    for content in sorted_content_list:
+        content["_id"] = str(content["_id"])
 
 
-    return jsonify(sorted_parent_list), 200
+    return jsonify(sorted_content_list), 200
 
 if __name__ == "__main__":
     app.run(port=4000, debug=True)
