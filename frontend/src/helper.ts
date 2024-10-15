@@ -1,4 +1,4 @@
-'use server'
+'use server';
 
 const nodemailer = require('nodemailer');
 const transporter = nodemailer.createTransport({
@@ -12,7 +12,7 @@ const transporter = nodemailer.createTransport({
   },
 });
 
-const sendEmail = (email: string, code: string) => {
+export const sendEmail = (email: string, code: string) => {
   const mailOptions = {
     from: 'catalyst.tutorials.unsw@gmail.com',
     to: email,
@@ -28,5 +28,3 @@ const sendEmail = (email: string, code: string) => {
     }
   });
 }
-
-export default sendEmail;
