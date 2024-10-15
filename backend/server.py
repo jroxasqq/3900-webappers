@@ -690,7 +690,8 @@ def get_content(tutorial_id):
     tutorial = db.tutorials.find_one({"_id": tutorial_id})
     if not tutorial:
         return jsonify({"error": "Tutorial not found"}), 404
-    
+
+    # get the order of the questions  
     order = tutorial.get("order", [])
     
     # grab all content for the tutorial
@@ -699,11 +700,10 @@ def get_content(tutorial_id):
     # Make dictionary for content for easy lookup
     content_dict = {str(content["_id"]): content for content in content_list}
 
-    # Make sorted content list
+    # Sort the content
     sorted_content_list = [ content_dict[content_id] for content_id in order ]
     for content in sorted_content_list:
         content["_id"] = str(content["_id"])
-
 
     return jsonify(sorted_content_list), 200
 
