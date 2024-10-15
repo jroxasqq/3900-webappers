@@ -271,38 +271,6 @@ class TestCreateContent:
 
         assert content_res.status_code == 404
         assert content_res.get_json().get("error") == "tutorial does not exist"
-  
-    # # test parent is not valid 
-    # def test_parent_not_valid(self, client):
-    #     # Register user
-    #     reg_res = client.post('/api/auth/register', json=register_data)
-    #     user_id = reg_res.get_json()["user_id"]
-
-    #     # confirm registration
-    #     client.post(f'/api/auth/confirm/{user_id}')
-
-    #     # Login with user
-    #     login_res = client.post('/api/auth/login', json=login_data)
-    #     user_id = login_res.get_json()['user_id']
-    #     token = login_res.get_json()['token']
-
-    #     # Create classroom 
-    #     class_res = client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_data)
-    #     class_id = class_res.get_json()["classroom_id"]
-
-    #     # Create tutorial
-    #     tute_res = client.post(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'},json=tutorial_data)
-    #     tute_id = tute_res.get_json()["tutorial_id"]
-
-    #     # Create content
-    #     client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=content_data_1)
-
-    #     child_data = content_data_3.copy()
-    #     child_data["parent"] = tute_id
-    #     child_res = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=child_data)
-        
-    #     assert child_res.status_code == 404
-    #     assert child_res.get_json().get("error") == "cannot find parent object"
 
     # test section index errors
     def test_section_index(self, client):
@@ -335,47 +303,6 @@ class TestCreateContent:
         res = client.post(f'/api/tutorial/{tute_id}/content?adaptive_section=0', headers={'Authorization': f'Bearer {token}'},json=content_data_1)
         assert res.status_code == 400
         assert res.get_json().get("error") == "section parameter is required and must be an integer"
-
-    # # test adaptive_section erros
-    # def test_adpative_section_errors(self, client):
-    #     # Register user
-    #     reg_res = client.post('/api/auth/register', json=register_data)
-    #     user_id = reg_res.get_json()["user_id"]
-
-    #     # confirm registration
-    #     client.post(f'/api/auth/confirm/{user_id}')
-
-    #     # Login with user
-    #     login_res = client.post('/api/auth/login', json=login_data)
-    #     user_id = login_res.get_json()['user_id']
-    #     token = login_res.get_json()['token']
-
-    #     # Create classroom 
-    #     class_res = client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_data)
-    #     class_id = class_res.get_json()["classroom_id"]
-
-    #     # Create tutorial
-    #     tute_res = client.post(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'},json=tutorial_data)
-    #     tute_id = tute_res.get_json()["tutorial_id"]
-
-    #     # Create parent
-    #     parent = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=content_data_1)
-    #     parent_id = parent.get_json()["content_id"]
-
-    #     child_data = content_data_3.copy()
-    #     child_data["parent"] = parent_id
-
-    #     # adaptive_section out of range
-    #     res = client.post(f'/api/tutorial/{tute_id}/content?adaptive_section=1', headers={'Authorization': f'Bearer {token}'},json=child_data)
-    #     assert res.status_code == 400
-    #     assert res.get_json().get("error") == "adaptive_section index out of range"
-
-    #     # adaptive_section not present
-    #     res = client.post(f'/api/tutorial/{tute_id}/content?section=1', headers={'Authorization': f'Bearer {token}'},json=child_data)
-    #     assert res.status_code == 400
-    #     assert res.get_json().get("error") == "adaptive_section parameter is required and must be an integer"
-
-
 
 class TestGetContent():
     # test a single content object

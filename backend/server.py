@@ -629,36 +629,6 @@ def add_content(tutorial_id):
     # add new fields
     content_data["tutorial_id"] = tutorial_id
 
-    # # check if parent is valid
-    # if content_data["parent"] is not None:
-    #     parent_id = ObjectId(content_data["parent"])
-
-    #     parent_content = db.content.find_one({"_id": parent_id})
-    #     if not parent_content:
-    #         return jsonify({"error": "cannot find parent object"}), 404
-        
-    #     # Insert new content into databse
-    #     new_id = db.content.insert_one(content_data).inserted_id
-
-    #     adaptive_section = request.args.get('adaptive_section', type=int)
-    #     if adaptive_section is None:
-    #         return jsonify({"error": "adaptive_section parameter is required and must be an integer"}), 400
-        
-    #     adaptive_order = parent_content.get("adaptive_pathway_order", [])
-
-    #     # Ensure adaptive_section index is within bounds
-    #     if adaptive_section < 0 or adaptive_section > len(adaptive_order):
-    #         return jsonify({"error": "adaptive_section index out of range"}), 400
-
-    #     # Insert new content ID into the adaptive pathway order
-    #     adaptive_order.insert(adaptive_section, str(new_id))
-
-    #     # Update the parent's adaptive pathway order in the database
-    #     db.content.update_one(
-    #         {"_id": parent_id},
-    #         {"$set": {"adaptive_pathway_order": adaptive_order}}
-    #     )
-
     # Get the section query parameter
     section = request.args.get('section', type=int)
     if section is None:
