@@ -7,7 +7,7 @@ import axios, { AxiosError } from 'axios';
 import hash from 'hash-it';
 
 import config from '@/src/config.json';
-import sendEmail from '@/src/helper';
+import { sendEmail } from '@/src/helper';
 
 import FormBase from "@/src/components/forms/FormBase";
 import BackLink from "@/src/components/forms/BackLink";
