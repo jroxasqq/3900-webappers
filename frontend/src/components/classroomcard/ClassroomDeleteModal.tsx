@@ -56,7 +56,7 @@ const ClassroomDeleteModal: React.FC<{
         <Typography variant="subtitle1">
           Are you sure you want to delete
           <br/>
-          {classroom.code} {classroom.name} - {classroom.term}?
+          {classroom.course_code} {classroom.name} - {classroom.term}?
         </Typography>
         <br/>
         <Typography variant="subtitle1">
