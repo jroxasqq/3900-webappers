@@ -7,7 +7,19 @@ const TutorialsTabPanel: React.FC<{
   classroom: Classroom;
 }> = ({ classroom }) => {
   // TODO: replace with api call to fetch each tutorial using classroom.tutorials
-  const tutorials: TutorialSummary[] = [];
+  const now: Date = new Date();
+  const deadline: Date = new Date(now.setDate(now.getDate() + 14));
+  const tutorials: TutorialSummary[] = [
+    {
+      _id: "1",
+      title: "Week 1 Preparation",
+      status: "Open",
+      submissions: [1],
+      colour: "#5E87D8",
+      deadline: deadline,
+      release_date: now,
+    },
+  ];
 
   return (
     <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, paddingTop: 1 }}>
