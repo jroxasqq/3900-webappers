@@ -530,6 +530,89 @@ def delete_classroom(classroom_id):
 
     return jsonify({"message": "Classroom deleted successfully"}), 200
 
+@app.route('/api/tutorial/<tutorial_id>/content/<content_id>/response', methods=['POST'])
+def insert_response(tutorial_id, content_id):
+    db = get_db()
+    response_data = request.json
+
+    # Check response data is valid
+    if not response_data:
+        return jsonify({"error": "response data is missing"}), 400
+    
+    # Extract token from Authorization Header
+    auth_header = request.headers.get('Authorization')
+    if auth_header:
+        token = auth_header.split(" ")[1]
+    else:
+        return jsonify({"error": "token is missing"}), 401
+    
+    # Verify token
+    payload = verify_token(token, SECRET_KEY)
+    if payload is None:
+        return jsonify({"error": "invalid token"}), 401
+    
+    # check if token is blacklisted
+    if blacklist.find_one({"token": token}) is not None:
+        return jsonify({"error": "invalid token"}), 401
+    
+    # check if valid tutorial
+    tutorial = db.tutorials.find_one({"_id": ObjectId(tutorial_id)})
+    if not tutorial: return jsonify({"error": "tutorial does not exist"}), 404
+
+    # check if valid content
+    content = db.content.find_one({"_id": ObjectId(content_id)})
+    if not content: return jsonify({"error": "content does not exist"}), 404
+
+    # get pathway for the next question
+    path = content.get("adaptive_pathway")
+
+    # get number of attempts made on the question
+    is_max_attempt = True if response_data.get("attempt") == path.get("max_attempts") else False
+
+    # determine the next question based on the adpative pathway 
+    if path.get("type") == "right or wrong":
+        if response_data.get("is_correct"):
+            next_id = path.get("on_correct")
+        elif not response_data.get("is_correct") and not is_max_attempt:
+            next_id = content_id
+        else: 
+            next_id = path.get("on_incorrect")
+    elif path.get("type") == "individual answers":
+        if response_data.get("is_correct"):
+            next_id = path.get("pathways").get(response_data.get("response")) 
+        elif not is_max_attempt:
+            next_id = content_id
+        else:
+            next_id = path.get("pathways").get(response_data.get("response")) 
+    elif path.get("type") is None:
+        if response_data.get("is_correct"):
+            next_id = path.get("on_next")
+        elif not is_max_attempt:
+            next_id = content_id
+        else:
+            next_id = path.get("on_next")
+
+    # generate response object and insert into db
+    response_data["tutorial_id"] = tutorial_id
+    response_data["content_id"] = content_id
+    response_data["user_id"] = payload.get("user_id")
+
+    # Upsert the response (update if exists, insert if not)
+    db.responses.update_one(
+        {
+            "tutorial_id": tutorial_id,
+            "content_id": content_id,
+            "user_id": response_data["user_id"]
+        },
+        {"$set": response_data},
+        upsert=True
+    )
+
+    return jsonify({
+        "next_id": next_id,
+        "message": "Response created successfully"
+    }), 201
+
 @app.route('/api/classrooms/<classroom_id>/tutorials', methods=['POST'])
 def create_tutorial(classroom_id):
     db = get_db()
