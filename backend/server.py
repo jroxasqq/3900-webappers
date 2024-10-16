@@ -678,6 +678,46 @@ def create_tutorial(classroom_id):
         "message": "tutorial created successfully"
     }), 201
 
+@app.route('/api/classrooms/<classroom_id>/tutorials', methods=['GET'])
+def get_classroom_tutorials(classroom_id):
+    db = get_db()
+    auth_header = request.headers.get('Authorization')
+    if auth_header:
+        token = auth_header.split(" ")[1]
+    else:
+        return jsonify({"error": "token is missing"}), 401
+
+    payload = verify_token(token, SECRET_KEY)
+    if payload is None:
+        return jsonify({"error": "invalid token"}), 401
+
+    if blacklist.find_one({"token": token}) is not None:
+        return jsonify({"error": "invalid token"}), 401
+
+    try:
+        obj_class_id = ObjectId(classroom_id)
+    except Exception:
+        return jsonify({"error": "invalid classroom id format"}), 400
+
+    classroom = db.classrooms.find_one({"_id": obj_class_id})
+    if not classroom:
+        return jsonify({"error": "Classroom not found"}), 404
+    
+    tutorials = db.tutorials.find({"classroom_id": obj_class_id})
+    tutorial_list = []
+    for tutorial in tutorials:
+        tutorial_list.append({
+            "tutorial_id": str(tutorial['_id']),
+            "title": tutorial['title'],
+            "description": tutorial['description'],
+            "deadline": tutorial['deadline'],
+            "release_date": tutorial['release_date'],
+            "status": tutorial.get('status'),
+            "visibility": tutorial.get('visibility')
+        })
+
+    return jsonify(tutorial_list), 200
+
 @app.route('/api/tutorial/<tutorial_id>/content', methods=['POST']) 
 def add_content(tutorial_id):
     db = get_db()
