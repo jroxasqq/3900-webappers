@@ -15,8 +15,8 @@ import { ClassroomSummary } from "@/types";
 import ClassroomCardMenu from './ClassroomCardMenu'
 import ClassroomArchivedCardMenu from './ClassroomArchivedCardMenu'
 import { useRouter } from 'next/navigation'
-import axios from 'axios'
-import config from '@/src/config.json';
+import { fetchRole } from "@/src/fetchHelpers";
+
 
 // A component that displays information for a classroom
 const ClassroomCard: React.FC<{
@@ -37,22 +37,8 @@ const ClassroomCard: React.FC<{
   const [role, setRole] = useState('');
 
   useEffect(() => {
-    // fetch user info for modal
-    const fetchUser = async () => {
-      try {
-        const token = localStorage.getItem('token');
-        const userId = localStorage.getItem('userId');
-
-        const res = await axios.get(`${config.BASE_URL}/api/user/${userId}`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        setRole(res.data.role);
-
-      } catch (error) {
-        console.log(error);
-      }
-    }
-    fetchUser();
+    // fetch user role for menu
+    fetchRole(setRole);
   }, []);
 
   return (
@@ -76,7 +62,7 @@ const ClassroomCard: React.FC<{
           <Box sx={{ width: "40vw", height: "130" }}></Box>
           <CardContent>
             <Typography variant='subtitle1' component='div'>
-              {classroom.code}
+              {classroom.course_code}
             </Typography>
             <Typography variant="subtitle2" component="div">
               {classroom.name}
