@@ -14,6 +14,7 @@ import MoreVertIcon from "@mui/icons-material/MoreVert";
 
 import { TutorialSummary } from "@/types";
 import { fetchRole } from "@/src/fetchHelpers";
+import { formatDate, formatTime } from "@/src/dateHelpers";
 
 // A component that displays information for a tutorial
 const TutorialCard: React.FC<{
@@ -39,6 +40,13 @@ const TutorialCard: React.FC<{
     // TODO: make api call
   };
 
+  // Notes for summary info display for two roles.
+  // Both:
+  // Title, status (closed or open)
+
+  // Student -> Due: date, time of day
+  // Educator -> Submissions: submitted/total students
+
   return (
     <Box>
       <Card sx={{ marginLeft: 1, marginBottom: 1, width: "23vw" }}>
@@ -62,9 +70,20 @@ const TutorialCard: React.FC<{
             <Typography variant="subtitle2" component="div">
               {tutorial.status}
             </Typography>
-            <Typography variant="subtitle2" component="div">
-              {tutorial.submissions.length}/{totalStudents} submitted
-            </Typography>
+            {role === "student" ? (
+              <>
+                <Typography variant="subtitle2" component="div">
+                  Due: {formatDate(tutorial.deadline)},{" "}
+                  {formatTime(tutorial.deadline)}
+                </Typography>
+              </>
+            ) : (
+              <>
+                <Typography variant="subtitle2" component="div">
+                  {tutorial.submissions.length}/{totalStudents} submitted
+                </Typography>
+              </>
+            )}
           </CardContent>
         </CardActionArea>
       </Card>
