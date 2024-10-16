@@ -602,7 +602,7 @@ def insert_response(tutorial_id, content_id):
         {
             "tutorial_id": tutorial_id,
             "content_id": content_id,
-            "user_id": response_data["user_id"]
+            "user_id": payload.get("user_id")
         },
         {"$set": response_data},
         upsert=True
@@ -790,8 +790,8 @@ def get_content(tutorial_id):
 
     return jsonify(sorted_content_list), 200
 
-@app.route('/api/tutorial/<tutorial_id>/content/<content_id>/response', methods=["GET"])
-def get_response(tutorial_id, content_id):
+@app.route('/api/tutorial/<tutorial_id>/content/response', methods=["GET"])
+def get_response(tutorial_id):
     db = get_db()
 
     # Extract token from Authorization Header
@@ -814,28 +814,41 @@ def get_response(tutorial_id, content_id):
     try:
         user_id = ObjectId(payload.get("user_id"))
         tutorial_id = ObjectId(tutorial_id)
-        content_id = ObjectId(content_id)
     except Exception:
         return jsonify({"error": "invalid id format"}), 400
+
+    # Check if tutorial exists
+    tutorial = db.tutorials.find_one({"_id": tutorial_id})
+    if not tutorial: return jsonify({"error": "Tutorial not found"}), 404
+
+    # Get content order for tutorial
+    content_ids = tutorial.get("order", [])
+
+    responses = []
+
+    # Generate a list of responses 
+    for content_id in content_ids:
+        response = db.responses.find_one({
+            "user_id": str(user_id),
+            "tutorial_id": str(tutorial_id),
+            "content_id": content_id
+        })
+
+        if response:
+            # convert from ObjectId to string
+            response["_id"] = str(response["_id"])
+            response["user_id"] = str(response["user_id"])
+            response["tutorial_id"] = str(response["tutorial_id"])
+            response["content_id"] = str(response["content_id"])
+        else:
+            response = None
+
+        responses.append(response)
+
+    # combine two lists to get a dictionary of responses
+    responses_dict = dict(zip(content_ids, responses))
     
-    # Find response in database
-    response = db.responses.find_one({
-        "user_id": user_id,
-        "tutorial_id": tutorial_id,
-        "content_id": content_id
-    })
-
-    # If response not found
-    if response is None:
-        return jsonify({"error": "response not found"}), 404
-
-    # convert from ObjectId to string
-    response["_id"] = str(response["_id"])
-    response["user_id"] = str(response["user_id"])
-    response["tutorial_id"] = str(response["tutorial_id"])
-    response["content_id"] = str(response["content_id"])
-
-    return jsonify(response), 200
+    return jsonify(responses_dict), 200
 
 if __name__ == "__main__":
     app.run(port=4000, debug=True)
