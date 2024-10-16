@@ -1,13 +1,14 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
+import copy
 
-current_time = datetime.utcnow()
+current_time = datetime.now(timezone.utc)
 future_time = current_time + timedelta(weeks=1)
 
 register_data = {
     "name": "John Doe",
     "email": "z1234567@ad.unsw.edu.au",
     "z_id": 1234567,
-    "role": "student",
+    "role": "educator",
     "password": "password123"
 }
 
@@ -32,8 +33,81 @@ tutorial_data = {
     "visibility": "all"
 }
 
+content_data_1 = {
+    "type": "multiple choice", 
+    "title": "2.1 Water",
+    "question": "What is the chemical symbol for water?",
+    "options": ["H2", "O2", "CO2", "H20"],
+    "correct_answer": "H20",
+    "adaptive_pathway": {
+        "type": "right or wrong",
+        "max_attempts": 1,
+        "on_correct": None, 
+        "on_incorrect": None,
+    }
+}
+
+content_data_2 = {
+    "type": "multiple choice", 
+    "title": "Chemistry",
+    "question": "What is chemistry?",
+    "options": ["A", "B", "C", "D"],
+    "correct_answer": "B",
+    "adaptive_pathway": {
+        "type": None,
+        "max_attempts": 2,
+        "on_next": None,
+    },
+}
+
+content_data_3 = {
+    "type": "multiple choice", 
+    "title": "2.1 Chemical molecules",
+    "question": "What is the atomic number of carbon?",
+    "options": ["6", "8", "12", "14"],
+    "correct_answer": "6",
+    "adaptive_pathway": {
+        "type": "individual answers",
+        "max_attempts": 2,
+        "pathways": {
+            "6": None,
+            "8": None,
+            "12": None,
+            "14": None,
+        }
+    }
+}
+
+content_data_4 = {
+    "type": "multiple choice", 
+    "title": "2.1 Gas",
+    "question": "What is the chemical symbol for water?",
+    "options": ["H2", "O2", "CO2", "H20"],
+    "correct_answer": "H20",
+    "adaptive_pathway": {
+        "type": "right or wrong",
+        "max_attempts": 2,
+        "on_correct": None, 
+        "on_incorrect": None,
+        "attempts": 2
+    }
+}
+
+content_data_5 = {
+    "type": "multiple choice", 
+    "title": "Question 5",
+    "question": "What is chemistry?",
+    "options": ["A", "B", "C", "D"],
+    "correct_answer": "B",
+    "adaptive_pathway": {
+        "type": None,
+        "max_attempts": 1,
+        "on_next": None,
+    },
+}
+
 class TestCreateResponse():
-    def test_create_response_success(self, client):
+    def test_create_response_no_adaptive(self, client):
         # register user
         register_response = client.post('/api/auth/register', json=register_data)
         user_id = register_response.get_json()["user_id"]  
@@ -44,7 +118,256 @@ class TestCreateResponse():
         token = login_response.get_json()['token']
 
         # create classroom
-        client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_data)
+        class_id = client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_data).get_json()["classroom_id"]
 
         # create tutorial 
-        client.post('/api/tutorials', headers={'Authorization': f'Bearer {token}'},json=classroom_data)
+        tute_id = client.post(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'},json=tutorial_data).get_json()["tutorial_id"]
+
+        # create content
+        next_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=content_data_3).get_json()["content_id"]
+        content = copy.deepcopy(content_data_2)
+        content["adaptive_pathway"]["on_next"] = next_id
+        cur_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=content).get_json()["content_id"]
+
+        # Response object
+        first_attempt_incorrect = {
+            "time_taken": 33,
+            "is_correct": False,
+            "response": "A",
+            "attempt": 1
+        }
+        first_attempt_correct = {
+            "time_taken": 33,
+            "is_correct": True,
+            "response": "B",
+            "attempt": 1
+        }
+        second_attempt_incorrect = {
+            "time_taken": 33,
+            "is_correct": False,
+            "response": "A",
+            "attempt": 2
+        }
+        second_attempt_correct = {
+            "time_taken": 33,
+            "is_correct": True,
+            "response": "B",
+            "attempt": 2
+        }
+
+        res1 = client.post(f'/api/tutorial/{tute_id}/content/{cur_id}/response', headers={'Authorization': f'Bearer {token}'},json=first_attempt_incorrect)
+        assert res1.status_code == 201
+        assert res1.get_json()["next_id"] == cur_id
+
+        res2 = client.post(f'/api/tutorial/{tute_id}/content/{cur_id}/response', headers={'Authorization': f'Bearer {token}'},json=first_attempt_correct)
+        assert res2.status_code == 201
+        assert res2.get_json()["next_id"] == next_id
+
+        res3 = client.post(f'/api/tutorial/{tute_id}/content/{cur_id}/response', headers={'Authorization': f'Bearer {token}'},json=second_attempt_incorrect)
+        assert res3.status_code == 201
+        assert res3.get_json()["next_id"] == next_id
+
+        res4 = client.post(f'/api/tutorial/{tute_id}/content/{cur_id}/response', headers={'Authorization': f'Bearer {token}'},json=second_attempt_correct)
+        assert res4.status_code == 201
+        assert res4.get_json()["next_id"] == next_id
+
+    def test_response_on_right_wrong_type(self, client):
+        # register user
+        register_response = client.post('/api/auth/register', json=register_data)
+        user_id = register_response.get_json()["user_id"]  
+
+        # confirm and login
+        client.post(f'/api/auth/confirm/{user_id}')
+        login_response = client.post('/api/auth/login', json=login_data)
+        token = login_response.get_json()['token']
+
+        # create classroom
+        class_id = client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_data).get_json()["classroom_id"]
+
+        # create tutorial 
+        tute_id = client.post(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'},json=tutorial_data).get_json()["tutorial_id"]
+
+        # create content
+        on_correct_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=content_data_2).get_json()["content_id"]
+        on_incorrect_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=content_data_4).get_json()["content_id"]
+        content = copy.deepcopy(content_data_1)
+        content["adaptive_pathway"]["on_correct"] = on_correct_id
+        content["adaptive_pathway"]["on_incorrect"] = on_incorrect_id
+        cur_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=content).get_json()["content_id"]
+
+        # Response object
+        incorrect_response = {
+            "time_taken": 40,
+            "is_correct": False,
+            "response": "H2",
+            "attempt": 1
+        }
+
+        correct_response = {
+            "time_taken": 40,
+            "is_correct": True,
+            "response": "H20",
+            "attempt": 1
+        }
+
+        incorrect = client.post(f'/api/tutorial/{tute_id}/content/{cur_id}/response', headers={'Authorization': f'Bearer {token}'},json=incorrect_response)
+        assert incorrect.status_code == 201
+        assert incorrect.get_json()["next_id"] == on_incorrect_id
+
+        correct = client.post(f'/api/tutorial/{tute_id}/content/{cur_id}/response', headers={'Authorization': f'Bearer {token}'},json=correct_response)
+        assert correct.status_code == 201
+        assert correct.get_json()["next_id"] == on_correct_id
+
+    
+    def test_response_on_right_wrong_with_attempts(self, client):
+        # register user
+        register_response = client.post('/api/auth/register', json=register_data)
+        user_id = register_response.get_json()["user_id"]  
+
+        # confirm and login
+        client.post(f'/api/auth/confirm/{user_id}')
+        login_response = client.post('/api/auth/login', json=login_data)
+        token = login_response.get_json()['token']
+
+        # create classroom
+        class_id = client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_data).get_json()["classroom_id"]
+
+        # create tutorial 
+        tute_id = client.post(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'},json=tutorial_data).get_json()["tutorial_id"]
+
+        # create content
+        on_correct_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=content_data_1).get_json()["content_id"]
+        on_incorrect_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=content_data_2).get_json()["content_id"]
+        content = copy.deepcopy(content_data_4)
+        content["adaptive_pathway"]["on_correct"] = on_correct_id
+        content["adaptive_pathway"]["on_incorrect"] = on_incorrect_id
+        cur_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=content).get_json()["content_id"]
+
+        # Response objects
+        incorrect_first_response = {
+            "time_taken": 40,
+            "is_correct": False,
+            "response": "H2",
+            "attempt": 1
+        }
+
+        correct_first_response = {
+            "time_taken": 40,
+            "is_correct": True,
+            "response": "H20",
+            "attempt": 1
+        }
+
+        incorrect_second_response = {
+            "time_taken": 40,
+            "is_correct": False,
+            "response": "H2",
+            "attempt": 2
+        }
+
+        correct_second_response = {
+            "time_taken": 40,
+            "is_correct": True,
+            "response": "H20",
+            "attempt": 2
+        }
+
+        incorrect_first = client.post(f'/api/tutorial/{tute_id}/content/{cur_id}/response', headers={'Authorization': f'Bearer {token}'},json=incorrect_first_response)
+        assert incorrect_first.status_code == 201
+        assert incorrect_first.get_json()["next_id"] == cur_id
+
+        correct_first = client.post(f'/api/tutorial/{tute_id}/content/{cur_id}/response', headers={'Authorization': f'Bearer {token}'},json=correct_first_response)
+        assert correct_first.status_code == 201
+        assert correct_first.get_json()["next_id"] == on_correct_id
+
+        incorrect_second = client.post(f'/api/tutorial/{tute_id}/content/{cur_id}/response', headers={'Authorization': f'Bearer {token}'},json=incorrect_second_response)
+        assert incorrect_second.status_code == 201
+        assert incorrect_second.get_json()["next_id"] == on_incorrect_id
+
+        correct_second = client.post(f'/api/tutorial/{tute_id}/content/{cur_id}/response', headers={'Authorization': f'Bearer {token}'},json=correct_second_response)
+        assert correct_second.status_code == 201
+        assert correct_second.get_json()["next_id"] == on_correct_id
+    
+    def test_response_on_individual_answers(self, client):
+        # register user
+        register_response = client.post('/api/auth/register', json=register_data)
+        user_id = register_response.get_json()["user_id"]  
+
+        # confirm and login
+        client.post(f'/api/auth/confirm/{user_id}')
+        login_response = client.post('/api/auth/login', json=login_data)
+        token = login_response.get_json()['token']
+
+        # create classroom
+        class_id = client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_data).get_json()["classroom_id"]
+
+        # create tutorial 
+        tute_id = client.post(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'},json=tutorial_data).get_json()["tutorial_id"]
+
+        # create content
+        A_pathway = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=content_data_1).get_json()["content_id"]
+        B_pathway = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=content_data_2).get_json()["content_id"]
+        C_pathway = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=content_data_4).get_json()["content_id"]
+        D_pathway = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=content_data_5).get_json()["content_id"]
+        content = copy.deepcopy(content_data_3)
+        content["adaptive_pathway"]["pathways"]["6"] = A_pathway
+        content["adaptive_pathway"]["pathways"]["8"] = B_pathway
+        content["adaptive_pathway"]["pathways"]["12"] = C_pathway
+        content["adaptive_pathway"]["pathways"]["14"] = D_pathway
+        cur_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=content).get_json()["content_id"]
+
+        # Response objects
+        correct_response = {
+            "time_taken": 40,
+            "is_correct": True,
+            "response": "6",
+            "attempt": 1
+        }
+
+        incorrect_response_1 = {
+            "time_taken": 40,
+            "is_correct": False,
+            "response": "8",
+            "attempt": 2
+        }
+
+        incorrect_response_2 = {
+            "time_taken": 40,
+            "is_correct": False,
+            "response": "12",
+            "attempt": 2
+        }
+
+        incorrect_response_3 = {
+            "time_taken": 40,
+            "is_correct": False,
+            "response": "14",
+            "attempt": 2
+        }
+
+        first_attempt_incorrect = {
+            "time_taken": 40,
+            "is_correct": False,
+            "response": "14",
+            "attempt": 1
+        }
+
+        correct = client.post(f'/api/tutorial/{tute_id}/content/{cur_id}/response', headers={'Authorization': f'Bearer {token}'},json=correct_response)
+        assert correct.status_code == 201
+        assert correct.get_json()["next_id"] == A_pathway
+
+        incorrect_1 = client.post(f'/api/tutorial/{tute_id}/content/{cur_id}/response', headers={'Authorization': f'Bearer {token}'},json=incorrect_response_1)
+        assert incorrect_1.status_code == 201
+        assert incorrect_1.get_json()["next_id"] == B_pathway
+
+        incorrect_2 = client.post(f'/api/tutorial/{tute_id}/content/{cur_id}/response', headers={'Authorization': f'Bearer {token}'},json=incorrect_response_2)
+        assert incorrect_2.status_code == 201
+        assert incorrect_2.get_json()["next_id"] == C_pathway
+
+        incorrect_3 = client.post(f'/api/tutorial/{tute_id}/content/{cur_id}/response', headers={'Authorization': f'Bearer {token}'},json=incorrect_response_3)
+        assert incorrect_3.status_code == 201
+        assert incorrect_3.get_json()["next_id"] == D_pathway
+
+        first_attempt = client.post(f'/api/tutorial/{tute_id}/content/{cur_id}/response', headers={'Authorization': f'Bearer {token}'},json=first_attempt_incorrect)
+        assert first_attempt.status_code == 201
+        assert first_attempt.get_json()["next_id"] == cur_id
