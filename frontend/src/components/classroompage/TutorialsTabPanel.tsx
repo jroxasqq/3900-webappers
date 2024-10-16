@@ -11,7 +11,7 @@ const TutorialsTabPanel: React.FC<{
   const deadline: Date = new Date(now.setDate(now.getDate() + 14));
   const tutorials: TutorialSummary[] = [
     {
-      _id: "1",
+      tutorial_id: "1",
       title: "Week 1 Preparation",
       status: "Open",
       submissions: [1],
@@ -25,7 +25,7 @@ const TutorialsTabPanel: React.FC<{
     <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, paddingTop: 1 }}>
       {tutorials.map((x) => (
         <TutorialCard
-          key={x._id}
+          key={x.tutorial_id}
           tutorial={x}
           totalStudents={classroom.students.length}
         />

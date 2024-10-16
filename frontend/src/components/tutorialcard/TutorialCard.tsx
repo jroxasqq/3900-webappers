@@ -15,6 +15,7 @@ import MoreVertIcon from "@mui/icons-material/MoreVert";
 import { TutorialSummary } from "@/types";
 import { fetchRole } from "@/src/fetchHelpers";
 import { formatDate, formatTime } from "@/src/dateHelpers";
+import { usePathname, useRouter } from "next/navigation";
 
 // A component that displays information for a tutorial
 const TutorialCard: React.FC<{
@@ -22,8 +23,8 @@ const TutorialCard: React.FC<{
   totalStudents: number;
 }> = ({ tutorial, totalStudents }) => {
   const [menu, setMenu] = useState<null | HTMLElement>(null);
-
   const [role, setRole] = useState("");
+
   useEffect(() => {
     fetchRole(setRole);
   }, []);
@@ -40,16 +41,18 @@ const TutorialCard: React.FC<{
     // TODO: make api call
   };
 
-  // Notes for summary info display for two roles.
-  // Both:
-  // Title, status (closed or open)
-
-  // Student -> Due: date, time of day
-  // Educator -> Submissions: submitted/total students
+  // Routing
+  const router = useRouter();
+  const pathname = usePathname();
+  console.log(pathname);
+  // const classroom_id = pathname.split("/")[3];
 
   return (
     <Box>
-      <Card sx={{ marginLeft: 1, marginBottom: 1, width: "23vw" }}>
+      <Card
+        onClick={() => router.push(pathname)}
+        sx={{ marginLeft: 1, marginBottom: 1, width: "23vw" }}
+      >
         <CardHeader
           action={
             <IconButton aria-label="settings" onClick={openMenu}>

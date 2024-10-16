@@ -27,7 +27,7 @@ export type Question = {
 };
 
 export type TutorialSummary = {
-  _id: string;
+  tutorial_id: string;
   title: string;
   status: string;
   submissions: number[];
