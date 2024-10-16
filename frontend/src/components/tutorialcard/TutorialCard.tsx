@@ -26,7 +26,15 @@ const TutorialCard: React.FC<{
   const [role, setRole] = useState("");
 
   useEffect(() => {
-    fetchRole(setRole);
+    const fetchUserRole = async () => {
+      try {
+        await fetchRole(setRole);
+      } catch (error) {
+        console.error("Error fetching role:", error);
+      }
+    };
+
+    fetchUserRole();
   }, []);
 
   const open = Boolean(menu);
@@ -44,13 +52,13 @@ const TutorialCard: React.FC<{
   // Routing
   const router = useRouter();
   const pathname = usePathname();
-  console.log(pathname);
-  // const classroom_id = pathname.split("/")[3];
 
   return (
     <Box>
       <Card
-        onClick={() => router.push(pathname)}
+        onClick={() =>
+          router.push(`${pathname}/tutorial/${tutorial.tutorial_id}`)
+        }
         sx={{ marginLeft: 1, marginBottom: 1, width: "23vw" }}
       >
         <CardHeader
