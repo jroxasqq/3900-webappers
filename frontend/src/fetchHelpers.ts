@@ -1,11 +1,14 @@
 "use client";
 
 import config from "@/src/config.json";
-import { Classroom, ClassroomSummary, User } from "@/types";
+import { Classroom, ClassroomSummary, Tutorial, User } from "@/types";
 import axios from "axios";
 import { useAppContext } from "./context";
 
-export const fetchClassroom = async (classroomId: string, setClassroom: (_: Classroom) => void) => {
+export const fetchClassroom = async (
+  classroomId: string,
+  setClassroom: (_: Classroom) => void
+) => {
   try {
     const token = localStorage.getItem("token");
 
@@ -21,7 +24,9 @@ export const fetchClassroom = async (classroomId: string, setClassroom: (_: Clas
   }
 };
 
-export const fetchClassrooms = async (setClassrooms: (_: ClassroomSummary[]) => void) => {
+export const fetchClassrooms = async (
+  setClassrooms: (_: ClassroomSummary[]) => void
+) => {
   try {
     const userId = localStorage.getItem("userId");
 
@@ -34,22 +39,21 @@ export const fetchClassrooms = async (setClassrooms: (_: ClassroomSummary[]) => 
   }
 };
 
-export const fetchUser = async (setUser: (_:User) => void) => {
+export const fetchUser = async (setUser: (_: User) => void) => {
   try {
-    const token = localStorage.getItem('token');
-    const userId = localStorage.getItem('userId');
+    const token = localStorage.getItem("token");
+    const userId = localStorage.getItem("userId");
 
     const res = await axios.get(`${config.BASE_URL}/api/user/${userId}`, {
-      headers: { Authorization: `Bearer ${token}` }
+      headers: { Authorization: `Bearer ${token}` },
     });
     setUser(res.data);
-
   } catch (error) {
     console.log(error);
   }
-}
+};
 
-export const fetchRole = async (setRole: (_:string) => void) => {
+export const fetchRole = async (setRole: (_: string) => void) => {
   try {
     const token = localStorage.getItem("token");
     const userId = localStorage.getItem("userId");
@@ -63,23 +67,26 @@ export const fetchRole = async (setRole: (_:string) => void) => {
   }
 };
 
-export const editClassroom = async (classroomId: string, body: Partial<ClassroomSummary>, classroom: ClassroomSummary) => {
+export const editClassroom = async (
+  classroomId: string,
+  body: Partial<ClassroomSummary>,
+  classroom: ClassroomSummary
+) => {
   const { classrooms, setClassrooms } = useAppContext();
   try {
-    const token = localStorage.getItem('token');
+    const token = localStorage.getItem("token");
 
     await axios.put(`${config.BASE_URL}/api/classroom/${classroomId}`, body, {
-      headers: { Authorization: `Bearer ${token}`}
+      headers: { Authorization: `Bearer ${token}` },
     });
 
     // Update classroom context.
     classroom = { ...classroom, ...body };
     setClassrooms([...classrooms]);
-
   } catch (error) {
     console.log(error);
   }
-}
+};
 
 export const leaveClassroom = async (classroomId: string, userId: string) => {
   const { classrooms, setClassrooms } = useAppContext();
@@ -96,11 +103,30 @@ export const leaveClassroom = async (classroomId: string, userId: string) => {
 
     // Update classroom context.
     setClassrooms(
-      classrooms.filter(
-        (x: ClassroomSummary) => x.classroom_id !== classroomId
-      )
+      classrooms.filter((x: ClassroomSummary) => x.classroom_id !== classroomId)
     );
   } catch (error) {
     console.log(error);
   }
-}
+};
+
+// TODO: not even sure if this works correctly because i dont
+// think the route is complete at the time of implementation.
+export const fetchTutorial = async (
+  tutorialId: string,
+  setTutorial: (_: Tutorial) => void
+) => {
+  try {
+    const token = localStorage.getItem("token");
+
+    const res = await axios.get(
+      `${config.BASE_URL}/api/tutorial/${tutorialId}`,
+      {
+        headers: { Authorization: `Bearer ${token}` },
+      }
+    );
+    setTutorial(res.data);
+  } catch (error) {
+    console.log(error);
+  }
+};
