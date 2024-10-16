@@ -5,6 +5,7 @@ import ClassroomCreateModal from "./ClassroomCreateModal";
 import axios from "axios";
 import config from "@/src/config.json";
 import { useAppContext } from "@/src/context";
+import { fetchRole } from "@/src/fetchHelpers";
 
 const style = {
   position: "absolute" as const,
@@ -29,31 +30,12 @@ const ClassroomArchiveModal: React.FC<{
   const { setClassrooms } = useAppContext();
   const [joinCode, setJoinCode] = useState("");
   const [joinCodeError, setJoinCodeError] = useState(false);
-  const [user, setUser] = useState({
-    user_id: "",
-    name: "",
-    email: "",
-    role: "",
-  });
+  const [role, setRole] = useState("");
 
   // This is copied from Navbar. Improve for code reusability but this is here to avoid any merge conflicts and further discussion
   // on how we want to store shared fetchers.
   useEffect(() => {
-    // fetch user info for modal
-    const fetchUser = async () => {
-      try {
-        const token = localStorage.getItem("token");
-        const userId = localStorage.getItem("userId");
-
-        const res = await axios.get(`${config.BASE_URL}/api/user/${userId}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        setUser(res.data);
-      } catch (error) {
-        console.log(error);
-      }
-    };
-    fetchUser();
+    fetchRole(setRole);
   }, []);
 
   const joinClassroom = async () => {
@@ -115,7 +97,7 @@ const ClassroomArchiveModal: React.FC<{
             Join
           </Button>
 
-          {user.role === "educator" && (
+          {role === "educator" && (
             <>
               <Typography variant="subtitle1" sx={{ textAlign: "center" }}>
                 or create a new one
