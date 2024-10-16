@@ -1,42 +1,58 @@
-
-
-
 export type ClassroomSummary = {
-    classroom_id: string,
-    code: string,
-    name: string,
-    term: string,
-    colour: string,
-    archived: boolean,
-}
+  classroom_id: string;
+  code: string;
+  name: string;
+  term: string;
+  colour: string;
+  archived: boolean;
+};
 
 export type Classroom = {
-    _id: string,
-    educators: string[],
-    course_code: string,
-    name: string,
-    term: string,
-    instructor_code: string,
-    join_code: string,
-    tutorials: string[],
-    students: string[],
-    colour: string,
-    archived: boolean,
-}
+  _id: string;
+  educators: string[];
+  course_code: string;
+  name: string;
+  term: string;
+  instructor_code: string;
+  join_code: string;
+  tutorials: string[];
+  students: string[];
+  colour: string;
+  archived: boolean;
+};
+
+// TODO:  Update this
+export type Question = {
+  type: string;
+};
 
 export type TutorialSummary = {
-    //TODO: edit to add deadline and schedule date
-    _id: string,
-    name: string,
-    status: string,
-    submissions: number[],
-    colour: string,
-}
+  _id: string;
+  name: string;
+  status: string;
+  submissions: number[];
+  colour: string;
+  deadline: Date;
+  release_date: Date;
+};
+
+export type Tutorial = {
+  _id: string;
+  title: string;
+  description: string;
+  deadline: Date;
+  release_date: Date;
+  status: string;
+  visibility: boolean;
+  creator_id: string;
+  classroom_id: string;
+  order: Question[];
+};
 
 export type User = {
-    email: string,
-    name: string,
-    role: string,
-    z_id: string,
-    _id: string,
-}
+  email: string;
+  name: string;
+  role: string;
+  z_id: string;
+  _id: string;
+};

@@ -23,6 +23,8 @@ export default function Page({ params }: { params: { classroomid: string } }) {
     archived: false,
   });
 
+  const temp_classroom = {};
+
   useEffect(() => {
     fetchClassroom(params.classroomid, setClassroom);
   }, [params.classroomid]);
