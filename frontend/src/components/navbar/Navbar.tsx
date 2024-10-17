@@ -22,7 +22,8 @@ import { fetchUser } from "@/src/fetchHelpers";
 const Navbar: React.FC<{
   openPlusModal: () => void;
   headerText?: string;
-}> = ({ openPlusModal, headerText }) => {
+  hasPlus?: boolean
+}> = ({ openPlusModal, headerText, hasPlus = true }) => {
   const router = useRouter();
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -81,9 +82,12 @@ const Navbar: React.FC<{
           <NavbarLogo text={headerText} role={user.role} />
           <Box sx={{ display: "flex" }}>
             <IconButton
-              aria-label="account of current user"
+              aria-label="plus icon"
               onClick={openPlusModal}
-              sx={{ color: "light-grey" }}
+              sx={{
+                color: "light-grey",
+                visibility: hasPlus ? "visible" : "hidden"
+              }}
             >
               <AddIcon fontSize="large" />
             </IconButton>
