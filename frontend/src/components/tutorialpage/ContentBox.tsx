@@ -2,13 +2,13 @@ import { Box, Input, Typography } from "@mui/material";
 import { ReactNode, useEffect } from "react";
 
 const ContentBox = (props: {
-  children: Iterable<ReactNode>,
+  children: ReactNode | Iterable<ReactNode>,
   title: string,
   role: string,
   titles?: string[],
   setSelected?: Function
 }) => {
-  // When title input focuesed and enter key is pressed down.
+  // When title input is focused and the 'enter' key is pressed.
   const handleTitleChange = (e: {
     target: any,
     key: string
@@ -65,9 +65,11 @@ const ContentBox = (props: {
       }
       <Box
         sx={{
-          padding: '0.5rem 2.5rem',
+          padding: '1rem 2.5rem',
           flexGrow: 1,
-          backgroundColor: 'white'
+          backgroundColor: 'white',
+          display: 'flex',
+          flexDirection: 'column'
         }}
       >
         {props.children}

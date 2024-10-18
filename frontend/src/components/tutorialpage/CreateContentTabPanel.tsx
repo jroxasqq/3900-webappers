@@ -5,10 +5,12 @@ import SidebarTextItem from "./sidebar/SidebarTextItem";
 import ContentBox from "./ContentBox";
 import { useState } from "react";
 import AddSidebarItem from "./sidebar/AddSidebarItem";
+import SectionTypeDropdown from "./contentbox/SectionTypeDropdown";
 
 const CreateContentTabPanel = () => {
   const [titles, setTitles] = useState(['Untitled Section']);
   const [selected, setSelected] = useState(titles[0]);
+  const [sectionType, setSectionType] = useState('');
 
   return (
     <Box sx={{
@@ -19,11 +21,27 @@ const CreateContentTabPanel = () => {
     }}>
       <Sidebar>
         {titles.map(t => (
-          <SidebarTextItem title={t} selected={selected} setSelected={setSelected} key={t} />
+          <SidebarTextItem
+            title={t}
+            selected={selected}
+            setSelected={setSelected}
+            key={t}
+          />
         ))}
-        <AddSidebarItem titles={titles} setTitles={setTitles} />
+        <AddSidebarItem
+          titles={titles}
+          setTitles={setTitles}
+        />
       </Sidebar>
-      <ContentBox title={selected} role='educator' titles={titles} setSelected={setSelected}>~content~</ContentBox>
+      <ContentBox
+        title={selected}
+        role='educator'
+        titles={titles}
+        setSelected={setSelected}
+      >
+        <SectionTypeDropdown setSectionType={setSectionType} />
+        {sectionType}
+      </ContentBox>
     </Box>
   )
 }
