@@ -9,16 +9,10 @@ const ContentBox = (props: {
   setSelected?: Function
 }) => {
   // When title input is focused and the 'enter' key is pressed.
-  const handleTitleChange = (e: {
-    target: any,
-    key: string
-  }) => {
-    if (e.key === 'Enter' && props.titles && props.setSelected) {
+  const handleTitleChange = (e: { target: any }) => {
+    if (props.titles && props.setSelected) {
       props.titles[props.titles.indexOf(props.title)] = e.target.value;
       props.setSelected(e.target.value);
-
-      const titleInput = document.getElementById('content-box-title') as HTMLInputElement;
-      titleInput.blur();
     }
   }
 
@@ -60,7 +54,7 @@ const ContentBox = (props: {
             ':after': { borderBottomColor: '#8d5dd7' }
           }}
           id='content-box-title'
-          onKeyUp={handleTitleChange}
+          onChange={handleTitleChange}
         />
       }
       <Box

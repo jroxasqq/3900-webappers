@@ -1,4 +1,4 @@
-import { Box } from "@mui/material";
+import { Box, Button } from "@mui/material";
 
 import Sidebar from "./Sidebar";
 import SidebarTextItem from "./sidebar/SidebarTextItem";
@@ -25,6 +25,8 @@ const CreateContentTabPanel = () => {
             title={t}
             selected={selected}
             setSelected={setSelected}
+            titles={titles}
+            setTitles={setTitles}
             key={t}
           />
         ))}
@@ -41,6 +43,7 @@ const CreateContentTabPanel = () => {
       >
         <SectionTypeDropdown setSectionType={setSectionType} />
         {sectionType}
+        <Button sx={{ width: 'fit-content' }} variant='contained'>Save</Button>
       </ContentBox>
     </Box>
   )
