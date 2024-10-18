@@ -1,11 +1,12 @@
-import { Divider, MenuItem, Typography } from "@mui/material";
+import { useState } from "react";
+import { MenuItem, Typography } from "@mui/material";
 
 const SidebarTextItem = ({
-  text,
+  title,
   selected,
   setSelected
 }: {
-  text: string,
+  title: string,
   selected: string,
   setSelected: Function
 }) => {
@@ -13,12 +14,12 @@ const SidebarTextItem = ({
     <>
       <MenuItem
         sx={{
-          backgroundColor: (text === selected) ? 'lightgray' : 'white',
+          backgroundColor: (title === selected) ? 'lightgray' : 'white',
           padding: '0.8em 1.5em'
         }}
-        onClick={() => setSelected(text)}
+        onClick={() => setSelected(title)}
       >
-        <Typography noWrap>{text}</Typography>
+        <Typography noWrap>{title}</Typography>
       </MenuItem>
       <hr />
     </>

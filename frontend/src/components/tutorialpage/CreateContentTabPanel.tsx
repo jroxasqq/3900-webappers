@@ -1,12 +1,14 @@
 import { Box } from "@mui/material";
 
 import Sidebar from "./Sidebar";
-import SidebarTextItem from "./SidebarTextItem";
+import SidebarTextItem from "./sidebar/SidebarTextItem";
 import ContentBox from "./ContentBox";
 import { useState } from "react";
+import AddSidebarItem from "./sidebar/AddSidebarItem";
 
 const CreateContentTabPanel = () => {
-  const [selected, setSelected] = useState('1.1 Introduction');
+  const [titles, setTitles] = useState(['Untitled Section']);
+  const [selected, setSelected] = useState(titles[0]);
 
   return (
     <Box sx={{
@@ -16,12 +18,12 @@ const CreateContentTabPanel = () => {
       padding: '3em 1.5em'
     }}>
       <Sidebar>
-        <SidebarTextItem text='1.1 Introduction' selected={selected} setSelected={setSelected} />
-        <SidebarTextItem text='1.2 Short Answer' selected={selected} setSelected={setSelected} />
-        <SidebarTextItem text='1.3 Multiple Choice' selected={selected} setSelected={setSelected} />
-        <SidebarTextItem text='1.3.1 Chemical Reactions' selected={selected} setSelected={setSelected} />
+        {titles.map(t => (
+          <SidebarTextItem title={t} selected={selected} setSelected={setSelected} key={t} />
+        ))}
+        <AddSidebarItem titles={titles} setTitles={setTitles} />
       </Sidebar>
-      <ContentBox title={selected}>~content~</ContentBox>
+      <ContentBox title={selected} role='educator' titles={titles} setSelected={setSelected}>~content~</ContentBox>
     </Box>
   )
 }
