@@ -27,6 +27,7 @@ const CreateContentTabPanel = () => {
             setSelected={setSelected}
             titles={titles}
             setTitles={setTitles}
+            role='educator'
             key={t}
           />
         ))}

@@ -8,12 +8,14 @@ const SidebarTextItem = ({
   setSelected,
   titles,
   setTitles,
+  role = 'student'
 }: {
   title: string,
   selected: string,
   setSelected: Function,
   titles?: string[],
-  setTitles?: Function
+  setTitles?: Function,
+  role?: string
 }) => {
   const [isRemoving, setIsRemoving] = useState(false);
 
@@ -38,12 +40,14 @@ const SidebarTextItem = ({
         onClick={() => setSelected(title)}
       >
         <Typography noWrap>{title}</Typography>
-        <Button
-          onClick={handleRemoveButton}
-        >
-          {isRemoving ? <Close /> : <Remove />}
-        </Button>
-      </MenuItem>
+        {role === 'educator'
+          ? < Button
+            onClick={handleRemoveButton}
+          >
+            {isRemoving ? <Close /> : <Remove />}
+          </Button>
+          : <></>}
+      </MenuItem >
       <hr />
     </>
   )
