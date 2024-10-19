@@ -6,6 +6,7 @@ import ContentBox from "./ContentBox";
 import { useState } from "react";
 import AddSidebarItem from "./sidebar/AddSidebarItem";
 import SectionTypeDropdown from "./contentbox/SectionTypeDropdown";
+import MultipleChoiceSection from "./contentbox/MultipleChoiceSection";
 
 const CreateContentTabPanel = () => {
   const [titles, setTitles] = useState(['Untitled Section']);
@@ -43,7 +44,12 @@ const CreateContentTabPanel = () => {
         setSelected={setSelected}
       >
         <SectionTypeDropdown setSectionType={setSectionType} />
-        {sectionType}
+        <Box sx={{ padding: '2em 0' }}>
+          {sectionType === 'multiple-choice'
+            ? <MultipleChoiceSection role='educator' />
+            : <></>
+          }
+        </Box>
         <Button sx={{ width: 'fit-content' }} variant='contained'>Save</Button>
       </ContentBox>
     </Box>
