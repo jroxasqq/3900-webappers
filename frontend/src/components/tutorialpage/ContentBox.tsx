@@ -8,7 +8,7 @@ const ContentBox = (props: {
   titles?: string[],
   setSelected?: Function
 }) => {
-  // When title input is focused and the 'enter' key is pressed.
+  // When title input is changed, the sidebar should be updated too.
   const handleTitleChange = (e: { target: any }) => {
     if (props.titles && props.setSelected) {
       props.titles[props.titles.indexOf(props.title)] = e.target.value;
