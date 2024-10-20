@@ -1,4 +1,4 @@
-import { KeyboardEvent, SetStateAction, useState } from "react";
+import { KeyboardEvent, SetStateAction, useEffect, useState } from "react";
 import {
   Box,
   Button,
@@ -12,11 +12,23 @@ import {
 import { Close } from "@mui/icons-material";
 
 
-const MultipleChoiceSection = ({ role }: { role: string }) => {
+const MultipleChoiceSection = ({
+  role,
+  sectionContent,
+  setSectionContent
+}: {
+  role: string,
+  sectionContent: Object,
+  setSectionContent: Function
+}) => {
   const [question, setQuestion] = useState('');
   const [options, setOptions] = useState(['Option 1']);
   const [answer, setAnswer] = useState('Option 1');
   const [newOption, setNewOption] = useState('');
+
+  useEffect(() => {
+    setSectionContent({ question, options, answer });
+  }, [question, options, answer]);
 
   const handleQuestionChange = (e: { target: { value: string } }) => {
     setQuestion(e.target.value);
@@ -24,18 +36,19 @@ const MultipleChoiceSection = ({ role }: { role: string }) => {
 
   const handleAddOption = (e: KeyboardEvent<HTMLTextAreaElement | HTMLInputElement>) => {
     // Only add option if 'enter' key is pressed
-    if (e.key === 'Enter')
+    if (e.key === 'Enter') {
       setOptions([...options, newOption]);
+      (document.getElementById('new-option-input') as HTMLInputElement).value = '';
+    }
   }
 
   const handleRemoveOption = (option: string) => {
     setOptions(options.filter(o => o !== option));
   }
 
-  const handleSave = () => {
-    const data = { question, options, answer };
-    console.log(data);
-  };
+  const handleSelectAnswer = (e: { target: { value: SetStateAction<string>; }; }) => {
+    setAnswer(e.target.value);
+  }
 
   // Format is all characters of an option simply to lowercase.
   const formatValue = (value: string) => (value.toLowerCase());
@@ -49,7 +62,6 @@ const MultipleChoiceSection = ({ role }: { role: string }) => {
           ':before': { borderBottomColor: 'white' },
           ':after': { borderBottomColor: 'white' }
         }}
-        id='multiple-choice-question'
         placeholder='Type the question here'
         onChange={handleQuestionChange}
       />
@@ -57,11 +69,11 @@ const MultipleChoiceSection = ({ role }: { role: string }) => {
         <Typography>(Select the correct answer below)</Typography>
         <FormGroup>
           <RadioGroup
-            onChange={(e) => setAnswer(e.target.value)}
+            onChange={handleSelectAnswer}
             value={formatValue(answer)}
           >
             {options.map(option => (
-              <Box sx={{ display: 'flex', flexDirection: 'row' }}>
+              <Box sx={{ display: 'flex', flexDirection: 'row' }} key={option}>
                 <FormControlLabel value={formatValue(option)} control={<Radio />} label={option} />
                 <Button onClick={() => handleRemoveOption(option)}>
                   <Close />
@@ -78,21 +90,12 @@ const MultipleChoiceSection = ({ role }: { role: string }) => {
             ':before': { borderBottomColor: 'white' },
             ':after': { borderBottomColor: 'white' }
           }}
+          id='new-option-input'
           placeholder="Type a new option here, then press 'enter'"
           onChange={(e) => setNewOption(e.target.value)}
           onKeyDown={(e) => handleAddOption(e)}
         />
       </Box>
-      <Button
-        sx={{
-          width: 'fit-content',
-          marginTop: '2em'
-        }}
-        variant='contained'
-        onClick={handleSave}
-      >
-        Save
-      </Button>
     </>
     : <>
         // components for student view

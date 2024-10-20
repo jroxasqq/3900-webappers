@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { MenuItem, Select } from "@mui/material";
 
 const SectionTypeDropdown = ({ setSectionType }: { setSectionType: Function }) => {
-  const [type, setType] = useState('multiple-choice');
+  const [type, setType] = useState('multiple choice');
 
   useEffect(() => setSectionType(type), [type]);
 
@@ -12,7 +12,7 @@ const SectionTypeDropdown = ({ setSectionType }: { setSectionType: Function }) =
       defaultValue={type}
       onChange={(e) => setType(e.target.value)}
     >
-      <MenuItem value='multiple-choice'>Multiple Choice Question</MenuItem>
+      <MenuItem value='multiple choice'>Multiple Choice Question</MenuItem>
       <MenuItem value='content'>Content</MenuItem>
     </Select>
   )
