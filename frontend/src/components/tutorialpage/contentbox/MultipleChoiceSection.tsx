@@ -15,9 +15,12 @@ import { Close } from "@mui/icons-material";
 const MultipleChoiceSection = ({ role }: { role: string }) => {
   const [question, setQuestion] = useState('');
   const [options, setOptions] = useState(['Option 1']);
+  const [answer, setAnswer] = useState('Option 1');
   const [newOption, setNewOption] = useState('');
 
-  const handleQuestionChange = (e: { target: { value: string } }) => setQuestion(e.target.value);
+  const handleQuestionChange = (e: { target: { value: string } }) => {
+    setQuestion(e.target.value);
+  }
 
   const handleAddOption = (e: KeyboardEvent<HTMLTextAreaElement | HTMLInputElement>) => {
     // Only add option if 'enter' key is pressed
@@ -29,7 +32,12 @@ const MultipleChoiceSection = ({ role }: { role: string }) => {
     setOptions(options.filter(o => o !== option));
   }
 
-  // Format is all characters are simply lowercase.
+  const handleSave = () => {
+    const data = { question, options, answer };
+    console.log(data);
+  };
+
+  // Format is all characters of an option simply to lowercase.
   const formatValue = (value: string) => (value.toLowerCase());
 
   return ((role === 'educator')
@@ -48,7 +56,10 @@ const MultipleChoiceSection = ({ role }: { role: string }) => {
       <Box sx={{ marginTop: '1em' }}>
         <Typography>(Select the correct answer below)</Typography>
         <FormGroup>
-          <RadioGroup id='radio-group'>
+          <RadioGroup
+            onChange={(e) => setAnswer(e.target.value)}
+            value={formatValue(answer)}
+          >
             {options.map(option => (
               <Box sx={{ display: 'flex', flexDirection: 'row' }}>
                 <FormControlLabel value={formatValue(option)} control={<Radio />} label={option} />
@@ -72,6 +83,16 @@ const MultipleChoiceSection = ({ role }: { role: string }) => {
           onKeyDown={(e) => handleAddOption(e)}
         />
       </Box>
+      <Button
+        sx={{
+          width: 'fit-content',
+          marginTop: '2em'
+        }}
+        variant='contained'
+        onClick={handleSave}
+      >
+        Save
+      </Button>
     </>
     : <>
         // components for student view

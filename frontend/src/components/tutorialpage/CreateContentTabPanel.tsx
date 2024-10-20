@@ -50,7 +50,6 @@ const CreateContentTabPanel = () => {
             : <></>
           }
         </Box>
-        <Button sx={{ width: 'fit-content' }} variant='contained'>Save</Button>
       </ContentBox>
     </Box>
   )
