@@ -3,6 +3,8 @@ import { Box, Typography } from "@mui/material";
 import MultipleChoiceSection from "./sectiontypes/MultipleChoiceSection";
 import SectionTypeDropdown from "./SectionTypeDropdown";
 
+import { SectionContentMultipleChoice } from "@/types";
+
 const SectionQuestionAnswer = ({
   sectionType,
   setSectionType,
@@ -19,17 +21,18 @@ const SectionQuestionAnswer = ({
       case 'multiple choice':
         return <MultipleChoiceSection
           role='educator'
-          sectionContent={sectionContent}
+          sectionContent={sectionContent as SectionContentMultipleChoice}
           setSectionContent={setSectionContent}
         />
       case 'content':
         return <></>
     }
   }
+
   return (
     <>
       <Typography sx={{ fontWeight: 'bold' }}>Question Type</Typography>
-      <SectionTypeDropdown setSectionType={setSectionType} />
+      <SectionTypeDropdown sectionType={sectionType} setSectionType={setSectionType} />
       <Box sx={{ padding: '2em 0' }}>
         {getSectionType()}
       </Box>

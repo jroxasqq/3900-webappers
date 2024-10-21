@@ -6,6 +6,14 @@ import AdaptiveTypeCorrectIncorrect from './adaptive/AdaptiveTypeCorrectIncorrec
 import AdaptiveTypeCorrectIncorrectWithAttempts from './adaptive/AdaptiveTypeCorrectIncorrectWithAttempts';
 import AdaptiveTypeIndividualAnswers from './adaptive/AdaptiveTypeIndividualAnswers';
 
+import {
+  AdaptiveData,
+  AdaptiveDataCorrectIncorrect,
+  AdaptiveDataCorrectIncorrectWithAttempts,
+  AdaptiveDataIndividualAnswers,
+  AdaptiveDataNone
+} from '@/types';
+
 const pathwayTypes = [
   'None',
   'Correct and Incorrect',
@@ -16,31 +24,52 @@ const pathwayTypes = [
 const AdaptiveDropdowns = ({
   selected,
   titles,
-  sectionContent
+  sectionContent,
+  adaptiveData,
+  setAdaptiveData
 }: {
 
   selected: string,
   titles: string[],
-  sectionContent: Object
+  sectionContent: Object,
+  adaptiveData: AdaptiveData,
+  setAdaptiveData: Function
 }) => {
-  const [pathwayType, setPathwayType] = useState('none');
   const [validTitles, setValidTitles] = useState(titles);
 
   useEffect(() => {
-    // valid titles are titles that occur after the urrectly selected section (to prevent cycles in adaptive pathway).
+    // valid titles are those that occur after the currectly selected section (to prevent cycles
+    // in the adaptive pathway).
     setValidTitles(['End', ...titles.slice(titles.indexOf(selected) + 1)]);
   }, [selected, titles]);
 
   const getNextQuestion = () => {
-    switch (pathwayType) {
+    switch (adaptiveData.type) {
       case 'none':
-        return <AdaptiveTypeNone titles={validTitles} />;
+        return <AdaptiveTypeNone
+          titles={validTitles}
+          adaptiveData={adaptiveData as AdaptiveDataNone}
+          setAdaptiveData={setAdaptiveData}
+        />;
       case 'correct and incorrect':
-        return <AdaptiveTypeCorrectIncorrect titles={validTitles} />
+        return <AdaptiveTypeCorrectIncorrect
+          titles={validTitles}
+          adaptiveData={adaptiveData as AdaptiveDataCorrectIncorrect}
+          setAdaptiveData={setAdaptiveData}
+        />
       case 'correct and incorrect with attempts':
-        return <AdaptiveTypeCorrectIncorrectWithAttempts titles={validTitles} />
+        return <AdaptiveTypeCorrectIncorrectWithAttempts
+          titles={validTitles}
+          adaptiveData={adaptiveData as AdaptiveDataCorrectIncorrectWithAttempts}
+          setAdaptiveData={setAdaptiveData}
+        />
       case 'individual answers':
-        return <AdaptiveTypeIndividualAnswers titles={validTitles} sectionContent={sectionContent} />
+        return <AdaptiveTypeIndividualAnswers
+          titles={validTitles}
+          sectionContent={sectionContent}
+          adaptiveData={adaptiveData as AdaptiveDataIndividualAnswers}
+          setAdaptiveData={setAdaptiveData}
+        />
     }
   }
 
@@ -49,8 +78,8 @@ const AdaptiveDropdowns = ({
       <Typography sx={{ fontWeight: 'bold' }}>Adaptive Pathway Type</Typography>
       <Select
         sx={{ width: '35%' }}
-        defaultValue='none'
-        onChange={(e) => setPathwayType(e.target.value)}
+        value={adaptiveData.type || ''}
+        onChange={(e) => setAdaptiveData({ ...adaptiveData, type: e.target.value })}
       >
         {pathwayTypes.map(type => (
           <MenuItem value={type.toLowerCase()} key={type}>{type}</MenuItem>

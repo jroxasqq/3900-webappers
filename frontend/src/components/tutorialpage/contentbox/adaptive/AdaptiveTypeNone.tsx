@@ -1,14 +1,30 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MenuItem, Select } from "@mui/material";
+import { AdaptiveDataNone } from "@/types";
 
-const AdaptiveTypeNone = ({ titles }: { titles: string[] }) => {
-  const [nextQuestion, setNextQuestion] = useState('');
+const AdaptiveTypeNone = ({
+  titles,
+  adaptiveData,
+  setAdaptiveData
+}: {
+  titles: string[],
+  adaptiveData: AdaptiveDataNone,
+  setAdaptiveData: Function
+}) => {
+  const [nextQuestion, setNextQuestion] = useState(adaptiveData.next_question || 'End');
+
+  useEffect(() => {
+    setAdaptiveData({
+      type: adaptiveData.type,
+      next_question: nextQuestion
+    });
+  }, [nextQuestion]);
 
   return (
     <Select
       sx={{ width: '35%' }}
       id='pathway-type-select'
-      defaultValue={nextQuestion}
+      value={nextQuestion}
       onChange={(e) => setNextQuestion(e.target.value)}
     >
       {titles.map(title => (

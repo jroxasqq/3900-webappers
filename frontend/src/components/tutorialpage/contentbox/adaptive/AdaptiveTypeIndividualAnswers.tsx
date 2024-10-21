@@ -1,14 +1,33 @@
+import { AdaptiveDataIndividualAnswers } from "@/types";
 import { Box, MenuItem, Select, Typography } from "@mui/material";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const AdaptiveTypeIndividualAnswers = ({
   titles,
-  sectionContent
+  sectionContent,
+  adaptiveData,
+  setAdaptiveData
 }: {
   titles: string[],
-  sectionContent: { options?: string[] }
+  sectionContent: { options?: string[] },
+  adaptiveData: AdaptiveDataIndividualAnswers,
+  setAdaptiveData: Function
 }) => {
-  const [nextQuestions, setNextQuestions] = useState({});
+  const [nextQuestions, setNextQuestions] = useState({ pathways: adaptiveData.pathways || {} });
+
+  useEffect(() => {
+    // If a option doesn't have a set next question, simply set it to 'End' in adaptiveData.
+    // This is so the pathways of the adaptiveData has a (key, value) pair for each (option, next question).
+    if (sectionContent.options)
+      for (const option of sectionContent.options)
+        if (!(option in nextQuestions.pathways))
+          setNextQuestions({ pathways: { ...nextQuestions.pathways, [option]: 'End' } });
+
+    setAdaptiveData({
+      type: adaptiveData.type,
+      pathways: nextQuestions.pathways
+    });
+  }, [nextQuestions]);
 
   return (sectionContent.options && sectionContent.options.map(option => (
     <Box
@@ -24,11 +43,11 @@ const AdaptiveTypeIndividualAnswers = ({
       <Select
         sx={{ width: '35%' }}
         id='pathway-type-select'
-        defaultValue=''
-        onChange={(e) => setNextQuestions({ ...nextQuestions, [option]: e.target.value })}
+        value={nextQuestions.pathways[option] || 'End'}
+        onChange={(e) => setNextQuestions({ pathways: { ...nextQuestions.pathways, [option]: e.target.value } })}
       >
         {titles.map(title => (
-          <MenuItem value={title}>{title}</MenuItem>
+          <MenuItem value={title} key={title}>{title}</MenuItem>
         ))}
       </Select>
     </Box>

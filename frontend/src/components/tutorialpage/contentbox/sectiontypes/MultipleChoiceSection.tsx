@@ -11,19 +11,18 @@ import {
 } from "@mui/material";
 import { Close } from "@mui/icons-material";
 
-
 const MultipleChoiceSection = ({
   role,
   sectionContent,
   setSectionContent
 }: {
   role: string,
-  sectionContent: Object,
+  sectionContent: { question: string, options: string[], answer: string },
   setSectionContent: Function
 }) => {
-  const [question, setQuestion] = useState('');
-  const [options, setOptions] = useState(['Option 1']);
-  const [answer, setAnswer] = useState('Option 1');
+  const [question, setQuestion] = useState(sectionContent.question);
+  const [options, setOptions] = useState(sectionContent.options);
+  const [answer, setAnswer] = useState(sectionContent.answer);
   const [newOption, setNewOption] = useState('');
 
   useEffect(() => {
@@ -37,6 +36,9 @@ const MultipleChoiceSection = ({
   const handleAddOption = (e: KeyboardEvent<HTMLTextAreaElement | HTMLInputElement>) => {
     // Only add option if 'enter' key is pressed
     if (e.key === 'Enter') {
+      // Prevent duplicates
+      if (options.includes(newOption)) return;
+
       setOptions([...options, newOption]);
       (document.getElementById('new-option-input') as HTMLInputElement).value = '';
     }
