@@ -36,13 +36,14 @@ const CreateContentTabPanel = () => {
   }, [selected]);
 
   const handleSave = () => {
-    const data = {
-      title: selected,
-      type: sectionType,
-      ...sectionContent,
-      adaptive_pathway: adaptiveData
+    const newSection = {
+      [selected]: {
+        sectionType,
+        sectionContent,
+        adaptiveData
+      }
     };
-    console.log(data);
+    setSectionsData({ ...sectionsData, ...newSection });
   };
 
   return (

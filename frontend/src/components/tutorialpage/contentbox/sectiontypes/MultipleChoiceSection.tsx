@@ -26,6 +26,12 @@ const MultipleChoiceSection = ({
   const [newOption, setNewOption] = useState('');
 
   useEffect(() => {
+    setQuestion(sectionContent.question);
+    setOptions(sectionContent.options);
+    setAnswer(sectionContent.answer);
+  }, [sectionContent]);
+
+  useEffect(() => {
     setSectionContent({ question, options, answer });
   }, [question, options, answer]);
 
@@ -65,6 +71,7 @@ const MultipleChoiceSection = ({
           ':after': { borderBottomColor: 'white' }
         }}
         placeholder='Type the question here'
+        value={question}
         onChange={handleQuestionChange}
       />
       <Box sx={{ marginTop: '1em' }}>
