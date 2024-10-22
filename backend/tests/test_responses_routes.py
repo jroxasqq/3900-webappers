@@ -1104,6 +1104,3 @@ class TestGetResponse():
 
         assert list[q7_id]["time_taken"] == 70
         assert list[q7_id]["is_correct"] == False
-
-        pp(list)
-        assert 1 == 2
