@@ -35,7 +35,7 @@ const AdaptiveDropdowns = ({
   adaptiveData: AdaptiveData,
   setAdaptiveData: Function
 }) => {
-  const [validTitles, setValidTitles] = useState(titles);
+  const [validTitles, setValidTitles] = useState(['End', ...titles]);
 
   useEffect(() => {
     // valid titles are those that occur after the currectly selected section (to prevent cycles
