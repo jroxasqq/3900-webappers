@@ -678,6 +678,46 @@ def create_tutorial(classroom_id):
         "message": "tutorial created successfully"
     }), 201
 
+@app.route('/api/classrooms/<classroom_id>/tutorials', methods=['GET'])
+def get_classroom_tutorials(classroom_id):
+    db = get_db()
+    auth_header = request.headers.get('Authorization')
+    if auth_header:
+        token = auth_header.split(" ")[1]
+    else:
+        return jsonify({"error": "token is missing"}), 401
+
+    payload = verify_token(token, SECRET_KEY)
+    if payload is None:
+        return jsonify({"error": "invalid token"}), 401
+
+    if blacklist.find_one({"token": token}) is not None:
+        return jsonify({"error": "invalid token"}), 401
+
+    try:
+        obj_class_id = ObjectId(classroom_id)
+    except Exception:
+        return jsonify({"error": "invalid classroom id format"}), 400
+
+    classroom = db.classrooms.find_one({"_id": obj_class_id})
+    if not classroom:
+        return jsonify({"error": "Classroom not found"}), 404
+    
+    tutorials = db.tutorials.find({"classroom_id": obj_class_id})
+    tutorial_list = []
+    for tutorial in tutorials:
+        tutorial_list.append({
+            "tutorial_id": str(tutorial['_id']),
+            "title": tutorial['title'],
+            "description": tutorial['description'],
+            "deadline": tutorial['deadline'],
+            "release_date": tutorial['release_date'],
+            "status": tutorial.get('status'),
+            "visibility": tutorial.get('visibility')
+        })
+
+    return jsonify(tutorial_list), 200
+
 @app.route('/api/tutorial/<tutorial_id>/content', methods=['POST']) 
 def add_content(tutorial_id):
     db = get_db()
@@ -789,6 +829,87 @@ def get_content(tutorial_id):
         content["_id"] = str(content["_id"])
 
     return jsonify(sorted_content_list), 200
+
+@app.route('/api/tutorials/<tutorial_id>', methods=['GET'])
+def get_tutorial(tutorial_id):
+    db = get_db()
+
+    # Extract token and verify
+    auth_header = request.headers.get('Authorization')
+    if not auth_header:
+        return jsonify({"error": "token is missing"}), 401
+
+    token = auth_header.split(" ")[1]
+    payload = verify_token(token, SECRET_KEY)
+    if not payload:
+        return jsonify({"error": "Invalid token"}), 401
+
+    # Check format of tutorial_id
+    try:
+        obj_tutorial_id = ObjectId(tutorial_id)
+    except Exception:
+        return jsonify({"error": "invalid tutorial id format"}), 400
+
+    # Query the database
+    tutorial = db.tutorials.find_one({"_id": obj_tutorial_id})
+    if not tutorial:
+        return jsonify({"error": "Tutorial not found"}), 404
+
+    # Convert ObjectId to string
+    tutorial['_id'] = str(tutorial['_id'])
+
+    return jsonify(tutorial), 200
+
+@app.route('/api/tutorials/<tutorial_id>', methods=['PUT'])
+def update_tutorial(tutorial_id):
+    db = get_db()
+
+    # Extract token and verify
+    auth_header = request.headers.get('Authorization')
+    if not auth_header:
+        return jsonify({"error": "token is missing"}), 401
+
+    token = auth_header.split(" ")[1]
+    payload = verify_token(token, SECRET_KEY)
+    if not payload:
+        return jsonify({"error": "Invalid token"}), 401
+
+    # Check format of tutorial_id
+    try:
+        obj_tutorial_id = ObjectId(tutorial_id)
+    except Exception:
+        return jsonify({"error": "invalid tutorial id format"}), 400
+
+    # Query the database
+    tutorial = db.tutorials.find_one({"_id": obj_tutorial_id})
+    if not tutorial:
+        return jsonify({"error": "Tutorial not found"}), 404
+
+    # Get updated data
+    update_data = request.json
+    if not update_data:
+        return jsonify({"error": "no data provided"}), 400
+
+    # Prepare the update document
+    update_fields = {}
+    allowed_updates = ['title', 'description', 'deadline', 'release_date', 'status', 'visibility']
+
+    for field in allowed_updates:
+        if field in update_data:
+            if field in ['educators', 'tutorials', 'students'] and not isinstance(update_data[field], list):
+                return jsonify({"error": f"{field} must be a list"}), 400
+            update_fields[field] = update_data[field]
+
+    # Check if there are any fields to update
+    if not update_fields:
+        return jsonify({"error": "no fields to update"}), 400
+
+    # Update the tutorial in the database
+    db.tutorials.update_one({"_id": obj_tutorial_id}, {"$set": update_fields})
+
+    return jsonify({
+        "message": "tutorial updated successfully"
+    }), 200
 
 @app.route('/api/tutorial/<tutorial_id>/content/response', methods=["GET"])
 def get_response(tutorial_id):
