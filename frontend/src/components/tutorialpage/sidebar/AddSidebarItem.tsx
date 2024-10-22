@@ -1,11 +1,17 @@
 import { MenuItem } from "@mui/material";
 
+import { SectionsData } from "@/types";
+
 const AddSidebarItem = ({
   titles,
-  setTitles
+  setTitles,
+  sectionsData,
+  setSectionsData
 }: {
-  titles: string[]
-  setTitles: Function
+  titles: string[],
+  setTitles: Function,
+  sectionsData: SectionsData,
+  setSectionsData: Function
 }) => {
   const handleClick = () => {
     let name = 'Untitled Section';
@@ -20,6 +26,16 @@ const AddSidebarItem = ({
     }
 
     setTitles([...titles, `${name} ${counter}`]);
+
+    // Add new section to sectionsData.
+    const newSection = {
+      [`${name} ${counter}`]: {
+        sectionType: 'multiple choice',
+        sectionContent: { question: '', options: ['Option 1'], answer: 'Option 1' },
+        adaptiveData: { type: 'none', next_question: 'End' }
+      }
+    };
+    setSectionsData({ ...sectionsData, ...newSection });
   }
 
   return (

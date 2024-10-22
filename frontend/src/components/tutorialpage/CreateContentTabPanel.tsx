@@ -27,6 +27,7 @@ const CreateContentTabPanel = () => {
       setSectionContent(sectionsData[selected].sectionContent);
       setAdaptiveData(sectionsData[selected].adaptiveData);
     } else {
+      // If a section hasn't been modified, set it to a default section.
       // Default section is a multiple choice question with a single option, that is set as the answer,
       // and the adaptive pathway is none with this being set as the last section for the tutorial.
       setSectionType('multiple choice');
@@ -46,6 +47,10 @@ const CreateContentTabPanel = () => {
     setSectionsData({ ...sectionsData, ...newSection });
   };
 
+  useEffect(() => {
+    console.log(sectionsData);
+  }, [sectionsData]);
+
   return (
     <Box sx={{
       display: 'flex',
@@ -61,6 +66,8 @@ const CreateContentTabPanel = () => {
             setSelected={setSelected}
             titles={titles}
             setTitles={setTitles}
+            sectionsData={sectionsData}
+            setSectionsData={setSectionsData}
             role='educator'
             key={t}
           />
@@ -68,6 +75,8 @@ const CreateContentTabPanel = () => {
         <AddSidebarItem
           titles={titles}
           setTitles={setTitles}
+          sectionsData={sectionsData}
+          setSectionsData={setSectionsData}
         />
       </Sidebar>
       <ContentBox

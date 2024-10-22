@@ -2,12 +2,16 @@ import { useState } from 'react';
 import { Button, MenuItem, Typography } from "@mui/material";
 import { Close, Remove } from "@mui/icons-material";
 
+import { SectionsData } from '@/types';
+
 const SidebarTextItem = ({
   title,
   selected,
   setSelected,
   titles,
   setTitles,
+  sectionsData,
+  setSectionsData,
   role = 'student'
 }: {
   title: string,
@@ -15,6 +19,8 @@ const SidebarTextItem = ({
   setSelected: Function,
   titles?: string[],
   setTitles?: Function,
+  sectionsData?: SectionsData,
+  setSectionsData?: Function,
   role?: string
 }) => {
   const [isRemoving, setIsRemoving] = useState(false);
@@ -24,7 +30,15 @@ const SidebarTextItem = ({
     if (isRemoving && titles && setTitles) {
       setTitles(titles.filter((t: string) => t !== title));
       setIsRemoving(false);
+
+      // Remove section from sectionsData.
+      if (sectionsData && setSectionsData)
+        setSectionsData(Object.fromEntries(
+          Object.entries(sectionsData).filter(([sectionTitle]) => sectionTitle !== title))
+        );
     } else {
+      // The remove button is first set to '-' then after one click it's changed to 'x'.
+      // This is done so user doesn't accidently remove a section.
       setIsRemoving(true);
     }
   }
