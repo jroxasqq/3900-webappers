@@ -28,6 +28,7 @@ const SidebarTextItem = ({
   const handleRemoveButton = (e: { stopPropagation: () => void }) => {
     e.stopPropagation();
     if (isRemoving && titles && setTitles) {
+      const idx = titles.indexOf(title);
       setTitles(titles.filter((t: string) => t !== title));
       setIsRemoving(false);
 
@@ -36,6 +37,11 @@ const SidebarTextItem = ({
         setSectionsData(Object.fromEntries(
           Object.entries(sectionsData).filter(([sectionTitle]) => sectionTitle !== title))
         );
+
+      // Re-assign the currently selected section to either the previous section or the next
+      // section. Either one will always exists since the remove button only appears if there's
+      // at least 2 sections.
+      setSelected(titles[(idx >= 1) ? (idx - 1) : (idx + 1)]);
     } else {
       // The remove button is first set to '-' then after one click it's changed to 'x'.
       // This is done so user doesn't accidently remove a section.
@@ -54,7 +60,7 @@ const SidebarTextItem = ({
         onClick={() => setSelected(title)}
       >
         <Typography noWrap>{title}</Typography>
-        {role === 'educator'
+        {(role === 'educator' && titles && titles.length > 1)
           ? < Button
             onClick={handleRemoveButton}
           >

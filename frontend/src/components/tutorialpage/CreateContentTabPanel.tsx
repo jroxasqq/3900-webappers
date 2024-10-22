@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Box, Button } from "@mui/material";
+import { Box, Button, Typography } from "@mui/material";
 
 import Sidebar from "./Sidebar";
 import SidebarTextItem from "./sidebar/SidebarTextItem";
@@ -9,6 +9,7 @@ import AdaptiveDropdowns from "./contentbox/AdaptiveDropdowns";
 import SectionQuestionAnswer from "./contentbox/SectionQuestionAnswer";
 
 import { AdaptiveData, SectionsData } from "@/types";
+import SaveContent from "./contentbox/SaveContent";
 
 const CreateContentTabPanel = () => {
   const [titles, setTitles] = useState(['Untitled Section']);
@@ -17,7 +18,6 @@ const CreateContentTabPanel = () => {
   const [sectionContent, setSectionContent] = useState({});
   const [adaptiveData, setAdaptiveData] = useState({} as AdaptiveData);
   const [sectionsData, setSectionsData] = useState({} as SectionsData);
-
 
   useEffect(() => {
     if (selected in sectionsData) {
@@ -36,20 +36,7 @@ const CreateContentTabPanel = () => {
     }
   }, [selected]);
 
-  const handleSave = () => {
-    const newSection = {
-      [selected]: {
-        sectionType,
-        sectionContent,
-        adaptiveData
-      }
-    };
-    setSectionsData({ ...sectionsData, ...newSection });
-  };
-
-  useEffect(() => {
-    console.log(sectionsData);
-  }, [sectionsData]);
+  useEffect(() => console.log(sectionsData), [sectionsData]);
 
   return (
     <Box sx={{
@@ -91,26 +78,23 @@ const CreateContentTabPanel = () => {
           sectionContent={sectionContent}
           setSectionContent={setSectionContent}
         />
-        {(sectionType !== 'content')
-          ? <AdaptiveDropdowns
+        {(sectionType !== 'content') &&
+          <AdaptiveDropdowns
             selected={selected}
             titles={titles}
             sectionContent={sectionContent}
             adaptiveData={adaptiveData as AdaptiveData}
             setAdaptiveData={setAdaptiveData}
           />
-          : <></>
         }
-        <Button
-          sx={{
-            width: 'fit-content',
-            marginTop: '2em'
-          }}
-          variant='contained'
-          onClick={handleSave}
-        >
-          Save
-        </Button>
+        <SaveContent
+          selected={selected}
+          sectionType={sectionType}
+          sectionContent={sectionContent}
+          adaptiveData={adaptiveData}
+          sectionsData={sectionsData}
+          setSectionsData={setSectionsData}
+        />
       </ContentBox>
     </Box>
   )
