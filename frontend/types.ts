@@ -56,3 +56,38 @@ export type User = {
   z_id: string;
   _id: string;
 };
+
+export type SectionContentMultipleChoice = {
+  question: string,
+  options: string[],
+  answer: string
+};
+
+export type AdaptiveDataNone = {
+  type: string,
+  next_question: string
+};
+
+export type AdaptiveDataCorrectIncorrect = {
+  type: string,
+  correct: string,
+  incorrect: string,
+  attempts: number
+};
+
+export type AdaptiveDataIndividualAnswers = {
+  type: string,
+  pathways: {
+    [option: string]: string
+  }
+};
+
+export type AdaptiveData = AdaptiveDataNone | AdaptiveDataCorrectIncorrect | AdaptiveDataIndividualAnswers;
+
+export type SectionsData = {
+  [title: string]: {
+    sectionType: string,
+    sectionContent: Object,
+    adaptiveData: AdaptiveData
+  }
+};

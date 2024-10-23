@@ -7,8 +7,11 @@ import MembersTabPanel from "@/src/components/classroompage/MembersTabPanel";
 import { Classroom } from "@/types";
 import Navbar from "@/src/components/navbar/Navbar";
 import { fetchClassroom } from "@/src/fetchHelpers";
+import { useRouter } from "next/navigation";
 
 export default function Page({ params }: { params: { classroomid: string } }) {
+  const router = useRouter();
+
   const [classroom, setClassroom] = useState<Classroom>({
     _id: "",
     educators: [],
@@ -41,7 +44,7 @@ export default function Page({ params }: { params: { classroomid: string } }) {
     >
       <Box sx={{ backgroundColor: "white" }}>
         <Navbar
-          openPlusModal={() => {}}
+          openPlusModal={() => router.push(`./${params.classroomid}/tutorial/create`)}
           headerText={`${classroom.course_code} ${classroom.name} ${classroom.term}`}
         />
         <Tabs value={tab} onChange={handleChangeTab} centered>
