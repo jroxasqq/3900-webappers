@@ -16,7 +16,7 @@ const AdaptiveTypeNone = ({
   useEffect(() => {
     setAdaptiveData({
       type: adaptiveData.type,
-      next_question: nextQuestion
+      on_next: nextQuestion
     });
   }, [nextQuestion]);
 
