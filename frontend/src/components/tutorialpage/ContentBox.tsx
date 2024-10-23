@@ -1,5 +1,5 @@
+import { KeyboardEvent, ReactNode, useEffect, useState } from "react";
 import { Box, Input, Typography } from "@mui/material";
-import { ReactNode, useEffect } from "react";
 
 const ContentBox = (props: {
   children: ReactNode | Iterable<ReactNode>,
@@ -8,11 +8,17 @@ const ContentBox = (props: {
   titles?: string[],
   setSelected?: Function
 }) => {
-  // When title input is changed, the sidebar should be updated too.
-  const handleTitleChange = (e: { target: any }) => {
-    if (props.titles && props.setSelected) {
-      props.titles[props.titles.indexOf(props.title)] = e.target.value;
-      props.setSelected(e.target.value);
+  // When title input is changed and 'enter' is pressed, the sidebar should be updated too.
+  const handleTitleChange = (e: KeyboardEvent<HTMLInputElement>) => {
+    const titleInput = document.getElementById('content-box-title') as HTMLInputElement;
+    const isDuplicateTitle = props.titles && props.titles.includes(titleInput.value.trim()) && (titleInput.value !== props.title);
+    if (e.key === 'Enter' && !isDuplicateTitle) {
+      if (props.titles && props.setSelected) {
+        props.titles[props.titles.indexOf(props.title)] = titleInput.value;
+        props.setSelected(titleInput.value);
+      }
+    } else if (e.key === 'Enter' && isDuplicateTitle) {
+      titleInput.value = '';
     }
   }
 
@@ -54,7 +60,8 @@ const ContentBox = (props: {
             ':after': { borderBottomColor: '#8d5dd7' }
           }}
           id='content-box-title'
-          onChange={handleTitleChange}
+          placeholder='Title value must be unique'
+          onKeyDown={handleTitleChange}
         />
       }
       <Box
@@ -66,6 +73,12 @@ const ContentBox = (props: {
           flexDirection: 'column'
         }}
       >
+        <Typography
+          sx={{ marginBottom: '2em' }}
+          variant='h6'
+        >
+          ^ Press 'enter' to submit title change
+        </Typography>
         {props.children}
       </Box>
     </Box>
