@@ -971,5 +971,37 @@ def get_response(tutorial_id):
     
     return jsonify(responses_dict), 200
 
+@app.route('/api/tutorials/<tutorial_id>', methods=['DELETE'])
+def delete_tutorial(tutorial_id):
+    db = get_db()
+
+    # Extract token and verify
+    auth_header = request.headers.get('Authorization')
+    if not auth_header:
+        return jsonify({"error": "token is missing"}), 401
+
+    token = auth_header.split(" ")[1]
+    payload = verify_token(token, SECRET_KEY)
+    if not payload:
+        return jsonify({"error": "Invalid token"}), 401
+
+    # Check format of tutorial_id
+    try:
+        obj_tutorial_id = ObjectId(tutorial_id)
+    except Exception:
+        return jsonify({"error": "invalid tutorial id format"}), 400
+
+    # Query the database
+    tutorial = db.tutorials.find_one({"_id": obj_tutorial_id})
+    if not tutorial:
+        return jsonify({"error": "Tutorial not found"}), 404
+
+    # Delete the tutorial
+    delete_result = db.tutorials.delete_one({"_id": obj_tutorial_id})
+    if delete_result.deleted_count == 0:
+        return jsonify({"error": "Failed to delete tutorial"}), 500
+
+    return jsonify({"message": "Tutorial deleted successfully"}), 200
+
 if __name__ == "__main__":
     app.run(port=4000, debug=True)
