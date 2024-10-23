@@ -22,7 +22,7 @@ const MultipleChoiceSection = ({
 }) => {
   const [question, setQuestion] = useState(sectionContent.question);
   const [options, setOptions] = useState(sectionContent.options);
-  const [answer, setAnswer] = useState(sectionContent.correct_answer);
+  const [correct_answer, setAnswer] = useState(sectionContent.correct_answer);
   const [newOption, setNewOption] = useState('');
 
   useEffect(() => {
@@ -32,8 +32,8 @@ const MultipleChoiceSection = ({
   }, [sectionContent]);
 
   useEffect(() => {
-    setSectionContent({ question, options, answer });
-  }, [question, options, answer]);
+    setSectionContent({ question, options, correct_answer });
+  }, [question, options, correct_answer]);
 
   const handleQuestionChange = (e: { target: { value: string } }) => {
     setQuestion(e.target.value);
@@ -79,7 +79,7 @@ const MultipleChoiceSection = ({
         <FormGroup>
           <RadioGroup
             onChange={handleSelectAnswer}
-            value={formatValue(answer)}
+            value={formatValue(correct_answer)}
           >
             {options.map(option => (
               <Box sx={{ display: 'flex', flexDirection: 'row' }} key={option}>
