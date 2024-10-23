@@ -12,11 +12,10 @@ import MoreVertIcon from "@mui/icons-material/MoreVert";
 
 import { ClassroomSummary } from "@/types";
 
-import ClassroomCardMenu from './ClassroomCardMenu'
-import ClassroomArchivedCardMenu from './ClassroomArchivedCardMenu'
-import { useRouter } from 'next/navigation'
+import ClassroomCardMenu from "./ClassroomCardMenu";
+import ClassroomArchivedCardMenu from "./ClassroomArchivedCardMenu";
+import { useRouter } from "next/navigation";
 import { fetchRole } from "@/src/fetchHelpers";
-
 
 // A component that displays information for a classroom
 const ClassroomCard: React.FC<{
@@ -34,18 +33,27 @@ const ClassroomCard: React.FC<{
     setMenu(null);
   };
 
-  const [role, setRole] = useState('');
+  const [role, setRole] = useState("");
 
   useEffect(() => {
-    // fetch user role for menu
-    fetchRole(setRole);
+    const fetchUserRole = async () => {
+      try {
+        await fetchRole(setRole);
+      } catch (error) {
+        console.error("Error fetching role:", error);
+      }
+    };
+
+    fetchUserRole();
   }, []);
 
   return (
     <Box>
       <Card
-        onClick={() => router.push(`${role}/classroom/${classroom.classroom_id}`)}
-        sx={{ marginLeft: 1, marginBottom: 1, width: '23vw' }}
+        onClick={() =>
+          router.push(`${role}/classroom/${classroom.classroom_id}`)
+        }
+        sx={{ marginLeft: 1, marginBottom: 1, width: "23vw" }}
       >
         <CardHeader
           action={
@@ -61,8 +69,8 @@ const ClassroomCard: React.FC<{
         <CardActionArea>
           <Box sx={{ width: "40vw", height: "130" }}></Box>
           <CardContent>
-            <Typography variant='subtitle1' component='div'>
-              {classroom.course_code}
+            <Typography variant="subtitle1" component="div">
+              {classroom.code}
             </Typography>
             <Typography variant="subtitle2" component="div">
               {classroom.name}
