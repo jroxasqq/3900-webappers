@@ -31,7 +31,7 @@ const CreateContentTabPanel = () => {
       // Default section is a multiple choice question with a single option, that is set as the answer,
       // and the adaptive pathway is none with this being set as the last section for the tutorial.
       setSectionType('multiple choice');
-      setSectionContent({ question: '', options: ['Option 1'], answer: 'Option 1' });
+      setSectionContent({ question: '', options: ['Option 1'], correct_answer: 'Option 1' });
       setAdaptiveData({ type: 'none', next_question: 'End' });
     }
   }, [selected]);

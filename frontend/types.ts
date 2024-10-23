@@ -60,7 +60,7 @@ export type User = {
 export type SectionContentMultipleChoice = {
   question: string,
   options: string[],
-  answer: string
+  correct_answer: string
 };
 
 export type AdaptiveDataNone = {

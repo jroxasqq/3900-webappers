@@ -17,18 +17,18 @@ const MultipleChoiceSection = ({
   setSectionContent
 }: {
   role: string,
-  sectionContent: { question: string, options: string[], answer: string },
+  sectionContent: { question: string, options: string[], correct_answer: string },
   setSectionContent: Function
 }) => {
   const [question, setQuestion] = useState(sectionContent.question);
   const [options, setOptions] = useState(sectionContent.options);
-  const [answer, setAnswer] = useState(sectionContent.answer);
+  const [answer, setAnswer] = useState(sectionContent.correct_answer);
   const [newOption, setNewOption] = useState('');
 
   useEffect(() => {
     setQuestion(sectionContent.question);
     setOptions(sectionContent.options);
-    setAnswer(sectionContent.answer);
+    setAnswer(sectionContent.correct_answer);
   }, [sectionContent]);
 
   useEffect(() => {
