@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta, timezone
 import copy
+from pprint import pp
 
 current_time = datetime.now(timezone.utc)
 future_time = current_time + timedelta(weeks=1)
@@ -371,3 +372,735 @@ class TestCreateResponse():
         first_attempt = client.post(f'/api/tutorial/{tute_id}/content/{cur_id}/response', headers={'Authorization': f'Bearer {token}'},json=first_attempt_incorrect)
         assert first_attempt.status_code == 201
         assert first_attempt.get_json()["next_id"] == cur_id
+
+class TestGetResponse():
+    def test_get_response_basic(self, client):
+        question_1 = {
+            "type": "multiple choice", 
+            "title": "question 1",
+            "question": "question 1",
+            "options": ["A", "B", "C", "D"],
+            "correct_answer": "A",
+            "adaptive_pathway": {
+                "type": None,
+                "max_attempts": 1,
+                "on_next": None
+            }
+        }   
+
+        question_2 = {
+            "type": "multiple choice", 
+            "title": "question 2",
+            "question": "question 2",
+            "options": ["A", "B", "C", "D"],
+            "correct_answer": "A",
+            "adaptive_pathway": {
+                "type": None,
+                "max_attempts": 1,
+                "on_next": None
+            }
+        }  
+
+        question_3 = {
+            "type": "multiple choice", 
+            "title": "question 3",
+            "question": "question 3",
+            "options": ["A", "B", "C", "D"],
+            "correct_answer": "A",
+            "adaptive_pathway": {
+                "type": None,
+                "max_attempts": 1,
+                "on_next": None
+            }
+        }  
+
+        question_4 = {
+            "type": "multiple choice", 
+            "title": "question 4",
+            "question": "question 4",
+            "options": ["A", "B", "C", "D"],
+            "correct_answer": "A",
+            "adaptive_pathway": {
+                "type": None,
+                "max_attempts": 1,
+                "on_next": None
+            }
+        }  
+    
+        question_5 = {
+            "type": "multiple choice", 
+            "title": "question 5",
+            "question": "question 5",
+            "options": ["A", "B", "C", "D"],
+            "correct_answer": "A",
+            "adaptive_pathway": {
+                "type": None,
+                "max_attempts": 1,
+                "on_next": None
+            }
+        }  
+
+        # register user
+        register_response = client.post('/api/auth/register', json=register_data)
+        user_id = register_response.get_json()["user_id"]  
+
+        # confirm and login
+        client.post(f'/api/auth/confirm/{user_id}')
+        login_response = client.post('/api/auth/login', json=login_data)
+        token = login_response.get_json()['token']
+
+        # create classroom
+        class_id = client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_data).get_json()["classroom_id"]
+
+        # create tutorial 
+        tute_id = client.post(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'},json=tutorial_data).get_json()["tutorial_id"]
+
+        # create content
+        q5_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_5).get_json()["content_id"]
+        question_4["adaptive_pathway"]["on_next"] = q5_id
+        q4_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_4).get_json()["content_id"]
+        question_3["adaptive_pathway"]["on_next"] = q4_id
+        q3_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_3).get_json()["content_id"]
+        question_2["adaptive_pathway"]["on_next"] = q3_id
+        q2_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_2).get_json()["content_id"]
+        question_1["adaptive_pathway"]["on_next"] = q2_id
+        q1_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_1).get_json()["content_id"]
+
+        response1 = {
+            "time_taken": 10,
+            "is_correct": True,
+            "response": "A",
+            "attempt": 1
+        }
+
+        response2 = {
+            "time_taken": 20,
+            "is_correct": False,
+            "response": "D",
+            "attempt": 1
+        }
+
+        response3 = {
+            "time_taken": 30,
+            "is_correct": True,
+            "response": "A",
+            "attempt": 1
+        }
+
+        response4 = {
+            "time_taken": 40,
+            "is_correct": False,
+            "response": "C",
+            "attempt": 1
+        }
+    
+        response5 = {
+            "time_taken": 50,
+            "is_correct": False,
+            "response": "B",
+            "attempt": 1
+        }
+
+        client.post(f'/api/tutorial/{tute_id}/content/{q1_id}/response', headers={'Authorization': f'Bearer {token}'},json=response1)
+        client.post(f'/api/tutorial/{tute_id}/content/{q2_id}/response', headers={'Authorization': f'Bearer {token}'},json=response2)
+        client.post(f'/api/tutorial/{tute_id}/content/{q3_id}/response', headers={'Authorization': f'Bearer {token}'},json=response3)
+        client.post(f'/api/tutorial/{tute_id}/content/{q4_id}/response', headers={'Authorization': f'Bearer {token}'},json=response4)
+        client.post(f'/api/tutorial/{tute_id}/content/{q5_id}/response', headers={'Authorization': f'Bearer {token}'},json=response5)
+
+        res = client.get(f'/api/tutorial/{tute_id}/content/response', headers={'Authorization': f'Bearer {token}'})
+
+        assert res.status_code == 200
+        list = res.get_json()
+
+        assert len(list) == 5
+        assert list[q1_id]["time_taken"] == 10
+        assert list[q1_id]["is_correct"] == True
+
+        assert list[q2_id]["time_taken"] == 20
+        assert list[q2_id]["is_correct"] == False
+
+        assert list[q3_id]["time_taken"] == 30
+        assert list[q3_id]["is_correct"] == True
+
+        assert list[q4_id]["time_taken"] == 40
+        assert list[q4_id]["is_correct"] == False
+
+        assert list[q5_id]["time_taken"] == 50
+        assert list[q5_id]["is_correct"] == False
+
+
+
+
+
+
+    def test_get_response_missing_responses(self, client):
+        question_1 = {
+            "type": "multiple choice", 
+            "title": "question 1",
+            "question": "question 1",
+            "options": ["A", "B", "C", "D"],
+            "correct_answer": "A",
+            "adaptive_pathway": {
+                "type": None,
+                "max_attempts": 1,
+                "on_next": None
+            }
+        }   
+
+        question_2 = {
+            "type": "multiple choice", 
+            "title": "question 2",
+            "question": "question 2",
+            "options": ["A", "B", "C", "D"],
+            "correct_answer": "A",
+            "adaptive_pathway": {
+                "type": None,
+                "max_attempts": 1,
+                "on_next": None
+            }
+        }  
+
+        question_3 = {
+            "type": "multiple choice", 
+            "title": "question 3",
+            "question": "question 3",
+            "options": ["A", "B", "C", "D"],
+            "correct_answer": "A",
+            "adaptive_pathway": {
+                "type": None,
+                "max_attempts": 1,
+                "on_next": None
+            }
+        }  
+
+        question_4 = {
+            "type": "multiple choice", 
+            "title": "question 4",
+            "question": "question 4",
+            "options": ["A", "B", "C", "D"],
+            "correct_answer": "A",
+            "adaptive_pathway": {
+                "type": None,
+                "max_attempts": 1,
+                "on_next": None
+            }
+        }  
+    
+        question_5 = {
+            "type": "multiple choice", 
+            "title": "question 5",
+            "question": "question 5",
+            "options": ["A", "B", "C", "D"],
+            "correct_answer": "A",
+            "adaptive_pathway": {
+                "type": None,
+                "max_attempts": 1,
+                "on_next": None
+            }
+        }  
+
+        # register user
+        register_response = client.post('/api/auth/register', json=register_data)
+        user_id = register_response.get_json()["user_id"]  
+
+        # confirm and login
+        client.post(f'/api/auth/confirm/{user_id}')
+        login_response = client.post('/api/auth/login', json=login_data)
+        token = login_response.get_json()['token']
+
+        # create classroom
+        class_id = client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_data).get_json()["classroom_id"]
+
+        # create tutorial 
+        tute_id = client.post(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'},json=tutorial_data).get_json()["tutorial_id"]
+
+        # create content
+        q5_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_5).get_json()["content_id"]
+        question_4["adaptive_pathway"]["on_next"] = q5_id
+        q4_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_4).get_json()["content_id"]
+        question_3["adaptive_pathway"]["on_next"] = q4_id
+        q3_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_3).get_json()["content_id"]
+        question_2["adaptive_pathway"]["on_next"] = q3_id
+        q2_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_2).get_json()["content_id"]
+        question_1["adaptive_pathway"]["on_next"] = q2_id
+        q1_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_1).get_json()["content_id"]
+
+        response2 = {
+            "time_taken": 20,
+            "is_correct": False,
+            "response": "D",
+            "attempt": 1
+        }
+
+        response3 = {
+            "time_taken": 30,
+            "is_correct": True,
+            "response": "A",
+            "attempt": 1
+        }
+
+        response4 = {
+            "time_taken": 40,
+            "is_correct": False,
+            "response": "C",
+            "attempt": 1
+        }
+    
+        client.post(f'/api/tutorial/{tute_id}/content/{q2_id}/response', headers={'Authorization': f'Bearer {token}'},json=response2)
+        client.post(f'/api/tutorial/{tute_id}/content/{q3_id}/response', headers={'Authorization': f'Bearer {token}'},json=response3)
+        client.post(f'/api/tutorial/{tute_id}/content/{q4_id}/response', headers={'Authorization': f'Bearer {token}'},json=response4)
+
+        res = client.get(f'/api/tutorial/{tute_id}/content/response', headers={'Authorization': f'Bearer {token}'})
+
+        assert res.status_code == 200
+        list = res.get_json()
+
+        assert len(list) == 5
+        assert list[q1_id] == None
+
+        assert list[q2_id]["time_taken"] == 20
+        assert list[q2_id]["is_correct"] == False
+
+        assert list[q3_id]["time_taken"] == 30
+        assert list[q3_id]["is_correct"] == True
+
+        assert list[q4_id]["time_taken"] == 40
+        assert list[q4_id]["is_correct"] == False
+
+        assert list[q5_id] == None
+
+    def test_get_response_multiple_attempts_(self, client):
+        question_1 = {
+            "type": "multiple choice", 
+            "title": "question 1",
+            "question": "question 1",
+            "options": ["A", "B", "C", "D"],
+            "correct_answer": "A",
+            "adaptive_pathway": {
+                "type": None,
+                "max_attempts": 1,
+                "on_next": None
+            }
+        }   
+
+        question_2 = {
+            "type": "multiple choice", 
+            "title": "question 2",
+            "question": "question 2",
+            "options": ["A", "B", "C", "D"],
+            "correct_answer": "A",
+            "adaptive_pathway": {
+                "type": None,
+                "max_attempts": 1,
+                "on_next": None
+            }
+        }  
+
+        question_3 = {
+            "type": "multiple choice", 
+            "title": "question 3",
+            "question": "question 3",
+            "options": ["A", "B", "C", "D"],
+            "correct_answer": "A",
+            "adaptive_pathway": {
+                "type": None,
+                "max_attempts": 1,
+                "on_next": None
+            }
+        }  
+
+        question_4 = {
+            "type": "multiple choice", 
+            "title": "question 4",
+            "question": "question 4",
+            "options": ["A", "B", "C", "D"],
+            "correct_answer": "A",
+            "adaptive_pathway": {
+                "type": None,
+                "max_attempts": 1,
+                "on_next": None
+            }
+        }  
+    
+        question_5 = {
+            "type": "multiple choice", 
+            "title": "question 5",
+            "question": "question 5",
+            "options": ["A", "B", "C", "D"],
+            "correct_answer": "A",
+            "adaptive_pathway": {
+                "type": None,
+                "max_attempts": 1,
+                "on_next": None
+            }
+        }  
+
+        # register user
+        register_response = client.post('/api/auth/register', json=register_data)
+        user_id = register_response.get_json()["user_id"]  
+
+        # confirm and login
+        client.post(f'/api/auth/confirm/{user_id}')
+        login_response = client.post('/api/auth/login', json=login_data)
+        token = login_response.get_json()['token']
+
+        # create classroom
+        class_id = client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_data).get_json()["classroom_id"]
+
+        # create tutorial 
+        tute_id = client.post(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'},json=tutorial_data).get_json()["tutorial_id"]
+
+        # create content
+        q5_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_5).get_json()["content_id"]
+        question_4["adaptive_pathway"]["on_next"] = q5_id
+        q4_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_4).get_json()["content_id"]
+        question_3["adaptive_pathway"]["on_next"] = q4_id
+        q3_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_3).get_json()["content_id"]
+        question_2["adaptive_pathway"]["on_next"] = q3_id
+        q2_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_2).get_json()["content_id"]
+        question_1["adaptive_pathway"]["on_next"] = q2_id
+        q1_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_1).get_json()["content_id"]
+
+        response1 = {
+            "time_taken": 10,
+            "is_correct": True,
+            "response": "A",
+            "attempt": 1
+        }
+
+        response2 = {
+            "time_taken": 20,
+            "is_correct": False,
+            "response": "D",
+            "attempt": 1
+        }
+
+        response3 = {
+            "time_taken": 30,
+            "is_correct": True,
+            "response": "A",
+            "attempt": 1
+        }
+
+        response4 = {
+            "time_taken": 40,
+            "is_correct": False,
+            "response": "C",
+            "attempt": 1
+        }
+    
+        response5 = {
+            "time_taken": 50,
+            "is_correct": False,
+            "response": "B",
+            "attempt": 1
+        }
+
+        client.post(f'/api/tutorial/{tute_id}/content/{q2_id}/response', headers={'Authorization': f'Bearer {token}'},json=response1)
+        client.post(f'/api/tutorial/{tute_id}/content/{q2_id}/response', headers={'Authorization': f'Bearer {token}'},json=response2)
+        client.post(f'/api/tutorial/{tute_id}/content/{q3_id}/response', headers={'Authorization': f'Bearer {token}'},json=response3)
+        client.post(f'/api/tutorial/{tute_id}/content/{q4_id}/response', headers={'Authorization': f'Bearer {token}'},json=response4)
+        client.post(f'/api/tutorial/{tute_id}/content/{q4_id}/response', headers={'Authorization': f'Bearer {token}'},json=response5)
+
+        res = client.get(f'/api/tutorial/{tute_id}/content/response', headers={'Authorization': f'Bearer {token}'})
+
+        assert res.status_code == 200
+        list = res.get_json()
+
+        assert len(list) == 5
+        assert list[q1_id] == None
+
+        assert list[q2_id]["time_taken"] == 20
+        assert list[q2_id]["is_correct"] == False
+
+        assert list[q3_id]["time_taken"] == 30
+        assert list[q3_id]["is_correct"] == True
+
+        assert list[q4_id]["time_taken"] == 50
+        assert list[q4_id]["is_correct"] == False
+
+        assert list[q5_id] == None
+
+        client.post(f'/api/tutorial/{tute_id}/content/{q1_id}/response', headers={'Authorization': f'Bearer {token}'},json=response5)
+        client.post(f'/api/tutorial/{tute_id}/content/{q2_id}/response', headers={'Authorization': f'Bearer {token}'},json=response5)
+        client.post(f'/api/tutorial/{tute_id}/content/{q3_id}/response', headers={'Authorization': f'Bearer {token}'},json=response5)
+        client.post(f'/api/tutorial/{tute_id}/content/{q4_id}/response', headers={'Authorization': f'Bearer {token}'},json=response5)
+        client.post(f'/api/tutorial/{tute_id}/content/{q5_id}/response', headers={'Authorization': f'Bearer {token}'},json=response5)
+
+        res = client.get(f'/api/tutorial/{tute_id}/content/response', headers={'Authorization': f'Bearer {token}'})
+        list = res.get_json()
+
+
+        assert list[q1_id]["time_taken"] == 50
+        assert list[q2_id]["is_correct"] == False
+
+        assert list[q3_id]["time_taken"] == 50
+        assert list[q3_id]["is_correct"] == False
+
+        assert list[q4_id]["time_taken"] == 50
+        assert list[q4_id]["is_correct"] == False
+
+        assert list[q4_id]["time_taken"] == 50
+        assert list[q4_id]["is_correct"] == False
+
+        assert list[q4_id]["time_taken"] == 50
+        assert list[q4_id]["is_correct"] == False
+
+    def test_get_response_adaptive_pathways(self, client):
+        question_1 = {
+            "type": "multiple choice", 
+            "title": "question 1",
+            "question": "question 1",
+            "options": ["A", "B", "C", "D"],
+            "correct_answer": "A",
+            "adaptive_pathway": {
+                "type": None,
+                "max_attempts": 1,
+                "on_next": None
+            }
+        }   
+
+        question_2 = {
+            "type": "multiple choice", 
+            "title": "question 2",
+            "question": "question 2",
+            "options": ["A", "B", "C", "D"],
+            "correct_answer": "B",
+            "adaptive_pathway": {
+                "type": "individual answers",
+                "max_attempts": 1,
+                "pathways": {
+                    "A": None,
+                    "B": None,
+                    "C": None,
+                    "D": None,
+                }
+            }
+        }  
+
+        question_3 = {
+            "type": "multiple choice", 
+            "title": "question 3",
+            "question": "question 3",
+            "options": ["A", "B", "C", "D"],
+            "correct_answer": "A",
+            "adaptive_pathway": {
+                "type": None,
+                "max_attempts": 1,
+                "on_next": None
+            }
+        }  
+
+        question_4 = {
+            "type": "multiple choice", 
+            "title": "question 4",
+            "question": "question 4",
+            "options": ["A", "B", "C", "D"],
+            "correct_answer": "A",
+            "adaptive_pathway": {
+                "type": None,
+                "max_attempts": 1,
+                "on_next": None
+            }
+        }  
+    
+        question_5 = {
+            "type": "multiple choice", 
+            "title": "question 5",
+            "question": "question 5",
+            "options": ["A", "B", "C", "D"],
+            "correct_answer": "A",
+            "adaptive_pathway": {
+                "type": None,
+                "max_attempts": 1,
+                "on_next": None
+            }
+        }  
+
+        question_6 = {
+            "type": "multiple choice", 
+            "title": "question 6",
+            "question": "question 6",
+            "options": ["A", "B", "C", "D"],
+            "correct_answer": "A",
+            "adaptive_pathway": {
+                "type": "right or wrong",
+                "max_attempts": 1,
+                "on_next": None
+            }
+        }  
+
+        question_7 = {
+            "type": "multiple choice", 
+            "title": "question 6",
+            "question": "question 6",
+            "options": ["A", "B", "C", "D"],
+            "correct_answer": "A",
+            "adaptive_pathway": {
+                "type": None,
+                "max_attempts": 1,
+                "on_next": None
+            }
+        }  
+
+        # register user
+        register_response = client.post('/api/auth/register', json=register_data)
+        user_id = register_response.get_json()["user_id"]  
+
+        # confirm and login
+        client.post(f'/api/auth/confirm/{user_id}')
+        login_response = client.post('/api/auth/login', json=login_data)
+        token = login_response.get_json()['token']
+
+        # create classroom
+        class_id = client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_data).get_json()["classroom_id"]
+
+        # create tutorial 
+        tute_id = client.post(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'},json=tutorial_data).get_json()["tutorial_id"]
+
+        # create content
+        q7_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_7).get_json()["content_id"]
+        question_6["adaptive_pathway"]["on_incorrect"] = q7_id
+
+        q6_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_6).get_json()["content_id"]
+        q5_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_5).get_json()["content_id"]
+        q4_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_4).get_json()["content_id"]
+        q3_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_3).get_json()["content_id"]
+
+        question_2["adaptive_pathway"]["pathways"]["A"] = q3_id
+        question_2["adaptive_pathway"]["pathways"]["B"] = q4_id
+        question_2["adaptive_pathway"]["pathways"]["C"] = q5_id
+        question_2["adaptive_pathway"]["pathways"]["D"] = q6_id
+
+        q2_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_2).get_json()["content_id"]
+        question_1["adaptive_pathway"]["on_next"] = q2_id
+
+        q1_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_1).get_json()["content_id"]
+
+        first_path_1 = {
+            "time_taken": 10,
+            "is_correct": True,
+            "response": "A",
+            "attempt": 1
+        }
+
+        first_path_2 = {
+            "time_taken": 20,
+            "is_correct": False,
+            "response": "A",
+            "attempt": 1
+        }
+
+        first_path_3 = {
+            "time_taken": 30,
+            "is_correct": True,
+            "response": "A",
+            "attempt": 1
+        }
+
+        second_path_1 = {
+            "time_taken": 40,
+            "is_correct": False,
+            "response": "C",
+            "attempt": 1
+        }
+    
+        second_path_2 = {
+            "time_taken": 50,
+            "is_correct": False,
+            "response": "C",
+            "attempt": 1
+        }
+
+        second_path_3 = {
+            "time_taken": 60,
+            "is_correct": False,
+            "response": "B",
+            "attempt": 1
+        }
+
+        third_path_1 = {
+            "time_taken": 40,
+            "is_correct": False,
+            "response": "C",
+            "attempt": 1
+        }
+    
+        third_path_2 = {
+            "time_taken": 50,
+            "is_correct": False,
+            "response": "D",
+            "attempt": 1
+        }
+
+        third_path_3 = {
+            "time_taken": 60,
+            "is_correct": False,
+            "response": "B",
+            "attempt": 1
+        }
+
+        third_path_4 = {
+            "time_taken": 70,
+            "is_correct": False,
+            "response": "B",
+            "attempt": 1
+        }
+
+        # Testing first pathway
+        next_id1 = client.post(f'/api/tutorial/{tute_id}/content/{q1_id}/response', headers={'Authorization': f'Bearer {token}'},json=first_path_1).get_json()["next_id"]
+        next_id2 = client.post(f'/api/tutorial/{tute_id}/content/{next_id1}/response', headers={'Authorization': f'Bearer {token}'},json=first_path_2).get_json()["next_id"]
+        next_id3 = client.post(f'/api/tutorial/{tute_id}/content/{next_id2}/response', headers={'Authorization': f'Bearer {token}'},json=first_path_3).get_json()["next_id"]
+
+        res = client.get(f'/api/tutorial/{tute_id}/content/response', headers={'Authorization': f'Bearer {token}'})
+        list = res.get_json()
+
+        assert len(list) == 7
+        assert list[q1_id]["time_taken"] == 10
+        assert list[q1_id]["is_correct"] == True
+
+        assert list[q2_id]["time_taken"] == 20
+        assert list[q2_id]["is_correct"] == False
+
+        assert list[q3_id]["time_taken"] == 30
+        assert list[q3_id]["is_correct"] == True
+
+        # Testing second pathway
+        next_id1 = client.post(f'/api/tutorial/{tute_id}/content/{q1_id}/response', headers={'Authorization': f'Bearer {token}'},json=second_path_1).get_json()["next_id"]
+        next_id2 = client.post(f'/api/tutorial/{tute_id}/content/{next_id1}/response', headers={'Authorization': f'Bearer {token}'},json=second_path_2).get_json()["next_id"]
+        next_id3 = client.post(f'/api/tutorial/{tute_id}/content/{next_id2}/response', headers={'Authorization': f'Bearer {token}'},json=second_path_3).get_json()["next_id"]
+
+        res = client.get(f'/api/tutorial/{tute_id}/content/response', headers={'Authorization': f'Bearer {token}'})
+        list = res.get_json()
+
+        assert len(list) == 7
+        assert list[q1_id]["time_taken"] == 40
+        assert list[q1_id]["is_correct"] == False
+
+        assert list[q2_id]["time_taken"] == 50
+        assert list[q2_id]["is_correct"] == False
+
+        assert list[q5_id]["time_taken"] == 60
+        assert list[q5_id]["is_correct"] == False
+
+        # Testing third pathway
+        next_id1 = client.post(f'/api/tutorial/{tute_id}/content/{q1_id}/response', headers={'Authorization': f'Bearer {token}'},json=third_path_1).get_json()["next_id"]
+        next_id2 = client.post(f'/api/tutorial/{tute_id}/content/{next_id1}/response', headers={'Authorization': f'Bearer {token}'},json=third_path_2).get_json()["next_id"]
+        next_id3 = client.post(f'/api/tutorial/{tute_id}/content/{next_id2}/response', headers={'Authorization': f'Bearer {token}'},json=third_path_3).get_json()["next_id"]
+        next_id4 = client.post(f'/api/tutorial/{tute_id}/content/{next_id3}/response', headers={'Authorization': f'Bearer {token}'},json=third_path_4).get_json()["next_id"]
+
+        res = client.get(f'/api/tutorial/{tute_id}/content/response', headers={'Authorization': f'Bearer {token}'})
+        list = res.get_json()
+
+        assert len(list) == 7
+        assert list[q1_id]["time_taken"] == 40
+        assert list[q1_id]["is_correct"] == False
+
+        assert list[q2_id]["time_taken"] == 50
+        assert list[q2_id]["is_correct"] == False
+
+        assert list[q6_id]["time_taken"] == 60
+        assert list[q6_id]["is_correct"] == False
+
+        assert list[q7_id]["time_taken"] == 70
+        assert list[q7_id]["is_correct"] == False
