@@ -31,7 +31,7 @@ const AddSidebarItem = ({
     const newSection = {
       [`${name} ${counter}`]: {
         sectionType: 'multiple choice',
-        sectionContent: { question: '', options: ['Option 1'], answer: 'Option 1' },
+        sectionContent: { question: '', options: ['Option 1'], correct_answer: 'Option 1' },
         adaptiveData: { type: 'none', next_question: 'End' }
       }
     };
