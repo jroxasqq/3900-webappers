@@ -602,7 +602,7 @@ def insert_response(tutorial_id, content_id):
         {
             "tutorial_id": tutorial_id,
             "content_id": content_id,
-            "user_id": response_data["user_id"]
+            "user_id": payload.get("user_id")
         },
         {"$set": response_data},
         upsert=True
@@ -910,6 +910,66 @@ def update_tutorial(tutorial_id):
     return jsonify({
         "message": "tutorial updated successfully"
     }), 200
+
+@app.route('/api/tutorial/<tutorial_id>/content/response', methods=["GET"])
+def get_response(tutorial_id):
+    db = get_db()
+
+    # Extract token from Authorization Header
+    auth_header = request.headers.get('Authorization')
+    if auth_header:
+        token = auth_header.split(" ")[1]
+    else:
+        return jsonify({"error": "token is missing"}), 401
+    
+    # verify token
+    payload = verify_token(token, SECRET_KEY)
+    if payload is None:
+        return jsonify({"error": "invalid token"}), 401
+    
+    # check if token is blacklisted
+    if blacklist.find_one({"token": token}) is not None:
+        return jsonify({"error": "invalid token"}), 401
+    
+    # Check format of ids
+    try:
+        user_id = ObjectId(payload.get("user_id"))
+        tutorial_id = ObjectId(tutorial_id)
+    except Exception:
+        return jsonify({"error": "invalid id format"}), 400
+
+    # Check if tutorial exists
+    tutorial = db.tutorials.find_one({"_id": tutorial_id})
+    if not tutorial: return jsonify({"error": "Tutorial not found"}), 404
+
+    # Get content order for tutorial
+    content_ids = tutorial.get("order", [])
+
+    responses = []
+
+    # Generate a list of responses 
+    for content_id in content_ids:
+        response = db.responses.find_one({
+            "user_id": str(user_id),
+            "tutorial_id": str(tutorial_id),
+            "content_id": content_id
+        })
+
+        if response:
+            # convert from ObjectId to string
+            response["_id"] = str(response["_id"])
+            response["user_id"] = str(response["user_id"])
+            response["tutorial_id"] = str(response["tutorial_id"])
+            response["content_id"] = str(response["content_id"])
+        else:
+            response = None
+
+        responses.append(response)
+
+    # combine two lists to get a dictionary of responses
+    responses_dict = dict(zip(content_ids, responses))
+    
+    return jsonify(responses_dict), 200
 
 if __name__ == "__main__":
     app.run(port=4000, debug=True)
