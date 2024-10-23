@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import { Box, MenuItem, Select, Typography } from "@mui/material";
 import { AdaptiveDataCorrectIncorrect } from "@/types";
 
+const maxAttempts = 5;
+const attemptsRange = Array.from(Array(maxAttempts + 1).keys()).slice(1);
+
 const AdaptiveTypeCorrectIncorrect = ({
   titles,
   adaptiveData,
@@ -15,14 +18,16 @@ const AdaptiveTypeCorrectIncorrect = ({
     correct: adaptiveData.correct || 'End',
     incorrect: adaptiveData.incorrect || 'End',
   });
+  const [attempts, setAttempts] = useState('1');
 
   useEffect(() => {
     setAdaptiveData({
       type: adaptiveData.type,
       correct: nextQuestions.correct,
-      incorrect: nextQuestions.incorrect
+      incorrect: nextQuestions.incorrect,
+      attempts
     });
-  }, [nextQuestions]);
+  }, [nextQuestions, attempts]);
 
   return (
     <>
@@ -48,6 +53,7 @@ const AdaptiveTypeCorrectIncorrect = ({
       </Box>
       <Box
         sx={{
+          marginBottom: '1em',
           alignItems: 'center',
           display: 'flex',
           flexDirection: 'row'
@@ -62,6 +68,25 @@ const AdaptiveTypeCorrectIncorrect = ({
         >
           {titles.map(title => (
             <MenuItem value={title} key={title}>{title}</MenuItem>
+          ))}
+        </Select>
+      </Box>
+      <Box
+        sx={{
+          alignItems: 'center',
+          display: 'flex',
+          flexDirection: 'row'
+        }}
+      >
+        <Typography sx={{ width: '5em' }}>Attempts</Typography>
+        <Select
+          sx={{ width: '35%' }}
+          id='pathway-type-select'
+          value={attempts}
+          onChange={(e) => setAttempts(e.target.value)}
+        >
+          {attemptsRange.map(n => (
+            <MenuItem value={n} key={n}>{n}</MenuItem>
           ))}
         </Select>
       </Box>

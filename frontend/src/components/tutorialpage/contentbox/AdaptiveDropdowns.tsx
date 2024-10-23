@@ -3,13 +3,11 @@ import { MenuItem, Select, Typography } from "@mui/material";
 
 import AdaptiveTypeNone from './adaptive/AdaptiveTypeNone';
 import AdaptiveTypeCorrectIncorrect from './adaptive/AdaptiveTypeCorrectIncorrect';
-import AdaptiveTypeCorrectIncorrectWithAttempts from './adaptive/AdaptiveTypeCorrectIncorrectWithAttempts';
 import AdaptiveTypeIndividualAnswers from './adaptive/AdaptiveTypeIndividualAnswers';
 
 import {
   AdaptiveData,
   AdaptiveDataCorrectIncorrect,
-  AdaptiveDataCorrectIncorrectWithAttempts,
   AdaptiveDataIndividualAnswers,
   AdaptiveDataNone
 } from '@/types';
@@ -17,7 +15,6 @@ import {
 const pathwayTypes = [
   'None',
   'Correct and Incorrect',
-  'Correct and Incorrect with attempts',
   'Individual Answers'
 ];
 
@@ -55,12 +52,6 @@ const AdaptiveDropdowns = ({
         return <AdaptiveTypeCorrectIncorrect
           titles={validTitles}
           adaptiveData={adaptiveData as AdaptiveDataCorrectIncorrect}
-          setAdaptiveData={setAdaptiveData}
-        />
-      case 'correct and incorrect with attempts':
-        return <AdaptiveTypeCorrectIncorrectWithAttempts
-          titles={validTitles}
-          adaptiveData={adaptiveData as AdaptiveDataCorrectIncorrectWithAttempts}
           setAdaptiveData={setAdaptiveData}
         />
       case 'individual answers':

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Box, Button, Typography } from "@mui/material";
+import { Box } from "@mui/material";
 
 import Sidebar from "./Sidebar";
 import SidebarTextItem from "./sidebar/SidebarTextItem";

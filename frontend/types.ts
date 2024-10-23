@@ -71,12 +71,6 @@ export type AdaptiveDataNone = {
 export type AdaptiveDataCorrectIncorrect = {
   type: string,
   correct: string,
-  incorrect: string
-};
-
-export type AdaptiveDataCorrectIncorrectWithAttempts = {
-  type: string,
-  correct: string,
   incorrect: string,
   attempts: number
 };
@@ -88,7 +82,7 @@ export type AdaptiveDataIndividualAnswers = {
   }
 };
 
-export type AdaptiveData = AdaptiveDataNone | AdaptiveDataCorrectIncorrect | AdaptiveDataCorrectIncorrectWithAttempts | AdaptiveDataIndividualAnswers;
+export type AdaptiveData = AdaptiveDataNone | AdaptiveDataCorrectIncorrect | AdaptiveDataIndividualAnswers;
 
 export type SectionsData = {
   [title: string]: {
