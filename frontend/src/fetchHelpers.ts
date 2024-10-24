@@ -109,9 +109,6 @@ export const leaveClassroom = async (classroomId: string, userId: string) => {
     console.log(error);
   }
 };
-
-// TODO: not even sure if this works correctly because i dont
-// think the route is complete at the time of implementation.
 export const fetchTutorial = async (
   tutorialId: string,
   setTutorial: (_: Tutorial) => void
@@ -119,13 +116,26 @@ export const fetchTutorial = async (
   try {
     const token = localStorage.getItem("token");
 
-    const res = await axios.get(
-      `${config.BASE_URL}/api/tutorial/${tutorialId}`,
-      {
-        headers: { Authorization: `Bearer ${token}` },
-      }
-    );
+    const res = await axios.get(`${config.BASE_URL}/api/tutorials/${tutorialId}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
     setTutorial(res.data);
+  } catch (error) {
+    console.log(error);
+  }
+};
+
+export const fetchContent = async (
+  tutorialId: string,
+  setContent: Function
+) => {
+  try {
+    const token = localStorage.getItem("token");
+
+    const res = await axios.get(`${config.BASE_URL}/api/tutorial/${tutorialId}/content`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    setContent(res.data);
   } catch (error) {
     console.log(error);
   }

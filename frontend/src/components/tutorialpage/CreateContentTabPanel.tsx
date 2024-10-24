@@ -12,8 +12,8 @@ import { AdaptiveData, SectionsData } from "@/types";
 import SaveContent from "./contentbox/SaveContent";
 
 const CreateContentTabPanel = ({ tutorialId }: { tutorialId: string }) => {
-  const [titles, setTitles] = useState(['Untitled Section']);
-  const [selected, setSelected] = useState(titles[0]);
+  const [titles, setTitles] = useState([]);
+  const [selected, setSelected] = useState('');
   const [sectionType, setSectionType] = useState('');
   const [sectionContent, setSectionContent] = useState({});
   const [adaptiveData, setAdaptiveData] = useState({} as AdaptiveData);
@@ -32,7 +32,7 @@ const CreateContentTabPanel = ({ tutorialId }: { tutorialId: string }) => {
       // and the adaptive pathway is none with this being set as the last section for the tutorial.
       setSectionType('multiple choice');
       setSectionContent({ question: '', options: ['Option 1'], correct_answer: 'Option 1' });
-      setAdaptiveData({ type: 'none', next_question: 'End' });
+      setAdaptiveData({ type: 'none', on_next: 'End' });
     }
   }, [selected]);
 
@@ -60,13 +60,14 @@ const CreateContentTabPanel = ({ tutorialId }: { tutorialId: string }) => {
           />
         ))}
         <AddSidebarItem
+          tutorialId={tutorialId}
           titles={titles}
           setTitles={setTitles}
           sectionsData={sectionsData}
           setSectionsData={setSectionsData}
         />
       </Sidebar>
-      <ContentBox
+      {selected && <ContentBox
         title={selected}
         role='educator'
         titles={titles}
@@ -96,6 +97,7 @@ const CreateContentTabPanel = ({ tutorialId }: { tutorialId: string }) => {
           setSectionsData={setSectionsData}
         />
       </ContentBox>
+      }
     </Box>
   )
 }

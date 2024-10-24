@@ -43,10 +43,10 @@ export type Tutorial = {
   deadline: Date;
   release_date: Date;
   status: string;
-  visibility: boolean;
+  visibility: string;
   creator_id: string;
   classroom_id: string;
-  order: Question[];
+  order: string[];
 };
 
 export type User = {
@@ -65,7 +65,7 @@ export type SectionContentMultipleChoice = {
 
 export type AdaptiveDataNone = {
   type: string,
-  next_question: string
+  on_next: string
 };
 
 export type AdaptiveDataCorrectIncorrect = {
@@ -86,6 +86,7 @@ export type AdaptiveData = AdaptiveDataNone | AdaptiveDataCorrectIncorrect | Ada
 
 export type SectionsData = {
   [title: string]: {
+    contentId: string,
     sectionType: string,
     sectionContent: Object,
     adaptiveData: AdaptiveData

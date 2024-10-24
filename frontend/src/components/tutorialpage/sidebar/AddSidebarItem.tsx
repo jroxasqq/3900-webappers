@@ -1,19 +1,23 @@
 import { MenuItem } from "@mui/material";
+import axios from "axios";
 
 import { SectionsData } from "@/types";
+import config from "@/src/config.json";
 
 const AddSidebarItem = ({
+  tutorialId,
   titles,
   setTitles,
   sectionsData,
   setSectionsData
 }: {
+  tutorialId: string,
   titles: string[],
   setTitles: Function,
   sectionsData: SectionsData,
   setSectionsData: Function
 }) => {
-  const handleClick = () => {
+  const handleClick = async () => {
     let name = 'Untitled Section';
 
     // Find unique name for the new section.
@@ -27,15 +31,36 @@ const AddSidebarItem = ({
 
     setTitles([...titles, `${name} ${counter}`]);
 
-    // Add new section to sectionsData.
-    const newSection = {
-      [`${name} ${counter}`]: {
-        sectionType: 'multiple choice',
-        sectionContent: { question: '', options: ['Option 1'], correct_answer: 'Option 1' },
-        adaptiveData: { type: 'none', next_question: 'End' }
+    const auth = { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } };
+    const contentBody = {
+      type: 'multiple choice',
+      title: 'Untitled Section',
+      question: '',
+      options: ['Option 1'],
+      correct_answer: 'Option 1',
+      adaptive_pathway: {
+        type: null,
+        on_next: null
       }
     };
-    setSectionsData({ ...sectionsData, ...newSection });
+
+    try {
+      // Add new content to the backend.
+      const res = await axios.post(`${config.BASE_URL}/api/tutorial/${tutorialId}/content?section=${titles.length}`, contentBody, auth);
+
+      // Add new section to sectionsData.
+      const newSection = {
+        [`${name} ${counter}`]: {
+          contentId: res.data.content_id,
+          sectionType: 'multiple choice',
+          sectionContent: { question: '', options: ['Option 1'], correct_answer: 'Option 1' },
+          adaptiveData: { type: 'none', next_question: 'End' }
+        }
+      };
+      setSectionsData({ ...sectionsData, ...newSection });
+    } catch (error) {
+      console.log(error);
+    }
   }
 
   return (

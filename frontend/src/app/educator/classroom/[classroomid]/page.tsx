@@ -45,31 +45,16 @@ export default function Page({ params }: { params: { classroomid: string } }) {
     const tutorialBody = {
       title: 'Untitled Tutorial',
       description: 'This is a default tutorial',
-      deadline: (Date.now() + 6.048e+8 * 365), // Deadline is defaulted to a ~year in the future.
-      release_date: Date.now(),
+      deadline: new Date((Date.now() + 6.048e+8 * 365)), // Deadline is defaulted to ~7 year in the future.
+      release_date: new Date(Date.now()),
       status: 'closed',
       visibility: 'Only me'
-    };
-
-    const contentBody = {
-      type: 'multiple choice',
-      title: 'Untitled Section',
-      question: '',
-      options: ['Option 1'],
-      correct_answer: 'Option 1',
-      adaptive_pathway: {
-        type: null,
-        on_next: null
-      }
     };
 
     try {
       // Create an empty tutorial in the backend.
       type resType = { data: { tutorial_id: string, message: string } };
       const res: resType = await axios.post(`${config.BASE_URL}/api/classrooms/${params.classroomid}/tutorials`, tutorialBody, auth);
-
-      // Add the default content to the tutorial
-      await axios.post(`${config.BASE_URL}/api/tutorial/${res.data.tutorial_id}/content?section=0`, contentBody, auth);
 
       router.push(`./${params.classroomid}/tutorial/${res.data.tutorial_id}/create`);
     } catch (error) {
