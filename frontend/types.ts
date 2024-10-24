@@ -32,16 +32,17 @@ export type TutorialSummary = {
   status: string;
   submissions: number[];
   colour: string;
-  deadline: Date;
-  release_date: Date;
+  deadline: Date|null;
+  release_date: Date|null;
+  visibility: String;
 };
 
 export type Tutorial = {
   _id: string;
   title: string;
   description: string;
-  deadline: Date;
-  release_date: Date;
+  deadline: Date|null;
+  release_date: Date|null;
   status: string;
   visibility: boolean;
   creator_id: string;
