@@ -18,6 +18,7 @@ const OpenConfirmModal: React.FC<{
 }> = ({ open, closeModal }) => {
   const openTutorial = async () => {
     // TO DO: api call to update status, change visibility to everyone
+    // change the has_opened variable to true
     closeModal();
   }
 
