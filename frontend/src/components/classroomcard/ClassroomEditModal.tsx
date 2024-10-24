@@ -22,7 +22,7 @@ const ClassroomEditModal: React.FC<{
   open: boolean,
   closeModal: () => void,
 }> = ({ classroom, open, closeModal }) => {
-  const [courseCode, setCourseCode] = useState(classroom.course_code);
+  const [courseCode, setCourseCode] = useState(classroom.code);
   const [courseCodeError, setCourseCodeError] = useState(false);
 
   const [name, setName] = useState(classroom.name);
@@ -37,7 +37,7 @@ const ClassroomEditModal: React.FC<{
 
   const saveChanges = async () => {
     editClassroom(classroom.classroom_id, {
-      course_code: courseCode,
+      code: courseCode,
       name,
       term,
       colour
