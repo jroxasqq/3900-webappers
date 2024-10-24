@@ -14,6 +14,7 @@ import SaveContent from "./contentbox/SaveContent";
 const CreateContentTabPanel = ({ tutorialId }: { tutorialId: string }) => {
   const [titles, setTitles] = useState([]);
   const [selected, setSelected] = useState('');
+  const [contentId, setContentId] = useState('');
   const [sectionType, setSectionType] = useState('');
   const [sectionContent, setSectionContent] = useState({});
   const [adaptiveData, setAdaptiveData] = useState({} as AdaptiveData);
@@ -26,6 +27,7 @@ const CreateContentTabPanel = ({ tutorialId }: { tutorialId: string }) => {
       setSectionType(sectionsData[selected].sectionType);
       setSectionContent(sectionsData[selected].sectionContent);
       setAdaptiveData(sectionsData[selected].adaptiveData);
+      setContentId(sectionsData[selected].contentId);
     } else {
       // If a section hasn't been modified, set it to a default section.
       // Default section is a multiple choice question with a single option, that is set as the answer,
@@ -90,6 +92,7 @@ const CreateContentTabPanel = ({ tutorialId }: { tutorialId: string }) => {
         }
         <SaveContent
           selected={selected}
+          contentId={contentId}
           sectionType={sectionType}
           sectionContent={sectionContent}
           adaptiveData={adaptiveData}

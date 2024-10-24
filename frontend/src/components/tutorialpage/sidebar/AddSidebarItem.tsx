@@ -54,7 +54,7 @@ const AddSidebarItem = ({
           contentId: res.data.content_id,
           sectionType: 'multiple choice',
           sectionContent: { question: '', options: ['Option 1'], correct_answer: 'Option 1' },
-          adaptiveData: { type: 'none', next_question: 'End' }
+          adaptiveData: { type: 'none', on_next: 'End' }
         }
       };
       setSectionsData({ ...sectionsData, ...newSection });
