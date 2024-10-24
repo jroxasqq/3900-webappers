@@ -11,8 +11,6 @@ const ClassroomArchivedCardMenu : React.FC<{
     open: boolean,
     closeMenu: () => void,
 }> = ({ classroom, menu, open, closeMenu }) => {
-  const { classrooms, setClassrooms } = useAppContext();
-
   const unarchiveClassroom = async () => {
     editClassroom(classroom.classroom_id, { archived: false }, classroom);
   }
