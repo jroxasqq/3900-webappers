@@ -32,17 +32,17 @@ export type TutorialSummary = {
   status: string;
   submissions: number[];
   colour: string;
-  deadline: Date|null;
-  release_date: Date|null;
-  visibility: String;
+  deadline: Date | null;
+  release_date: Date | null;
+  visibility: string;
 };
 
 export type Tutorial = {
   _id: string;
   title: string;
   description: string;
-  deadline: Date|null;
-  release_date: Date|null;
+  deadline: Date | null;
+  release_date: Date | null;
   status: string;
   visibility: string;
   creator_id: string;
@@ -59,9 +59,9 @@ export type User = {
 };
 
 export type SectionContentMultipleChoice = {
-  question: string,
-  options: string[],
-  correct_answer: string
+  question: string;
+  options: string[];
+  correct_answer: string;
 };
 
 export type AdaptiveDataNone = {
@@ -77,22 +77,25 @@ export type AdaptiveDataCorrectIncorrect = {
 };
 
 export type AdaptiveDataIndividualAnswers = {
-  type: string,
+  type: string;
   pathways: {
-    [option: string]: string
-  }
+    [option: string]: string;
+  };
   attempts: number
 };
 
-export type AdaptiveData = AdaptiveDataNone | AdaptiveDataCorrectIncorrect | AdaptiveDataIndividualAnswers;
+export type AdaptiveData =
+  | AdaptiveDataNone
+  | AdaptiveDataCorrectIncorrect
+  | AdaptiveDataIndividualAnswers;
 
 export type SectionsData = {
   [title: string]: {
     contentId: string,
-    sectionType: string,
-    sectionContent: Object,
-    adaptiveData: AdaptiveData
-  }
+    sectionType: string;
+    sectionContent: Object;
+    adaptiveData: AdaptiveData;
+  };
 };
 
 export type TutorialContent = {

@@ -8,6 +8,11 @@ import { Box, Tab, Tabs } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import { fetchClassroom } from "@/src/fetchHelpers";
 
+/**
+ * Student Classroom Page
+ * - Page for specific classroom
+ * - Used to access tutorials created by educators
+ */
 export default function Page({ params }: { params: { classroomid: string } }) {
   const [classroom, setClassroom] = useState<Classroom>({
     _id: "",

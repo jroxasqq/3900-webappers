@@ -6,6 +6,10 @@ import { Tutorial } from "@/types";
 import { Box } from "@mui/material";
 import React, { useEffect, useState } from "react";
 
+/**
+ * Student Tutorial Completion Page
+ * - Page where students progress and answer tutorials
+ */
 export default function Page({
   params,
 }: {
