@@ -61,7 +61,6 @@ const SettingsTabPanel: React.FC<{}> = ({  }) => {
     }
     
     if (status === "open") {
-      console.log(status === "open");
       setConfirmOpen(true);
     }
   }
