@@ -28,6 +28,7 @@ export default function Page({ params }: { params: { classroomid: string } }) {
     archived: false,
   });
 
+  // Fetch classroom obj for classroom specific information rendering
   useEffect(() => {
     fetchClassroom(params.classroomid, setClassroom);
   }, [params.classroomid]);

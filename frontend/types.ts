@@ -34,7 +34,7 @@ export type TutorialSummary = {
   colour: string;
   deadline: Date | null;
   release_date: Date | null;
-  visibility: string;
+  visibility: boolean;
 };
 
 export type Tutorial = {
@@ -44,6 +44,7 @@ export type Tutorial = {
   deadline: Date | null;
   release_date: Date | null;
   status: string;
+  colour: string;
   visibility: string;
   creator_id: string;
   classroom_id: string;

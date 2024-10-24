@@ -116,6 +116,10 @@ export const leaveClassroom = async (classroomId: string, userId: string) => {
     console.log(error);
   }
 };
+
+export const fetchTutorials = () => { };
+
+// NOT SURE IF THIS WORKS - JUST STUB, NO THINKING
 export const fetchTutorial = async (
   tutorialId: string,
   setTutorial: (_: Tutorial) => void
