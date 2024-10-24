@@ -81,14 +81,15 @@ const TutorialCard: React.FC<{
             <Typography variant="subtitle2" component="div">
               {tutorial.status}
             </Typography>
-            {role === "student" ? (
+            {role === "student" && (
               <>
                 <Typography variant="subtitle2" component="div">
                   Due: {formatDate(tutorial.deadline)},{" "}
                   {formatTime(tutorial.deadline)}
                 </Typography>
               </>
-            ) : (
+            )}
+            {role === "educator" && (
               <>
                 <Typography variant="subtitle2" component="div">
                   {tutorial.submissions.length}/{totalStudents} submitted
