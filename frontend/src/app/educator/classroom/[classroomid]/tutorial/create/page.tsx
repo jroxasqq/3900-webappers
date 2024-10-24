@@ -9,7 +9,7 @@ import SettingsTabPanel from '@/src/components/tutorialpage/SettingsTabPanel';
 import AnalyticsTabPanel from '@/src/components/tutorialpage/AnalyticsTabPanel';
 
 const CreateTutorial = () => {
-  const [tab, setTab] = useState("Settings");
+  const [tab, setTab] = useState("Content");
   const handleChangeTab = (_: React.SyntheticEvent, newValue: string) => {
     setTab(newValue);
   };

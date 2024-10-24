@@ -1,12 +1,42 @@
+import { useEffect, useState } from "react";
 import { Box } from "@mui/material";
 
 import Sidebar from "./Sidebar";
-import SidebarTextItem from "./SidebarTextItem";
+import SidebarTextItem from "./sidebar/SidebarTextItem";
 import ContentBox from "./ContentBox";
-import { useState } from "react";
+import AddSidebarItem from "./sidebar/AddSidebarItem";
+import AdaptiveDropdowns from "./contentbox/AdaptiveDropdowns";
+import SectionQuestionAnswer from "./contentbox/SectionQuestionAnswer";
+
+import { AdaptiveData, SectionsData } from "@/types";
+import SaveContent from "./contentbox/SaveContent";
 
 const CreateContentTabPanel = () => {
-  const [selected, setSelected] = useState('1.1 Introduction');
+  const [titles, setTitles] = useState(['Untitled Section']);
+  const [selected, setSelected] = useState(titles[0]);
+  const [sectionType, setSectionType] = useState('');
+  const [sectionContent, setSectionContent] = useState({});
+  const [adaptiveData, setAdaptiveData] = useState({} as AdaptiveData);
+  const [sectionsData, setSectionsData] = useState({} as SectionsData);
+
+  useEffect(() => {
+    if (selected in sectionsData) {
+      // Restore section data (multiple choice options, adaptive pathway type etc.) when switching
+      // out sections in tutorial creation.
+      setSectionType(sectionsData[selected].sectionType);
+      setSectionContent(sectionsData[selected].sectionContent);
+      setAdaptiveData(sectionsData[selected].adaptiveData);
+    } else {
+      // If a section hasn't been modified, set it to a default section.
+      // Default section is a multiple choice question with a single option, that is set as the answer,
+      // and the adaptive pathway is none with this being set as the last section for the tutorial.
+      setSectionType('multiple choice');
+      setSectionContent({ question: '', options: ['Option 1'], correct_answer: 'Option 1' });
+      setAdaptiveData({ type: 'none', next_question: 'End' });
+    }
+  }, [selected]);
+
+  useEffect(() => console.log(sectionsData), [sectionsData]);
 
   return (
     <Box sx={{
@@ -16,12 +46,56 @@ const CreateContentTabPanel = () => {
       padding: '3em 1.5em'
     }}>
       <Sidebar>
-        <SidebarTextItem text='1.1 Introduction' selected={selected} setSelected={setSelected} />
-        <SidebarTextItem text='1.2 Short Answer' selected={selected} setSelected={setSelected} />
-        <SidebarTextItem text='1.3 Multiple Choice' selected={selected} setSelected={setSelected} />
-        <SidebarTextItem text='1.3.1 Chemical Reactions' selected={selected} setSelected={setSelected} />
+        {titles.map(t => (
+          <SidebarTextItem
+            title={t}
+            selected={selected}
+            setSelected={setSelected}
+            titles={titles}
+            setTitles={setTitles}
+            sectionsData={sectionsData}
+            setSectionsData={setSectionsData}
+            role='educator'
+            key={t}
+          />
+        ))}
+        <AddSidebarItem
+          titles={titles}
+          setTitles={setTitles}
+          sectionsData={sectionsData}
+          setSectionsData={setSectionsData}
+        />
       </Sidebar>
-      <ContentBox title={selected}>~content~</ContentBox>
+      <ContentBox
+        title={selected}
+        role='educator'
+        titles={titles}
+        setSelected={setSelected}
+      >
+        <SectionQuestionAnswer
+          sectionType={sectionType}
+          setSectionType={setSectionType}
+          sectionContent={sectionContent}
+          setSectionContent={setSectionContent}
+        />
+        {(sectionType !== 'content') &&
+          <AdaptiveDropdowns
+            selected={selected}
+            titles={titles}
+            sectionContent={sectionContent}
+            adaptiveData={adaptiveData as AdaptiveData}
+            setAdaptiveData={setAdaptiveData}
+          />
+        }
+        <SaveContent
+          selected={selected}
+          sectionType={sectionType}
+          sectionContent={sectionContent}
+          adaptiveData={adaptiveData}
+          sectionsData={sectionsData}
+          setSectionsData={setSectionsData}
+        />
+      </ContentBox>
     </Box>
   )
 }
