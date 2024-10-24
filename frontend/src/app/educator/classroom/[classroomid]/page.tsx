@@ -71,7 +71,7 @@ export default function Page({ params }: { params: { classroomid: string } }) {
       // Add the default content to the tutorial
       await axios.post(`${config.BASE_URL}/api/tutorial/${res.data.tutorial_id}/content?section=0`, contentBody, auth);
 
-      router.push(`./${params.classroomid}/tutorial/create`);
+      router.push(`./${params.classroomid}/tutorial/${res.data.tutorial_id}/create`);
     } catch (error) {
       console.log(error);
     }

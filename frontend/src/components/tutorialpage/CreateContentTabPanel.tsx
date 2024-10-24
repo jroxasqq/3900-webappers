@@ -11,7 +11,7 @@ import SectionQuestionAnswer from "./contentbox/SectionQuestionAnswer";
 import { AdaptiveData, SectionsData } from "@/types";
 import SaveContent from "./contentbox/SaveContent";
 
-const CreateContentTabPanel = () => {
+const CreateContentTabPanel = ({ tutorialId }: { tutorialId: string }) => {
   const [titles, setTitles] = useState(['Untitled Section']);
   const [selected, setSelected] = useState(titles[0]);
   const [sectionType, setSectionType] = useState('');
