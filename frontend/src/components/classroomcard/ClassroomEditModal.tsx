@@ -85,7 +85,7 @@ const ClassroomEditModal: React.FC<{
                 setError={setNameError}
                 regex={/\S/} //check if string is not just whitespace
                 helperText=""
-                errorText="Must contain non-whitespace characters"
+                errorText="Must not be empty"
               />
               <RegexTextField
                 label="Term"
