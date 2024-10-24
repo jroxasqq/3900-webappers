@@ -110,8 +110,9 @@ export const leaveClassroom = async (classroomId: string, userId: string) => {
   }
 };
 
-// TODO: not even sure if this works correctly because i dont
-// think the route is complete at the time of implementation.
+export const fetchTutorials = () => {};
+
+// NOT SURE IF THIS WORKS - JUST STUB, NO THINKING
 export const fetchTutorial = async (
   tutorialId: string,
   setTutorial: (_: Tutorial) => void

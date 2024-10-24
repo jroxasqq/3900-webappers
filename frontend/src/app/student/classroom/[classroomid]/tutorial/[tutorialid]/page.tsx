@@ -21,6 +21,7 @@ export default function Page({
     description: "",
     deadline: new Date(),
     release_date: new Date(),
+    colour: "",
     status: "",
     visibility: true,
     creator_id: "",

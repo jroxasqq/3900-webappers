@@ -8,7 +8,7 @@ export const formatDate = (rawDate: Date | null): string => {
 
 export const formatTime = (rawDate: Date | null): string => {
   if (rawDate === null) {
-    return "";
+    return ";";
   } else {
     const hours = rawDate.getHours();
     const minutes = rawDate.getMinutes();
