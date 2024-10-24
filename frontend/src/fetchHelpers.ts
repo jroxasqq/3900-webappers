@@ -117,7 +117,31 @@ export const leaveClassroom = async (classroomId: string, userId: string) => {
   }
 };
 
-export const fetchTutorials = () => { };
+export const fetchTutorials = async (classroomId: string) => {
+  const token = localStorage.getItem("token");
+  if (!token) {
+    throw new Error("Authorization token is missing");
+  }
+
+  try {
+    const response = await fetch(`/api/classrooms/${classroomId}/tutorials`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (response.ok) {
+      const data = await response.json();
+      return data;
+    } else {
+      const errRes = await response.json();
+      throw new Error(errRes.error || "Failed to fetch tutorials");
+    }
+  } catch (error) {
+    console.log(error);
+  }
+};
 
 // NOT SURE IF THIS WORKS - JUST STUB, NO THINKING
 export const fetchTutorial = async (

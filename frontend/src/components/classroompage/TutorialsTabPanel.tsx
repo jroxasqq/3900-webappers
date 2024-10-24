@@ -2,6 +2,7 @@ import { Classroom, TutorialSummary } from "@/types";
 import { Box } from "@mui/material";
 import TutorialCard from "../tutorialcard/TutorialCard";
 import { useEffect, useState } from "react";
+import { fetchTutorials } from "@/src/fetchHelpers";
 
 // A tab panel that displays a classroom's tutorials
 const TutorialsTabPanel: React.FC<{
@@ -10,36 +11,16 @@ const TutorialsTabPanel: React.FC<{
   const [tutorials, setTutorials] = useState<TutorialSummary[]>([]);
 
   useEffect(() => {
-    const fetchTutorials = async () => {
-      const token = localStorage.getItem("token");
-      if (!token) {
-        console.log("Authorization token is missing");
-        return;
-      }
+    const loadTutorials = async () => {
       try {
-        const response = await fetch(
-          `/api/classrooms/${classroom._id}/tutorials`,
-          {
-            method: "GET",
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-
-        if (response.ok) {
-          const data = await response.json();
-          setTutorials(data);
-        } else {
-          const errRes = await response.json();
-          console.log(`${errRes}`);
-        }
+        const data = await fetchTutorials(classroom._id);
+        setTutorials(data);
       } catch (error) {
         console.log(error);
       }
     };
 
-    fetchTutorials();
+    loadTutorials();
   }, [classroom._id]);
 
   return (
