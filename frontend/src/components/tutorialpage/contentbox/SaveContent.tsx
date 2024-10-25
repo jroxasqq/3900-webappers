@@ -27,36 +27,6 @@ const SaveContent = ({
 }) => {
   const [savedMessage, setSavedMessage] = useState("");
 
-  // Adaptive data stores array of titles, convert these titles to content ids.
-  const updatedAdaptiveData = () => {
-    if (adaptiveData.type === 'none') {
-      const data = adaptiveData as AdaptiveDataNone;
-      return {
-        type: 'none',
-        on_next: (data.on_next !== 'End') ? sectionsData[data.on_next].contentId : null
-      };
-    } else if (adaptiveData.type === 'correct and incorrect') {
-      const data = adaptiveData as AdaptiveDataCorrectIncorrect;
-      return {
-        type: 'correct and incorrect',
-        correct: (data.correct !== 'End') ? sectionsData[data.correct].contentId : null,
-        incorrect: (data.incorrect !== 'End') ? sectionsData[data.incorrect].contentId : null,
-        attempts: data.attempts
-      }
-    } else if (adaptiveData.type === 'individual answers') {
-      const data = adaptiveData as AdaptiveDataIndividualAnswers;
-      const newPathways = { ...data.pathways };
-      for (const option of Object.keys(newPathways)) {
-        newPathways[option] = (newPathways[option] !== 'End') ? sectionsData[option].contentId : 'End';
-      }
-      return {
-        type: 'individual answers',
-        pathways: newPathways,
-        attempts: data.attempts
-      }
-    }
-  };
-
   const handleSave = () => {
     const newSection = {
       [selected]: {
