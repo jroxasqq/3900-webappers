@@ -16,3 +16,13 @@ body {
     text-wrap: balance;
   }
 }
+
+.ProseMirror:focus {
+  outline: none;
+}
+
+.ProseMirror {
+  padding: 10px;
+}
+
+

@@ -1,7 +1,6 @@
 import React from 'react'
 import { Menu, MenuItem } from '@mui/material'
 import { ClassroomSummary } from '@/types'
-import { useAppContext } from '@/src/context'
 import { editClassroom } from '@/src/fetchHelpers'
 
 // A menu component for archived classrooms

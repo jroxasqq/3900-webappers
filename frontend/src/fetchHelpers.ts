@@ -156,3 +156,18 @@ export const fetchTutorial = async (
     console.log(error);
   }
 };
+
+export const editTutorial = async (
+  tutorialId: string,
+  body: Partial<Tutorial>,
+) => {
+  try {
+    const token = localStorage.getItem("token");
+
+    await axios.put(`${config.BASE_URL}/api/tutorials/${tutorialId}`, body, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  } catch (error) {
+    console.log(error);
+  }
+};

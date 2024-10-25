@@ -32,7 +32,7 @@ const SaveContent = ({
   };
 
   useEffect(() => {
-    setSavedMessage('Unsaved changes (ignore if no changes were made)');
+    setSavedMessage('Any changes made are unsaved');
   }, [sectionType, sectionContent, adaptiveData]);
 
   return (

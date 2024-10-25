@@ -1,3 +1,5 @@
+import { Dayjs } from "dayjs";
+
 export type ClassroomSummary = {
   classroom_id: string;
   code: string;
@@ -25,16 +27,8 @@ export type Question = {
   type: "multiple choice" | "drag and drop" | "hotspot";
 };
 
-export type Content = {
-  type: "video" | "image" | "text";
-};
-
-export type Visibility = {
-  options: "only me" | "only instructors" | "all classroom members";
-};
-
 export type Order = {
-  contentType: Question | Content;
+  contentType: Question | "content";
 };
 
 export type TutorialSummary = {
@@ -43,20 +37,20 @@ export type TutorialSummary = {
   status: string;
   submissions: number[];
   colour: string;
-  deadline: Date | null;
-  release_date: Date | null;
-  visibility: Visibility | undefined;
+  deadline: Dayjs | null;
+  release_date: Dayjs | null;
+  visibility: string;
 };
 
 export type Tutorial = {
   _id: string;
   title: string;
   description: string;
-  deadline: Date | null;
-  release_date: Date | null;
+  deadline: Dayjs | null;
+  release_date: Dayjs | null;
   status: string;
   colour: string;
-  visibility: Visibility | undefined;
+  visibility: string;
   creator_id: string;
   classroom_id: string;
   order: Order[];
