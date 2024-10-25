@@ -39,7 +39,7 @@ const ClassroomArchiveModal: React.FC<{
         <Typography variant="subtitle1">
           Are you sure you want to archive
           <br/>
-          {classroom.course_code} {classroom.name} - {classroom.term}?
+          {classroom.code} {classroom.name} - {classroom.term}?
         </Typography>
         <br/>
         <Typography variant="subtitle1">
