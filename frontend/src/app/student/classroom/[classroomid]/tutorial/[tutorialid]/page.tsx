@@ -6,6 +6,10 @@ import { Tutorial } from "@/types";
 import { Box } from "@mui/material";
 import React, { useEffect, useState } from "react";
 
+/**
+ * Student Tutorial Completion Page
+ * - Page where students progress and answer tutorials
+ */
 export default function Page({
   params,
 }: {
@@ -17,8 +21,9 @@ export default function Page({
     description: "",
     deadline: new Date(),
     release_date: new Date(),
+    colour: "",
     status: "",
-    visibility: true,
+    visibility: undefined,
     creator_id: "",
     classroom_id: "",
     order: [],

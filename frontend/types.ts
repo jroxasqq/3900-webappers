@@ -21,9 +21,20 @@ export type Classroom = {
   archived: boolean;
 };
 
-// TODO:  Update this
 export type Question = {
-  type: string;
+  type: "multiple choice" | "drag and drop" | "hotspot";
+};
+
+export type Content = {
+  type: "video" | "image" | "text";
+};
+
+export type Visibility = {
+  options: "only me" | "only instructors" | "all classroom members";
+};
+
+export type Order = {
+  contentType: Question | Content;
 };
 
 export type TutorialSummary = {
@@ -32,21 +43,23 @@ export type TutorialSummary = {
   status: string;
   submissions: number[];
   colour: string;
-  deadline: Date;
-  release_date: Date;
+  deadline: Date | null;
+  release_date: Date | null;
+  visibility: Visibility | undefined;
 };
 
 export type Tutorial = {
   _id: string;
   title: string;
   description: string;
-  deadline: Date;
-  release_date: Date;
+  deadline: Date | null;
+  release_date: Date | null;
   status: string;
-  visibility: boolean;
+  colour: string;
+  visibility: Visibility | undefined;
   creator_id: string;
   classroom_id: string;
-  order: Question[];
+  order: Order[];
 };
 
 export type User = {
@@ -58,36 +71,39 @@ export type User = {
 };
 
 export type SectionContentMultipleChoice = {
-  question: string,
-  options: string[],
-  correct_answer: string
+  question: string;
+  options: string[];
+  correct_answer: string;
 };
 
 export type AdaptiveDataNone = {
-  type: string,
-  next_question: string
+  type: string;
+  next_question: string;
 };
 
 export type AdaptiveDataCorrectIncorrect = {
-  type: string,
-  correct: string,
-  incorrect: string,
-  attempts: number
+  type: string;
+  correct: string;
+  incorrect: string;
+  attempts: number;
 };
 
 export type AdaptiveDataIndividualAnswers = {
-  type: string,
+  type: string;
   pathways: {
-    [option: string]: string
-  }
+    [option: string]: string;
+  };
 };
 
-export type AdaptiveData = AdaptiveDataNone | AdaptiveDataCorrectIncorrect | AdaptiveDataIndividualAnswers;
+export type AdaptiveData =
+  | AdaptiveDataNone
+  | AdaptiveDataCorrectIncorrect
+  | AdaptiveDataIndividualAnswers;
 
 export type SectionsData = {
   [title: string]: {
-    sectionType: string,
-    sectionContent: Object,
-    adaptiveData: AdaptiveData
-  }
+    sectionType: string;
+    sectionContent: Object;
+    adaptiveData: AdaptiveData;
+  };
 };

@@ -18,9 +18,15 @@ import { useAppContext } from "@/src/context";
 import { ClassroomSummary } from "@/types";
 import { fetchClassrooms } from "@/src/fetchHelpers";
 
+/**
+ * Student Dashboard
+ * - displays the different classes a student is enrolled in.
+ * @returns
+ */
 export default function StudentDashboard() {
   const { classrooms, setClassrooms } = useAppContext();
 
+  // Fetch accessible classrooms for display
   useEffect(() => {
     fetchClassrooms(setClassrooms);
   }, [setClassrooms]);
