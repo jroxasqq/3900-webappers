@@ -21,9 +21,20 @@ export type Classroom = {
   archived: boolean;
 };
 
-// TODO:  Update this
 export type Question = {
-  type: string;
+  type: "multiple choice" | "drag and drop" | "hotspot";
+};
+
+export type Content = {
+  type: "video" | "image" | "text";
+};
+
+export type Visibility = {
+  options: "only me" | "only instructors" | "all classroom members";
+};
+
+export type Order = {
+  contentType: Question | Content;
 };
 
 export type TutorialSummary = {
@@ -34,7 +45,7 @@ export type TutorialSummary = {
   colour: string;
   deadline: Date | null;
   release_date: Date | null;
-  visibility: boolean;
+  visibility: Visibility | undefined;
 };
 
 export type Tutorial = {
@@ -45,10 +56,10 @@ export type Tutorial = {
   release_date: Date | null;
   status: string;
   colour: string;
-  visibility: boolean | undefined;
+  visibility: Visibility | undefined;
   creator_id: string;
   classroom_id: string;
-  order: Question[];
+  order: Order[];
 };
 
 export type User = {
