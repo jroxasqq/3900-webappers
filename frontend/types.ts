@@ -45,7 +45,7 @@ export type Tutorial = {
   release_date: Date | null;
   status: string;
   colour: string;
-  visibility: boolean;
+  visibility: boolean | undefined;
   creator_id: string;
   classroom_id: string;
   order: Question[];

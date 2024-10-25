@@ -151,6 +151,7 @@ export const fetchTutorial = async (
       }
     );
     setTutorial(res.data);
+    console.log(res.data);
   } catch (error) {
     console.log(error);
   }
