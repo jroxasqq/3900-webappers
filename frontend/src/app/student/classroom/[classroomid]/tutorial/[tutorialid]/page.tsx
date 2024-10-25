@@ -23,7 +23,7 @@ export default function Page({
     release_date: new Date(),
     colour: "",
     status: "",
-    visibility: true,
+    visibility: undefined,
     creator_id: "",
     classroom_id: "",
     order: [],

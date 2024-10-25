@@ -155,6 +155,7 @@ export const fetchTutorial = async (
       headers: { Authorization: `Bearer ${token}` },
     });
     setTutorial(res.data);
+    console.log(res.data);
   } catch (error) {
     console.log(error);
   }
