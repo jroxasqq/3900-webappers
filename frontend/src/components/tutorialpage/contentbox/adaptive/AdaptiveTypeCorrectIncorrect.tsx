@@ -17,16 +17,16 @@ const AdaptiveTypeCorrectIncorrect = ({
   sectionsData: SectionsData
 }) => {
   const [nextQuestions, setNextQuestions] = useState({
-    correct: adaptiveData.correct || 'End',
-    incorrect: adaptiveData.incorrect || 'End',
+    correct: adaptiveData.on_correct || 'End',
+    incorrect: adaptiveData.on_incorrect || 'End',
   });
   const [attempts, setAttempts] = useState(adaptiveData.attempts || '1');
 
   useEffect(() => {
     setAdaptiveData({
       type: adaptiveData.type,
-      correct: nextQuestions.correct,
-      incorrect: nextQuestions.incorrect,
+      on_correct: nextQuestions.correct,
+      on_incorrect: nextQuestions.incorrect,
       attempts
     });
   }, [nextQuestions, attempts]);

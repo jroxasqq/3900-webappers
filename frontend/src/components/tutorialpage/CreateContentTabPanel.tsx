@@ -10,6 +10,7 @@ import SectionQuestionAnswer from "./contentbox/SectionQuestionAnswer";
 
 import { AdaptiveData, SectionsData } from "@/types";
 import SaveContent from "./contentbox/SaveContent";
+import { fetchContent } from "@/src/fetchHelpers";
 
 const CreateContentTabPanel = ({ tutorialId }: { tutorialId: string }) => {
   const [titles, setTitles] = useState([]);
@@ -19,6 +20,11 @@ const CreateContentTabPanel = ({ tutorialId }: { tutorialId: string }) => {
   const [sectionContent, setSectionContent] = useState({});
   const [adaptiveData, setAdaptiveData] = useState({} as AdaptiveData);
   const [sectionsData, setSectionsData] = useState({} as SectionsData);
+
+  // Retreive of a tutorial if it already exists so we edit it.
+  useEffect(() => {
+    fetchContent(tutorialId, setSectionsData);
+  }, []);
 
   useEffect(() => {
     if (selected in sectionsData) {

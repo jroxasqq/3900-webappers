@@ -39,8 +39,8 @@ const AddSidebarItem = ({
       options: ['Option 1'],
       correct_answer: 'Option 1',
       adaptive_pathway: {
-        type: null,
-        on_next: null
+        type: 'none',
+        on_next: 'End'
       }
     };
 

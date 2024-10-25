@@ -70,8 +70,8 @@ export type AdaptiveDataNone = {
 
 export type AdaptiveDataCorrectIncorrect = {
   type: string,
-  correct: string,
-  incorrect: string,
+  on_correct: string,
+  on_incorrect: string,
   attempts: number
 };
 
@@ -93,3 +93,14 @@ export type SectionsData = {
     adaptiveData: AdaptiveData
   }
 };
+
+export type TutorialContent = {
+  _id: string,
+  tutorial_id: string,
+  type: string,
+  title: string,
+  question?: string,
+  options?: string[],
+  correct_answer?: string,
+  adaptive_pathway: AdaptiveData,
+}

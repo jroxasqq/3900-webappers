@@ -1,9 +1,16 @@
 "use client";
 
 import config from "@/src/config.json";
-import { Classroom, ClassroomSummary, Tutorial, User } from "@/types";
 import axios from "axios";
 import { useAppContext } from "./context";
+
+import {
+  Classroom,
+  ClassroomSummary,
+  Tutorial,
+  TutorialContent,
+  User
+} from "@/types";
 
 export const fetchClassroom = async (
   classroomId: string,
@@ -125,6 +132,33 @@ export const fetchTutorial = async (
   }
 };
 
+const getSectionContent = (section: TutorialContent) => {
+  switch (section.type) {
+    case 'multiple choice':
+      return {
+        question: section.question,
+        options: section.options,
+        correct_answer: section.correct_answer
+      };
+    case 'drag and drop':
+      return {};
+    case 'hotspot':
+      return {};
+    case 'content':
+      return {};
+  }
+};
+
+// Format to be compliant with tutorial create/edit format.
+const formatContent = (content: TutorialContent[]) => {
+  return content.map((section: TutorialContent) => ({
+    contentId: section._id,
+    sectionType: section.type,
+    sectionContent: getSectionContent(section),
+    adaptiveData: section.adaptive_pathway
+  }));
+};
+
 export const fetchContent = async (
   tutorialId: string,
   setContent: Function
@@ -135,7 +169,7 @@ export const fetchContent = async (
     const res = await axios.get(`${config.BASE_URL}/api/tutorial/${tutorialId}/content`, {
       headers: { Authorization: `Bearer ${token}` },
     });
-    setContent(res.data);
+    setContent(formatContent(res.data));
   } catch (error) {
     console.log(error);
   }
