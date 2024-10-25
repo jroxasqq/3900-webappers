@@ -11,19 +11,11 @@ import OpenConfirmModal from "./OpenConfirmModal";
 import { editTutorial } from "@/src/fetchHelpers";
 
 // A tab panel that displays a tutorial's settings form
-const SettingsTabPanel: React.FC<{}> = ({  }) => {
+const SettingsTabPanel: React.FC<{
+  tutorial: TutorialSummary,
+  setTutorial: (tutorial: TutorialSummary) => void,
+}> = ({ tutorial, setTutorial }) => {
   // TO DO: remove below
-  const now = new Date();
-  const tutorial: TutorialSummary = {
-      tutorial_id: "1",
-      title: "Week 1 Preparation",
-      status: "open",
-      submissions: [1],
-      colour: "#5E87D8",
-      deadline: dayjs(0),
-      release_date: dayjs(0),
-      visibility: "only me",
-  };
   const tutorialId = tutorial.tutorial_id;
 
   // form inputs
@@ -81,6 +73,7 @@ const SettingsTabPanel: React.FC<{}> = ({  }) => {
       visibility,
     }
     editTutorial(tutorialId, body);
+    setTutorial({ ...tutorial, ...body })
   }
 
 
