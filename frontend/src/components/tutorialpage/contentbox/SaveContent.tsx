@@ -47,7 +47,7 @@ const SaveContent = ({
       const data = adaptiveData as AdaptiveDataIndividualAnswers;
       const newPathways = { ...data.pathways };
       for (const option of Object.keys(newPathways)) {
-        newPathways[option] = (newPathways[option] !== 'End') ? sectionsData[option].contentId : null;
+        newPathways[option] = (newPathways[option] !== 'End') ? sectionsData[option].contentId : 'End';
       }
       return {
         type: 'individual answers',

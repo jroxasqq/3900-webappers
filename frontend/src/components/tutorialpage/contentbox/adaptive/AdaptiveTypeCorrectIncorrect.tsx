@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Box, MenuItem, Select, Typography } from "@mui/material";
-import { AdaptiveDataCorrectIncorrect } from "@/types";
+import { AdaptiveDataCorrectIncorrect, SectionsData } from "@/types";
 
 const maxAttempts = 5;
 const attemptsRange = Array.from(Array(maxAttempts + 1).keys()).slice(1);
@@ -8,17 +8,19 @@ const attemptsRange = Array.from(Array(maxAttempts + 1).keys()).slice(1);
 const AdaptiveTypeCorrectIncorrect = ({
   titles,
   adaptiveData,
-  setAdaptiveData
+  setAdaptiveData,
+  sectionsData
 }: {
   titles: string[],
   adaptiveData: AdaptiveDataCorrectIncorrect,
-  setAdaptiveData: Function
+  setAdaptiveData: Function,
+  sectionsData: SectionsData
 }) => {
   const [nextQuestions, setNextQuestions] = useState({
     correct: adaptiveData.correct || 'End',
     incorrect: adaptiveData.incorrect || 'End',
   });
-  const [attempts, setAttempts] = useState('1');
+  const [attempts, setAttempts] = useState(adaptiveData.attempts || '1');
 
   useEffect(() => {
     setAdaptiveData({
@@ -28,6 +30,29 @@ const AdaptiveTypeCorrectIncorrect = ({
       attempts
     });
   }, [nextQuestions, attempts]);
+
+  const getTitle = (contentId: string) => {
+    for (const sectionTitle of Object.keys(sectionsData))
+      if (sectionsData[sectionTitle].contentId === contentId && titles.includes(sectionTitle))
+        return sectionTitle;
+
+    // Otherwise not found, set as end.
+    return 'End';
+  }
+
+  const handleChangeCorrect = (e: { target: { value: string; }; }) => {
+    if (e.target.value === 'End')
+      setNextQuestions({ ...nextQuestions, correct: 'End' });
+    else
+      setNextQuestions({ ...nextQuestions, correct: sectionsData[e.target.value].contentId });
+  }
+
+  const handleChangeIncorrect = (e: { target: { value: string; }; }) => {
+    if (e.target.value === 'End')
+      setNextQuestions({ ...nextQuestions, incorrect: 'End' });
+    else
+      setNextQuestions({ ...nextQuestions, incorrect: sectionsData[e.target.value].contentId });
+  }
 
   return (
     <>
@@ -43,8 +68,8 @@ const AdaptiveTypeCorrectIncorrect = ({
         <Select
           sx={{ width: '35%' }}
           id='pathway-type-select'
-          value={nextQuestions.correct}
-          onChange={(e) => setNextQuestions({ ...nextQuestions, correct: e.target.value })}
+          value={getTitle(nextQuestions.correct)}
+          onChange={handleChangeCorrect}
         >
           {titles.map(title => (
             <MenuItem value={title} key={title}>{title}</MenuItem>
@@ -63,8 +88,8 @@ const AdaptiveTypeCorrectIncorrect = ({
         <Select
           sx={{ width: '35%' }}
           id='pathway-type-select'
-          value={nextQuestions.incorrect}
-          onChange={(e) => setNextQuestions({ ...nextQuestions, incorrect: e.target.value })}
+          value={getTitle(nextQuestions.incorrect)}
+          onChange={handleChangeIncorrect}
         >
           {titles.map(title => (
             <MenuItem value={title} key={title}>{title}</MenuItem>

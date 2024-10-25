@@ -9,7 +9,8 @@ import {
   AdaptiveData,
   AdaptiveDataCorrectIncorrect,
   AdaptiveDataIndividualAnswers,
-  AdaptiveDataNone
+  AdaptiveDataNone,
+  SectionsData
 } from '@/types';
 
 const pathwayTypes = [
@@ -23,14 +24,16 @@ const AdaptiveDropdowns = ({
   titles,
   sectionContent,
   adaptiveData,
-  setAdaptiveData
+  setAdaptiveData,
+  sectionsData
 }: {
 
   selected: string,
   titles: string[],
   sectionContent: Object,
   adaptiveData: AdaptiveData,
-  setAdaptiveData: Function
+  setAdaptiveData: Function,
+  sectionsData: SectionsData
 }) => {
   const [validTitles, setValidTitles] = useState(['End', ...titles]);
 
@@ -40,19 +43,21 @@ const AdaptiveDropdowns = ({
     setValidTitles(['End', ...titles.slice(titles.indexOf(selected) + 1)]);
   }, [selected, titles]);
 
-  const getNextQuestion = () => {
+  const getNextSection = () => {
     switch (adaptiveData.type) {
       case 'none':
         return <AdaptiveTypeNone
           titles={validTitles}
           adaptiveData={adaptiveData as AdaptiveDataNone}
           setAdaptiveData={setAdaptiveData}
+          sectionsData={sectionsData}
         />;
       case 'correct and incorrect':
         return <AdaptiveTypeCorrectIncorrect
           titles={validTitles}
           adaptiveData={adaptiveData as AdaptiveDataCorrectIncorrect}
           setAdaptiveData={setAdaptiveData}
+          sectionsData={sectionsData}
         />
       case 'individual answers':
         return <AdaptiveTypeIndividualAnswers
@@ -60,6 +65,7 @@ const AdaptiveDropdowns = ({
           sectionContent={sectionContent}
           adaptiveData={adaptiveData as AdaptiveDataIndividualAnswers}
           setAdaptiveData={setAdaptiveData}
+          sectionsData={sectionsData}
         />
     }
   }
@@ -82,9 +88,9 @@ const AdaptiveDropdowns = ({
           fontWeight: 'bold'
         }}
       >
-        Next Question
+        Next Section
       </Typography>
-      {getNextQuestion()}
+      {getNextSection()}
     </>
   )
 }

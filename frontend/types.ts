@@ -78,7 +78,7 @@ export type AdaptiveDataCorrectIncorrect = {
 export type AdaptiveDataIndividualAnswers = {
   type: string,
   pathways: {
-    [option: string]: string | null
+    [option: string]: string
   }
   attempts: number
 };

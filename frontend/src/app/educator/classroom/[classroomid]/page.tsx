@@ -9,6 +9,7 @@ import Navbar from "@/src/components/navbar/Navbar";
 import { fetchClassroom } from "@/src/fetchHelpers";
 import { useRouter } from "next/navigation";
 import axios from "axios";
+import dayjs from "dayjs";
 
 import config from "@/src/config.json";
 
@@ -45,8 +46,8 @@ export default function Page({ params }: { params: { classroomid: string } }) {
     const tutorialBody = {
       title: 'Untitled Tutorial',
       description: 'This is a default tutorial',
-      deadline: new Date((Date.now() + 6.048e+8 * 365)), // Deadline is defaulted to ~7 year in the future.
-      release_date: new Date(Date.now()),
+      deadline: dayjs(0),
+      release_date: dayjs(0),
       status: 'closed',
       visibility: 'Only me'
     };

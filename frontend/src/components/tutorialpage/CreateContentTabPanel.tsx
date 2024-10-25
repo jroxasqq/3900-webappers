@@ -74,6 +74,8 @@ const CreateContentTabPanel = ({ tutorialId }: { tutorialId: string }) => {
         role='educator'
         titles={titles}
         setSelected={setSelected}
+        sectionsData={sectionsData}
+        setSectionsData={setSectionsData}
       >
         <SectionQuestionAnswer
           sectionType={sectionType}
@@ -88,6 +90,7 @@ const CreateContentTabPanel = ({ tutorialId }: { tutorialId: string }) => {
             sectionContent={sectionContent}
             adaptiveData={adaptiveData as AdaptiveData}
             setAdaptiveData={setAdaptiveData}
+            sectionsData={sectionsData}
           />
         }
         <SaveContent

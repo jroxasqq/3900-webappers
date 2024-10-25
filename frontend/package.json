@@ -14,6 +14,7 @@
     "@mui/icons-material": "^6.1.1",
     "@mui/material": "^6.1.1",
     "axios": "^1.7.7",
+    "dayjs": "^1.11.13",
     "hash-it": "^6.0.0",
     "mui-color-input": "^4.0.1",
     "next": "14.2.13",

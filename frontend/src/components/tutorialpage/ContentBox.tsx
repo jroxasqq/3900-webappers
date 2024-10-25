@@ -1,12 +1,16 @@
 import { KeyboardEvent, ReactNode, useEffect, useState } from "react";
 import { Box, Input, Typography } from "@mui/material";
 
+import { SectionsData } from "@/types";
+
 const ContentBox = (props: {
   children: ReactNode | Iterable<ReactNode>,
   title: string,
   role: string,
   titles?: string[],
-  setSelected?: Function
+  setSelected?: Function,
+  sectionsData?: SectionsData,
+  setSectionsData?: Function
 }) => {
   // When title input is changed and 'enter' is pressed, the sidebar should be updated too.
   const handleTitleChange = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -16,6 +20,12 @@ const ContentBox = (props: {
       if (props.titles && props.setSelected) {
         props.titles[props.titles.indexOf(props.title)] = titleInput.value;
         props.setSelected(titleInput.value);
+
+        // Remove previous value from sectionsData.
+        if (props.sectionsData && props.setSectionsData)
+          props.setSectionsData(Object.fromEntries(
+            Object.entries(props.sectionsData).filter(([sectionTitle]) => sectionTitle !== props.title))
+          );
       }
     } else if (e.key === 'Enter' && isDuplicateTitle) {
       titleInput.value = '';
