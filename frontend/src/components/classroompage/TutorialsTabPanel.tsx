@@ -25,14 +25,17 @@ const TutorialsTabPanel: React.FC<{
 
   return (
     <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, paddingTop: 1 }}>
-      {tutorials.length > 0 &&
+      {tutorials !== undefined ? (
         tutorials.map((x) => (
           <TutorialCard
             key={x.tutorial_id}
             tutorial={x}
             totalStudents={classroom.students.length}
           />
-        ))}
+        ))
+      ) : (
+        <p>No available classes</p>
+      )}
     </Box>
   );
 };
