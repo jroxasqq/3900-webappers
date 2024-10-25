@@ -15,10 +15,10 @@ const style = {
 const OpenConfirmModal: React.FC<{
   open: boolean,
   closeModal: () => void,
-}> = ({ open, closeModal }) => {
+  saveChanges: () => void,
+}> = ({ open, closeModal, saveChanges }) => {
   const openTutorial = async () => {
-    // TO DO: api call to update status, change visibility to everyone
-    // change the has_opened variable to true
+    saveChanges()
     closeModal();
   }
 
