@@ -523,6 +523,15 @@ def delete_classroom(classroom_id):
     if not classroom:
         return jsonify({"error": "Classroom not found"}), 404
 
+    tutorials = db.tutorials.find({"classroom_id": classroom_id})
+
+    # Delete associated content
+    for tutorial in tutorials:
+        db.content.delete_many({"tutorial_id": str(tutorial["_id"])})
+
+    # Delete all tutorials in this classroom
+    db.tutorials.delete_many({"classroom_id": classroom_id})
+
     # Delete the classroom
     delete_result = db.classrooms.delete_one({"_id": obj_class_id})
     if delete_result.deleted_count == 0:
@@ -995,6 +1004,9 @@ def delete_tutorial(tutorial_id):
     tutorial = db.tutorials.find_one({"_id": obj_tutorial_id})
     if not tutorial:
         return jsonify({"error": "Tutorial not found"}), 404
+
+    # Delete associated content
+    db.content.delete_many({"tutorial_id": tutorial_id})
 
     # Delete the tutorial
     delete_result = db.tutorials.delete_one({"_id": obj_tutorial_id})
