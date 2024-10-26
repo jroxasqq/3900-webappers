@@ -232,7 +232,9 @@ export const setOrderTitles = async (
   sectionsData: SectionsData,
   setTitles: Function
 ) => {
-  const auth = { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } };
-  const res = await axios.get(`${config.BASE_URL}/api/tutorials/${tutorialId}`, auth);
+  const token = localStorage.getItem("token");
+  const res = await axios.get(`${config.BASE_URL}/api/tutorials/${tutorialId}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
   setTitles((res.data.order).map((id: string) => sectionsData[id].sectionTitle));
 };
