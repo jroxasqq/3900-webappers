@@ -91,16 +91,15 @@ const CreateContentTabPanel = ({ tutorialId }: { tutorialId: string }) => {
           sectionContent={sectionContent}
           setSectionContent={setSectionContent}
         />
-        {(sectionType !== 'content') &&
-          <AdaptiveDropdowns
-            selected={selected}
-            titles={titles}
-            sectionContent={sectionContent}
-            adaptiveData={adaptiveData as AdaptiveData}
-            setAdaptiveData={setAdaptiveData}
-            sectionsData={sectionsData}
-          />
-        }
+        <AdaptiveDropdowns
+          selected={selected}
+          titles={titles}
+          sectionType={sectionType}
+          sectionContent={sectionContent}
+          adaptiveData={adaptiveData as AdaptiveData}
+          setAdaptiveData={setAdaptiveData}
+          sectionsData={sectionsData}
+        />
         <SaveContent
           tutorialId={tutorialId}
           selected={selected}

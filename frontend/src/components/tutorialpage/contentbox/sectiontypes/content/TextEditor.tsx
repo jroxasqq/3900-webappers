@@ -31,13 +31,12 @@ const TextEditor: React.FC<{
     );
   };
 
-  console.log(isDefault(sectionContent));
   const editor = useEditor({
     extensions,
-    content: isDefault(sectionContent) ? `` : generateHTML(sectionContent, extensions),
+    content: isDefault(sectionContent.content) ? `` : generateHTML(sectionContent.content, extensions),
     onUpdate: ({ editor }) => {
       const json = editor.getJSON();
-      setSectionContent(json);
+      setSectionContent({ content: json });
     },
   });
 

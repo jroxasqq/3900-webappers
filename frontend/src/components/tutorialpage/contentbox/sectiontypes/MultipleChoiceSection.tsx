@@ -29,15 +29,14 @@ const MultipleChoiceSection = ({
     setQuestion(sectionContent.question);
     setOptions(sectionContent.options);
     setAnswer(sectionContent.correct_answer);
-  }, [sectionContent]);
+  }, [sectionContent.question, sectionContent.options, sectionContent.correct_answer]);
 
   useEffect(() => {
     setSectionContent({ question, options, correct_answer });
   }, [question, options, correct_answer]);
 
-  const handleQuestionChange = (e: { target: { value: string } }) => {
+  const handleQuestionChange = (e: { target: { value: string } }) =>
     setQuestion(e.target.value);
-  }
 
   const handleAddOption = (e: KeyboardEvent<HTMLTextAreaElement | HTMLInputElement>) => {
     // Only add option if 'enter' key is pressed
@@ -59,7 +58,7 @@ const MultipleChoiceSection = ({
   }
 
   // Format is all characters of an option simply to lowercase.
-  const formatValue = (value: string) => (value.toLowerCase());
+  const formatValue = (value: string) => (value ? value.toLowerCase() : '');
 
   return ((role === 'educator')
     ? <>
@@ -81,7 +80,7 @@ const MultipleChoiceSection = ({
             onChange={handleSelectAnswer}
             value={formatValue(correct_answer)}
           >
-            {options.map(option => (
+            {options && options.map(option => (
               <Box sx={{ display: 'flex', flexDirection: 'row' }} key={option}>
                 <FormControlLabel value={formatValue(option)} control={<Radio />} label={option} />
                 <Button onClick={() => handleRemoveOption(option)}>

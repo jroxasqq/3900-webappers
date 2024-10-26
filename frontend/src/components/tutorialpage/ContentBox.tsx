@@ -88,6 +88,7 @@ const ContentBox = (props: {
           id='content-box-title'
           placeholder='Title value must be unique'
           onKeyDown={handleTitleChange}
+          onBlur={(e) => props.setSectionTitle && props.setSectionTitle(e.target.value)}
         />
       }
       <Box

@@ -22,6 +22,7 @@ const pathwayTypes = [
 const AdaptiveDropdowns = ({
   selected,
   titles,
+  sectionType,
   sectionContent,
   adaptiveData,
   setAdaptiveData,
@@ -29,6 +30,7 @@ const AdaptiveDropdowns = ({
 }: {
   selected: string,
   titles: string[],
+  sectionType: string,
   sectionContent: Object,
   adaptiveData: AdaptiveData,
   setAdaptiveData: Function,
@@ -80,16 +82,20 @@ const AdaptiveDropdowns = ({
 
   return (
     <>
-      <Typography sx={{ fontWeight: 'bold' }}>Adaptive Pathway Type</Typography>
-      <Select
-        sx={{ width: '35%' }}
-        value={adaptiveData.type || ''}
-        onChange={(e) => setAdaptiveData({ ...adaptiveData, type: e.target.value })}
-      >
-        {pathwayTypes.map(type => (
-          <MenuItem value={type.toLowerCase()} key={type}>{type}</MenuItem>
-        ))}
-      </Select>
+      {(sectionType !== 'content') &&
+        <>
+          <Typography sx={{ fontWeight: 'bold' }}>Adaptive Pathway Type</Typography>
+          <Select
+            sx={{ width: '35%' }}
+            value={adaptiveData.type || ''}
+            onChange={(e) => setAdaptiveData({ ...adaptiveData, type: e.target.value })}
+          >
+            {pathwayTypes.map(type => (
+              <MenuItem value={type.toLowerCase()} key={type}>{type}</MenuItem>
+            ))}
+          </Select>
+        </>
+      }
       <Typography
         sx={{
           marginTop: '1em',
