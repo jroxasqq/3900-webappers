@@ -2,7 +2,7 @@ from flask import Flask, jsonify, request
 from flask_cors import CORS
 from pymongo import MongoClient
 from dotenv import load_dotenv
-from helpers import hash_password, verify_password, generate_secret_key, create_token, verify_token, generate_join_code
+from helpers import hash_password, verify_password, generate_secret_key, create_token, verify_token, generate_join_code, replace_id
 from bson import ObjectId
 from collections import defaultdict
 from pprint import pp
@@ -523,6 +523,15 @@ def delete_classroom(classroom_id):
     if not classroom:
         return jsonify({"error": "Classroom not found"}), 404
 
+    tutorials = db.tutorials.find({"classroom_id": classroom_id})
+
+    # Delete associated content
+    for tutorial in tutorials:
+        db.content.delete_many({"tutorial_id": str(tutorial["_id"])})
+
+    # Delete all tutorials in this classroom
+    db.tutorials.delete_many({"classroom_id": classroom_id})
+
     # Delete the classroom
     delete_result = db.classrooms.delete_one({"_id": obj_class_id})
     if delete_result.deleted_count == 0:
@@ -668,7 +677,7 @@ def create_tutorial(classroom_id):
         "status": status,
         "visibility": visibility,
         "creator_id": payload.get('user_id'),
-        "classroom_id": obj_class_id,
+        "classroom_id": str(obj_class_id),
         "order": []
     }
 
@@ -706,6 +715,23 @@ def get_classroom_tutorials(classroom_id):
     tutorials = db.tutorials.find({"classroom_id": obj_class_id})
     tutorial_list = []
     for tutorial in tutorials:
+        
+        # find the progress of the tutorials
+        progress_document = db.tutorial_progress.find_one({
+            "user_id": payload.get("user_id"),
+            "tutorial_id": str(tutorial['_id'])
+        })
+
+        status = "not_started"
+        current_content = None
+
+        if progress_document:
+            status = progress_document["status"]
+            if status == "in_progress":
+                current_content = progress_document["content_id"]
+
+
+
         tutorial_list.append({
             "tutorial_id": str(tutorial['_id']),
             "title": tutorial['title'],
@@ -713,7 +739,9 @@ def get_classroom_tutorials(classroom_id):
             "deadline": tutorial['deadline'],
             "release_date": tutorial['release_date'],
             "status": tutorial.get('status'),
-            "visibility": tutorial.get('visibility')
+            "visibility": tutorial.get('visibility'),
+            "status": status,
+            "current_content": current_content
         })
 
     return jsonify(tutorial_list), 200
@@ -996,12 +1024,173 @@ def delete_tutorial(tutorial_id):
     if not tutorial:
         return jsonify({"error": "Tutorial not found"}), 404
 
+    # Delete associated content
+    db.content.delete_many({"tutorial_id": tutorial_id})
+
     # Delete the tutorial
     delete_result = db.tutorials.delete_one({"_id": obj_tutorial_id})
     if delete_result.deleted_count == 0:
         return jsonify({"error": "Failed to delete tutorial"}), 500
 
     return jsonify({"message": "Tutorial deleted successfully"}), 200
+
+@app.route('/api/tutorial/<tutorial_id>/content/<content_id>', methods=['PUT'])
+def update_content(tutorial_id, content_id):
+    db = get_db()
+    content_data = request.json
+
+    auth_header = request.headers.get('Authorization')
+    if auth_header:
+        token = auth_header.split(" ")[1]
+    else:
+        return jsonify({"error": "token is missing"}), 401
+
+    payload = verify_token(token, SECRET_KEY)
+    if payload is None:
+        return jsonify({"error": "invalid token"}), 401
+
+    if blacklist.find_one({"token": token}) is not None:
+        return jsonify({"error": "invalid token"}), 401
+
+    try:
+        obj_tutorial_id = ObjectId(tutorial_id)
+    except Exception:
+        return jsonify({"error": "invalid tutorial id format"}), 400
+
+    try:
+        obj_content_id = ObjectId(content_id)
+    except Exception:
+        return jsonify({"error": "invalid content id format"}), 400
+
+    tutorial = db.tutorials.find_one({"_id": obj_tutorial_id})
+    if not tutorial:
+        return jsonify({"error": "Tutorial not found"}), 404
+
+    content = db.content.find_one({"_id": obj_content_id, "tutorial_id": tutorial_id})
+    if not content:
+        return jsonify({"error": "Content not found in tutorial"}), 404
+
+    if not content_data:
+        return jsonify({"error": "No data provided for update"}), 400
+
+    db.content.update_one({"_id": obj_content_id}, {"$set": content_data})
+
+    return jsonify({"message": "Content updated successfully"}), 200
+
+@app.route('/api/tutorial/<tutorial_id>/content/<content_id>', methods=['DELETE'])
+def delete_content(tutorial_id, content_id):
+    db = get_db()
+
+    # Extract token
+    auth_header = request.headers.get('Authorization')
+    if auth_header:
+        token = auth_header.split(" ")[1]
+    else:
+        return jsonify({"error": "token is missing"}), 401
+
+    # Verify token
+    payload = verify_token(token, SECRET_KEY)
+    if payload is None:
+        return jsonify({"error": "invalid token"}), 401
+
+    # Check if token is in blacklist
+    if blacklist.find_one({"token": token}) is not None:
+        return jsonify({"error": "invalid token"}), 401
+
+    # Check format of id
+    try:
+        tutorial_id = ObjectId(tutorial_id)
+        content_id = ObjectId(content_id)
+    except Exception:
+        return jsonify({"error": "invalid id format"}), 400
+
+    # Check if content exists
+    content = db.content.find_one({"_id": content_id})
+    if not content:
+        return jsonify({"error": "content not found"}), 404
+
+    # Delete content ID from the tutorial's order list atomically
+    update_result = db.tutorials.update_one(
+        {"_id": tutorial_id},
+        {"$pull": {"order": str(content_id)}}
+    )
+
+    # Check if tutorial exists
+    if update_result.matched_count == 0:
+        return jsonify({"error": "Tutorial not found"}), 404
+
+    # delete content object
+    delete_result = db.content.delete_one({"_id": content_id})
+    if delete_result.deleted_count == 0:
+        return jsonify({"error": "Failed to delete content"}), 500
+
+    # find all content that is pointing to deleted content 
+    content_list = db.content.find({"tutorial_id": str(tutorial_id)})
+
+    # replace any occurences of content_id with None
+    for c in content_list:
+        adaptive_pathway = c.get("adaptive_pathway", None)
+
+        if adaptive_pathway:
+            replace_id(adaptive_pathway, str(content_id))
+
+            db.content.update_one(
+                {"_id": c["_id"]},
+                {"$set": {"adaptive_pathway": adaptive_pathway}}
+            )
+
+    return jsonify({"message": "Content deleted successfully"}), 200
+
+@app.route('/api/tutorial/<tutorial_id>/content/<content_id>', methods=['POST'])
+def save_progresss(tutorial_id, content_id):
+    db = get_db()
+    progress_data = request.json
+
+    # Extract token and verify
+    auth_header = request.headers.get('Authorization')
+    if not auth_header:
+        return jsonify({"error": "token is missing"}), 401
+
+    token = auth_header.split(" ")[1]
+    payload = verify_token(token, SECRET_KEY)
+    if not payload:
+        return jsonify({"error": "Invalid token"}), 401
+
+    # Check format of tutorial_id
+    try:
+        tutorial_id = ObjectId(tutorial_id)
+        content_id = ObjectId(content_id)
+    except Exception:
+        return jsonify({"error": "invalid id format"}), 400
+
+
+    # Check for valid tutorial and content_id
+    tutorial = db.tutorials.find_one({"_id": tutorial_id})
+    if not tutorial: return jsonify({"error": "Tutorial not valid"}), 404
+    content = db.content.find_one({"_id": content_id})
+    if not content: return jsonify({"error": "Content not valid"}), 404
+
+    # Ensure valid status value
+    valid_statuses = {"in_progress", "complete"}
+    status = progress_data.get("status")
+    if status not in valid_statuses:
+        return jsonify({"error": "Invalid status"}), 400
+
+    # insert into database or update if already exists
+    db.tutorial_progress.update_one(
+        {
+            "user_id": payload.get("user_id"),
+            "tutorial_id": str(tutorial_id),
+            "content_id": str(content_id)
+        },
+        {
+            "$set": {"status": status}
+        },
+        upsert=True
+    )
+
+    return jsonify({"message": "progress updated successfully"}), 201
+
 
 @app.route('/api/tutorial/<tutorial_id>/content/<content_id>', methods=['GET'])
 def get_content(tutorial_id, content_id):

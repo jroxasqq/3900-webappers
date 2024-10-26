@@ -1104,3 +1104,138 @@ class TestGetResponse():
 
         assert list[q7_id]["time_taken"] == 70
         assert list[q7_id]["is_correct"] == False
+
+class TestSaveProgress():
+    def test_save_progress_successfully(self, client):
+        reg_res = client.post('/api/auth/register', json=register_data)
+        user_id = reg_res.get_json()["user_id"]
+
+        # confirm registration
+        client.post(f'/api/auth/confirm/{user_id}')
+
+        # Login with user
+        login_res = client.post('/api/auth/login', json=login_data)
+        user_id = login_res.get_json()['user_id']
+        token = login_res.get_json()['token']
+
+        # Create classroom 
+        class_res = client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_data)
+        class_id = class_res.get_json()["classroom_id"]
+
+        tutorial_data1 = {
+            "title": "Tutorial 1",
+            "description": "a tutorial about elements of periodic table",
+            "deadline": future_time,
+            "release_date": current_time,
+            "status": "open",
+            "visibility": "All classroom members"
+        }
+
+        tutorial_data2 = {
+            "title": "Tutorial 2",
+            "description": "a tutorial about elements of periodic table",
+            "deadline": future_time,
+            "release_date": current_time,
+            "status": "open",
+            "visibility": "All classroom members"
+        }
+
+        tutorial_data3 = {
+            "title": "Tutorial 3",
+            "description": "a tutorial about elements of periodic table",
+            "deadline": future_time,
+            "release_date": current_time,
+            "status": "open",
+            "visibility": "All classroom members"
+        }
+
+        # Create tutorial
+        tute_id1 = client.post(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'},json=tutorial_data1).get_json()["tutorial_id"]
+        tute_id2 = client.post(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'},json=tutorial_data2).get_json()["tutorial_id"]
+        tute_id3 = client.post(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'},json=tutorial_data3).get_json()["tutorial_id"]
+        
+
+        question_1 = {
+            "type": "multiple choice", 
+            "title": "question 1",
+            "question": "question 1",
+            "options": ["A", "B", "C", "D"],
+            "correct_answer": "A",
+            "adaptive_pathway": {
+                "type": None,
+                "max_attempts": 1,
+                "on_next": None
+            }
+        }   
+
+        question_2 = {
+            "type": "multiple choice", 
+            "title": "question 2",
+            "question": "question 2",
+            "options": ["A", "B", "C", "D"],
+            "correct_answer": "B",
+            "adaptive_pathway": {
+                "type": "individual answers",
+                "max_attempts": 1,
+                "pathways": {
+                    "A": None,
+                    "B": None,
+                    "C": None,
+                    "D": None,
+                }
+            }
+        }  
+
+        question_3 = {
+            "type": "multiple choice", 
+            "title": "question 3",
+            "question": "question 3",
+            "options": ["A", "B", "C", "D"],
+            "correct_answer": "A",
+            "adaptive_pathway": {
+                "type": None,
+                "max_attempts": 1,
+                "on_next": None
+            }
+        }  
+
+        # insert content
+        tute1_content1 = client.post(f'/api/tutorial/{tute_id1}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_3).get_json()["content_id"]
+        tute1_content2 = client.post(f'/api/tutorial/{tute_id1}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_2).get_json()["content_id"]
+        tute1_content3 = client.post(f'/api/tutorial/{tute_id1}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_1).get_json()["content_id"]
+
+        tute2_content1 = client.post(f'/api/tutorial/{tute_id2}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_3).get_json()["content_id"]
+        tute2_content2 = client.post(f'/api/tutorial/{tute_id2}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_2).get_json()["content_id"]
+        tute2_content3 = client.post(f'/api/tutorial/{tute_id2}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_1).get_json()["content_id"]
+
+        tute3_content1 = client.post(f'/api/tutorial/{tute_id3}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_3).get_json()["content_id"]
+        tute3_content2 = client.post(f'/api/tutorial/{tute_id3}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_2).get_json()["content_id"]
+        tute3_content3 = client.post(f'/api/tutorial/{tute_id3}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_1).get_json()["content_id"]
+
+
+        # update progress of each tutorial
+        tute1_progress = {"status": "in_progress"}
+        res1 = client.post(f'/api/tutorial/{tute_id1}/content/{tute1_content1}', headers={'Authorization': f'Bearer {token}'},json=tute1_progress)
+
+        tute2_progress = {"status": "complete"}
+        res2 = client.post(f'/api/tutorial/{tute_id2}/content/{tute2_content2}', headers={'Authorization': f'Bearer {token}'},json=tute2_progress)
+
+        # test that progress is saved successfully in DB
+        assert res1.status_code == 201 and res2.status_code == 201
+
+        # test progress is present when retrieving tutorials
+        tutorial_list = client.get(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'}).get_json()
+        pp(tutorial_list)
+
+        for tute in tutorial_list:
+            if tute["tutorial_id"] == tute_id1:
+                assert tute["status"] == "in_progress"
+                assert tute["current_content"] == tute1_content1
+            elif tute["tutorial_id"] == tute_id2:
+                assert tute["status"] == "complete"
+                assert tute["current_content"] == None
+            elif tute["tutorial_id"] == tute_id3:
+                assert tute["status"] == "not_started"
+                assert tute["current_content"] == None
+
+

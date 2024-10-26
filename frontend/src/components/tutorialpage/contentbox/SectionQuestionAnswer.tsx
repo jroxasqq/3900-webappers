@@ -4,6 +4,7 @@ import MultipleChoiceSection from "./sectiontypes/MultipleChoiceSection";
 import SectionTypeDropdown from "./SectionTypeDropdown";
 
 import { SectionContentMultipleChoice } from "@/types";
+import ContentSection from "./sectiontypes/content/ContentSection";
 
 const SectionQuestionAnswer = ({
   sectionType,
@@ -25,7 +26,11 @@ const SectionQuestionAnswer = ({
           setSectionContent={setSectionContent}
         />
       case 'content':
-        return <></>
+        return <ContentSection
+          role='educator'
+          sectionContent={sectionContent}
+          setSectionContent={setSectionContent}
+        />
     }
   }
 
