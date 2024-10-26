@@ -523,6 +523,15 @@ def delete_classroom(classroom_id):
     if not classroom:
         return jsonify({"error": "Classroom not found"}), 404
 
+    tutorials = db.tutorials.find({"classroom_id": classroom_id})
+
+    # Delete associated content
+    for tutorial in tutorials:
+        db.content.delete_many({"tutorial_id": str(tutorial["_id"])})
+
+    # Delete all tutorials in this classroom
+    db.tutorials.delete_many({"classroom_id": classroom_id})
+
     # Delete the classroom
     delete_result = db.classrooms.delete_one({"_id": obj_class_id})
     if delete_result.deleted_count == 0:
@@ -996,6 +1005,9 @@ def delete_tutorial(tutorial_id):
     if not tutorial:
         return jsonify({"error": "Tutorial not found"}), 404
 
+    # Delete associated content
+    db.content.delete_many({"tutorial_id": tutorial_id})
+
     # Delete the tutorial
     delete_result = db.tutorials.delete_one({"_id": obj_tutorial_id})
     if delete_result.deleted_count == 0:
@@ -1069,6 +1081,43 @@ def delete_content(tutorial_id, content_id):
         "content_id": str(content_id),
         "message": "Content deleted successfully"
     }), 200
+
+@app.route('/api/tutorial/<tutorial_id>/content/<content_id>', methods=['PUT'])
+def update_content(tutorial_id, content_id):
+    db = get_db()
+    content_data = request.json
+
+    payload = verify_token(token, SECRET_KEY)
+    if payload is None:
+        return jsonify({"error": "invalid token"}), 401
+
+    if blacklist.find_one({"token": token}) is not None:
+        return jsonify({"error": "invalid token"}), 401
+
+    try:
+        obj_tutorial_id = ObjectId(tutorial_id)
+    except Exception:
+        return jsonify({"error": "invalid tutorial id format"}), 400
+
+    try:
+        obj_content_id = ObjectId(content_id)
+    except Exception:
+        return jsonify({"error": "invalid content id format"}), 400
+
+    tutorial = db.tutorials.find_one({"_id": obj_tutorial_id})
+    if not tutorial:
+        return jsonify({"error": "Tutorial not found"}), 404
+
+    content = db.content.find_one({"_id": obj_content_id, "tutorial_id": tutorial_id})
+    if not content:
+        return jsonify({"error": "Content not found in tutorial"}), 404
+
+    if not content_data:
+        return jsonify({"error": "No data provided for update"}), 400
+
+    db.content.update_one({"_id": obj_content_id}, {"$set": content_data})
+
+    return jsonify({"message": "Content updated successfully"}), 200
 
 if __name__ == "__main__":
     app.run(port=4000, debug=True)
