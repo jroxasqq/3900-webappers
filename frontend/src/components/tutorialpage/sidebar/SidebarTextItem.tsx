@@ -1,10 +1,14 @@
 import { useState } from 'react';
 import { Button, MenuItem, Typography } from "@mui/material";
 import { Close, Remove } from "@mui/icons-material";
+import axios from 'axios';
 
 import { SectionsData } from '@/types';
+import config from '@/src/config.json';
+import { fetchContent } from '@/src/fetchHelpers';
 
 const SidebarTextItem = ({
+  tutorialId,
   title,
   selected,
   setSelected,
@@ -14,13 +18,14 @@ const SidebarTextItem = ({
   setSectionsData,
   role = 'student'
 }: {
+  tutorialId?: string,
   title: string,
   selected: string,
   setSelected: Function,
   titles?: string[],
   setTitles?: Function,
   sectionsData?: SectionsData,
-  setSectionsData?: Function,
+  setSectionsData?: Function
   role?: string
 }) => {
   const [isRemoving, setIsRemoving] = useState(false);
@@ -28,25 +33,34 @@ const SidebarTextItem = ({
   const handleRemoveButton = (e: { stopPropagation: () => void }) => {
     e.stopPropagation();
     if (isRemoving && titles && setTitles) {
-      const idx = titles.indexOf(title);
-      setTitles(titles.filter((t: string) => t !== title));
-      setIsRemoving(false);
+      try {
+        const auth = { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } };
 
-      // Remove section from sectionsData.
-      if (sectionsData && setSectionsData)
-        setSectionsData(Object.fromEntries(
-          Object.entries(sectionsData).filter(([sectionTitle]) => sectionTitle !== title))
-        );
+        let contentId = sectionsData ? Object.keys(sectionsData).find(id => sectionsData[id].sectionTitle === title) : '';
 
-      // Re-assign the currently selected section to either the previous section or the next
-      // section. Either one will always exists since the remove button only appears if there's
-      // at least 2 sections.
-      setSelected(titles[(idx >= 1) ? (idx - 1) : (idx + 1)]);
+        // Remove item in the backend.
+        axios.delete(`${config.BASE_URL}/api/tutorial/${tutorialId}/content/${contentId}`, auth);
+
+        if (tutorialId && setSectionsData)
+          fetchContent(tutorialId, setSectionsData);
+
+        setIsRemoving(false);
+        setSelected("");
+      } catch (error) {
+        console.log(error);
+      }
     } else {
       // The remove button is first set to '-' then after one click it's changed to 'x'.
       // This is done so user doesn't accidently remove a section.
       setIsRemoving(true);
     }
+  }
+
+  const getContentId = (title: string) => {
+    if (sectionsData)
+      for (const id of Object.keys(sectionsData))
+        if (sectionsData[id].sectionTitle === title)
+          setSelected(id);
   }
 
   return (
@@ -57,7 +71,7 @@ const SidebarTextItem = ({
           padding: '0.8em 0 0.8em 1.5em',
           justifyContent: 'space-between'
         }}
-        onClick={() => setSelected(title)}
+        onClick={() => getContentId(title)}
       >
         <Typography noWrap>{title}</Typography>
         {(role === 'educator' && titles && titles.length > 1)

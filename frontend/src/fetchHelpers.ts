@@ -1,9 +1,17 @@
 "use client";
 
 import config from "@/src/config.json";
-import { Classroom, ClassroomSummary, Tutorial, User } from "@/types";
 import axios from "axios";
 import { useAppContext } from "./context";
+
+import {
+  Classroom,
+  ClassroomSummary,
+  SectionsData,
+  Tutorial,
+  TutorialContent,
+  User
+} from "@/types";
 
 export const fetchClassroom = async (
   classroomId: string,
@@ -110,27 +118,14 @@ export const leaveClassroom = async (classroomId: string, userId: string) => {
   }
 };
 
-export const fetchTutorials = async (classroomId: string) => {
-  const token = localStorage.getItem("token");
-  if (!token) {
-    throw new Error("Authorization token is missing");
-  }
-
+export const fetchTutorials = async (
+  classroomId: string,
+  setTutorials: Function
+) => {
   try {
-    const response = await fetch(`/api/classrooms/${classroomId}/tutorials`, {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
-
-    if (response.ok) {
-      const data = await response.json();
-      return data;
-    } else {
-      const errRes = await response.json();
-      throw new Error(errRes.error || "Failed to fetch tutorials");
-    }
+    const auth = { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } };
+    const res = await axios.get(`${config.BASE_URL}/api/classrooms/${classroomId}/tutorials`, auth);
+    setTutorials(res.data);
   } catch (error) {
     console.log(error);
   }
@@ -144,12 +139,9 @@ export const fetchTutorial = async (
   try {
     const token = localStorage.getItem("token");
 
-    const res = await axios.get(
-      `${config.BASE_URL}/api/tutorial/${tutorialId}`,
-      {
-        headers: { Authorization: `Bearer ${token}` },
-      }
-    );
+    const res = await axios.get(`${config.BASE_URL}/api/tutorials/${tutorialId}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
     setTutorial(res.data);
     console.log(res.data);
   } catch (error) {
@@ -170,4 +162,68 @@ export const editTutorial = async (
   } catch (error) {
     console.log(error);
   }
+};
+const getSectionContent = (section: TutorialContent) => {
+  switch (section.type) {
+    case 'multiple choice':
+      return {
+        question: section.question,
+        options: section.options,
+        correct_answer: section.correct_answer
+      };
+    case 'drag and drop':
+      return {};
+    case 'hotspot':
+      return {};
+    case 'content':
+      return {
+        content: section.content
+      };
+    default:
+      return {};
+  }
+};
+
+// Format to be compliant with tutorial create/edit format.
+const formatContent = (content: TutorialContent[]) => {
+  const formattedContent: SectionsData = {};
+
+  content.forEach((section: TutorialContent) => {
+    formattedContent[section._id] = {
+      sectionTitle: section.title,
+      sectionType: section.type,
+      sectionContent: getSectionContent(section),
+      adaptiveData: section.adaptive_pathway
+    }
+  });
+
+  return formattedContent;
+};
+
+export const fetchContent = async (
+  tutorialId: string,
+  setContent: Function
+) => {
+  try {
+    const token = localStorage.getItem("token");
+
+    const res = await axios.get(`${config.BASE_URL}/api/tutorial/${tutorialId}/content`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    setContent(formatContent(res.data));
+  } catch (error) {
+    console.log(error);
+  }
+};
+
+export const setOrderTitles = async (
+  tutorialId: string,
+  sectionsData: SectionsData,
+  setTitles: Function
+) => {
+  const token = localStorage.getItem("token");
+  const res = await axios.get(`${config.BASE_URL}/api/tutorials/${tutorialId}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  setTitles((res.data.order).map((id: string) => sectionsData[id].sectionTitle));
 };

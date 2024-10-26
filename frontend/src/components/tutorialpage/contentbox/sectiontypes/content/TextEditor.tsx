@@ -9,7 +9,6 @@ import ImageResize from 'tiptap-extension-resize-image';
 import { generateHTML } from '@tiptap/core';
 
 import MenuBar from "./MenuBar";
-import { useState } from "react";
 
 const TextEditor: React.FC<{
   editable: boolean;
@@ -25,7 +24,6 @@ const TextEditor: React.FC<{
 
   const isDefault = (obj: Object) => {
     const defaultContent: Object = { question: '', options: ['Option 1'], correct_answer: 'Option 1' };
-    console.log(obj);
     return (
       !obj
       || JSON.stringify(obj) === JSON.stringify(defaultContent)
@@ -35,10 +33,10 @@ const TextEditor: React.FC<{
 
   const editor = useEditor({
     extensions,
-    content: isDefault(sectionContent) ? `` : generateHTML(sectionContent, extensions),
+    content: isDefault(sectionContent.content) ? `` : generateHTML(sectionContent.content, extensions),
     onUpdate: ({ editor }) => {
       const json = editor.getJSON();
-      setSectionContent(json);
+      setSectionContent({ content: json });
     },
   });
 
@@ -48,12 +46,12 @@ const TextEditor: React.FC<{
 
   return (
     editor ?
-    <Box sx={{ width: '100%', border: editable ? 'solid lightgray 1px' : 'none' }}>
-      { editable && <MenuBar editor={editor} /> }
-      <EditorContent editor={editor} />
-    </Box>
-    :
-    <></>
+      <Box sx={{ width: '100%', border: editable ? 'solid lightgray 1px' : 'none' }}>
+        {editable && <MenuBar editor={editor} />}
+        <EditorContent editor={editor} />
+      </Box>
+      :
+      <></>
   )
 }
 

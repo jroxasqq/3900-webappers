@@ -114,7 +114,7 @@ def user_login():
     valid_password = verify_password(password, valid_user.get("hashed_password"))
     if not valid_password:
         return jsonify({"error": "invalid email or password"}), 401
-    
+
     is_confirmed = valid_user.get("is_confirmed")
     if not is_confirmed:
         return jsonify({"error": "account has not yet been confirmed"}), 403
@@ -137,7 +137,7 @@ def get_user_classrooms(user_id):
         obj_user_id = ObjectId(user_id)
     except Exception:
         return jsonify({"error": "invalid user ID format"}), 400
-    
+
     # Search DB for user
     found_user = db.users.find_one({"_id": obj_user_id}, {"hashed_password": 0, "tokens": 0})
     if not found_user:
@@ -172,7 +172,7 @@ def join_classroom():
         token = auth_header.split(" ")[1]
     else:
         return jsonify({"error": "token is missing"}), 401
-    
+
     data = request.json
     join_code = data.get('join_code')
     if not join_code:
@@ -181,7 +181,7 @@ def join_classroom():
     payload = verify_token(token, SECRET_KEY)
     if payload is None:
         return jsonify({"error": "invalid token"}), 401
-    
+
     user_id = payload.get('user_id')
 
     # Convert id to ObjectID
@@ -189,7 +189,7 @@ def join_classroom():
         obj_user_id = ObjectId(user_id)
     except Exception:
         return jsonify({"error": "invalid user ID format"}), 400
-    
+
     # Search DB for user
     user = db.users.find_one({"_id": obj_user_id}, {"hashed_password": 0, "tokens": 0})
     if not user:
@@ -218,7 +218,7 @@ def join_classroom():
                 return jsonify({"error": "only educators can use the educator join code"}), 400
         else:
             return jsonify({"error": "join code is not valid"}), 404
-    
+
     return jsonify(response)
 
 @app.route('/api/classrooms/remove_users/<classroom_id>', methods=['DELETE'])
@@ -247,7 +247,7 @@ def remove_users(classroom_id):
         except Exception:
             invalid_ids.append(str(user_id))
             continue
-        
+
         # Search DB for user
         found_user = db.users.find_one({"_id": obj_user_id}, {"hashed_password": 0, "tokens": 0})
         if not found_user:
@@ -282,11 +282,11 @@ def user_logout():
         token = auth_header.split(" ")[1]
     else:
         return jsonify({"error": "token is missing"}), 401
-    
+
     # check if valid is invalid
     if verify_token(token, SECRET_KEY) is None:
         return jsonify({"error": "invalid token"}), 401
-    
+
     # check if token is blacklisted
     if blacklist.find_one({"token": token}) is not None:
         return jsonify({"error": "invalid token"}), 401
@@ -303,14 +303,14 @@ def confirm_user(user_id):
         obj_user_id = ObjectId(user_id)
     except Exception:
         return jsonify({"error": "invalid user ID format"}), 400
-    
+
     user = db.users.find_one({"_id": obj_user_id}, {"hashed_password": 0})
     if not user:
         return jsonify({"error": "user not found"}), 404
-    
+
     if user['is_confirmed']:
         return jsonify({"error": "account is already confirmed"}), 400
-    
+
     # Update user in DB to confirmed
     db.users.update_one(
         {"_id": obj_user_id},
@@ -336,7 +336,7 @@ def get_user(user_id):
     # Verify token
     if verify_token(token, SECRET_KEY) is None:
         return jsonify({"error": "invalid token"}), 401
-    
+
     # check if token is blacklisted
     if blacklist.find_one({"token": token}) is not None:
         return jsonify({"error": "invalid token"}), 401
@@ -346,12 +346,12 @@ def get_user(user_id):
         obj_user_id = ObjectId(user_id)
     except Exception:
         return jsonify({"error": "invalid user ID format"}), 400
-    
+
     # Search DB for user
     found_user = db.users.find_one({"_id": obj_user_id}, {"hashed_password": 0})
     if not found_user:
         return jsonify({"error": "user not found"}), 404
-    
+
     found_user['_id'] = str(found_user['_id'])
 
     return jsonify(found_user), 200
@@ -366,7 +366,7 @@ def create_classroom():
         token = auth_header.split(" ")[1]
     else:
         return jsonify({"error": "token is missing"}), 401
-    
+
     payload = verify_token(token, SECRET_KEY)
     if payload is None:
         return jsonify({"error": "invalid token"}), 401
@@ -374,11 +374,11 @@ def create_classroom():
     # check if token is blacklisted
     if blacklist.find_one({"token": token}) is not None:
         return jsonify({"error": "invalid token"}), 401
-    
+
     classroom_data = request.json
     if not classroom_data:
         return jsonify({"error": "no data provided"}), 400
-    
+
     course_code = classroom_data.get('course_code')
     name = classroom_data.get('name')
     term = classroom_data.get('term')
@@ -387,9 +387,9 @@ def create_classroom():
 
     if not course_code or not name or not term or not colour:
         return jsonify({"error": "missing required fields"}), 400
-    
+
     query = {
-        "name": name, 
+        "name": name,
         "course_code": course_code,
         "term": term,
         "educators": creator_id
@@ -398,7 +398,7 @@ def create_classroom():
     found_classroom = db.classrooms.find_one(query)
     if found_classroom:
         return jsonify({"error": "classroom already exists"}), 400
-    
+
     classroom_document = {
         "name": name,
         "course_code": course_code,
@@ -547,23 +547,23 @@ def insert_response(tutorial_id, content_id):
     # Check response data is valid
     if not response_data:
         return jsonify({"error": "response data is missing"}), 400
-    
+
     # Extract token from Authorization Header
     auth_header = request.headers.get('Authorization')
     if auth_header:
         token = auth_header.split(" ")[1]
     else:
         return jsonify({"error": "token is missing"}), 401
-    
+
     # Verify token
     payload = verify_token(token, SECRET_KEY)
     if payload is None:
         return jsonify({"error": "invalid token"}), 401
-    
+
     # check if token is blacklisted
     if blacklist.find_one({"token": token}) is not None:
         return jsonify({"error": "invalid token"}), 401
-    
+
     # check if valid tutorial
     tutorial = db.tutorials.find_one({"_id": ObjectId(tutorial_id)})
     if not tutorial: return jsonify({"error": "tutorial does not exist"}), 404
@@ -578,21 +578,21 @@ def insert_response(tutorial_id, content_id):
     # get number of attempts made on the question
     is_max_attempt = True if response_data.get("attempt") == path.get("max_attempts") else False
 
-    # determine the next question based on the adpative pathway 
+    # determine the next question based on the adpative pathway
     if path.get("type") == "right or wrong":
         if response_data.get("is_correct"):
             next_id = path.get("on_correct")
         elif not response_data.get("is_correct") and not is_max_attempt:
             next_id = content_id
-        else: 
+        else:
             next_id = path.get("on_incorrect")
     elif path.get("type") == "individual answers":
         if response_data.get("is_correct"):
-            next_id = path.get("pathways").get(response_data.get("response")) 
+            next_id = path.get("pathways").get(response_data.get("response"))
         elif not is_max_attempt:
             next_id = content_id
         else:
-            next_id = path.get("pathways").get(response_data.get("response")) 
+            next_id = path.get("pathways").get(response_data.get("response"))
     elif path.get("type") is None:
         if response_data.get("is_correct"):
             next_id = path.get("on_next")
@@ -654,7 +654,7 @@ def create_tutorial(classroom_id):
     tutorial_data = request.json
     if not tutorial_data:
         return jsonify({"error": "no data provided"}), 400
-    
+
     title = tutorial_data.get('title')
     description = tutorial_data.get('description')
     deadline = tutorial_data.get('deadline')
@@ -664,7 +664,7 @@ def create_tutorial(classroom_id):
 
     if not title or not description or not deadline or not release_date or not status or not visibility:
         return jsonify({"error": "missing required fields"}), 400
-    
+
     found_tutorial = db.tutorials.find_one({"title": title, "classroom_id": obj_class_id})
     if found_tutorial:
         return jsonify({"error": "tutorial with the same name already exists"}), 400
@@ -711,11 +711,11 @@ def get_classroom_tutorials(classroom_id):
     classroom = db.classrooms.find_one({"_id": obj_class_id})
     if not classroom:
         return jsonify({"error": "Classroom not found"}), 404
-    
-    tutorials = db.tutorials.find({"classroom_id": obj_class_id})
+
+    tutorials = db.tutorials.find({"classroom_id": classroom_id})
     tutorial_list = []
     for tutorial in tutorials:
-        
+
         # find the progress of the tutorials
         progress_document = db.tutorial_progress.find_one({
             "user_id": payload.get("user_id"),
@@ -746,7 +746,7 @@ def get_classroom_tutorials(classroom_id):
 
     return jsonify(tutorial_list), 200
 
-@app.route('/api/tutorial/<tutorial_id>/content', methods=['POST']) 
+@app.route('/api/tutorial/<tutorial_id>/content', methods=['POST'])
 def add_content(tutorial_id):
     db = get_db()
     content_data = request.json
@@ -758,7 +758,7 @@ def add_content(tutorial_id):
     else:
         return jsonify({"error": "token is missing"}), 401
 
-    # verify token 
+    # verify token
     payload = verify_token(token, SECRET_KEY)
     if payload is None:
         return jsonify({"error": "invalid token"}), 401
@@ -766,8 +766,8 @@ def add_content(tutorial_id):
     # check if token is blacklisted
     if blacklist.find_one({"token": token}) is not None:
         return jsonify({"error": "invalid token"}), 401
-    
-    # check if all necesary data is present 
+
+    # check if all necesary data is present
     keys = ["type", "title", "adaptive_pathway"]
     if not all(k in content_data for k in keys):
         return jsonify({"error": "missing required data for content"}), 400
@@ -776,14 +776,14 @@ def add_content(tutorial_id):
     found_tutorial = db.tutorials.find_one({"_id": ObjectId(tutorial_id)})
     if not found_tutorial:
         return jsonify({"error": "tutorial does not exist"}), 404
-    
+
     # add new fields
     content_data["tutorial_id"] = tutorial_id
 
     # Get the section query parameter
     section = request.args.get('section', type=int)
     if section is None:
-        return jsonify({"error": "section parameter is required and must be an integer"}), 400 
+        return jsonify({"error": "section parameter is required and must be an integer"}), 400
 
     # retrieve current "order" of tutorial
     content_order = found_tutorial.get("order", [])
@@ -804,7 +804,7 @@ def add_content(tutorial_id):
             {"$set": {"order": content_order}}
     )
 
-    
+
     return jsonify({
         "content_id": str(new_id),
         "message": "content added successfully"
@@ -826,11 +826,11 @@ def get_content(tutorial_id):
     payload = verify_token(token, SECRET_KEY)
     if payload is None:
         return jsonify({"error": "invalid token"}), 401
-    
+
     # Check if token is in blacklist
     if blacklist.find_one({"token": token}) is not None:
         return jsonify({"error": "invalid token"}), 401
-    
+
     # Check format of id
     try:
         tutorial_id = ObjectId(tutorial_id)
@@ -842,9 +842,9 @@ def get_content(tutorial_id):
     if not tutorial:
         return jsonify({"error": "Tutorial not found"}), 404
 
-    # get the order of the questions  
+    # get the order of the questions
     order = tutorial.get("order", [])
-    
+
     # grab all content for the tutorial
     content_list = list(db.content.find({"tutorial_id": str(tutorial_id)}))
 
@@ -949,16 +949,16 @@ def get_response(tutorial_id):
         token = auth_header.split(" ")[1]
     else:
         return jsonify({"error": "token is missing"}), 401
-    
+
     # verify token
     payload = verify_token(token, SECRET_KEY)
     if payload is None:
         return jsonify({"error": "invalid token"}), 401
-    
+
     # check if token is blacklisted
     if blacklist.find_one({"token": token}) is not None:
         return jsonify({"error": "invalid token"}), 401
-    
+
     # Check format of ids
     try:
         user_id = ObjectId(payload.get("user_id"))
@@ -975,7 +975,7 @@ def get_response(tutorial_id):
 
     responses = []
 
-    # Generate a list of responses 
+    # Generate a list of responses
     for content_id in content_ids:
         response = db.responses.find_one({
             "user_id": str(user_id),
@@ -996,7 +996,7 @@ def get_response(tutorial_id):
 
     # combine two lists to get a dictionary of responses
     responses_dict = dict(zip(content_ids, responses))
-    
+
     return jsonify(responses_dict), 200
 
 @app.route('/api/tutorials/<tutorial_id>', methods=['DELETE'])
@@ -1124,7 +1124,7 @@ def delete_content(tutorial_id, content_id):
     if delete_result.deleted_count == 0:
         return jsonify({"error": "Failed to delete content"}), 500
 
-    # find all content that is pointing to deleted content 
+    # find all content that is pointing to deleted content
     content_list = db.content.find({"tutorial_id": str(tutorial_id)})
 
     # replace any occurences of content_id with None

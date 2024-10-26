@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import { MenuItem, Select } from "@mui/material";
 
 const SectionTypeDropdown = ({

@@ -64,22 +64,36 @@ export type User = {
   _id: string;
 };
 
-export type SectionContentMultipleChoice = {
+export type SectionMultipleChoice = {
   question: string;
   options: string[];
   correct_answer: string;
 };
 
+export type SectionContent = {
+  content: Object[]
+}
+
+export type SectionDragAndDrop = {} // NOT IMPLEMENTED.
+
+export type SectionHotspot = {} // NOT IMPLEMENTED.
+
+export type SectionContentTypes =
+  | SectionMultipleChoice
+  | SectionContent
+  | SectionDragAndDrop
+  | SectionHotspot;
+
 export type AdaptiveDataNone = {
-  type: string;
-  next_question: string;
+  type: string,
+  on_next: string
 };
 
 export type AdaptiveDataCorrectIncorrect = {
-  type: string;
-  correct: string;
-  incorrect: string;
-  attempts: number;
+  type: string,
+  on_correct: string,
+  on_incorrect: string,
+  attempts: number
 };
 
 export type AdaptiveDataIndividualAnswers = {
@@ -87,6 +101,7 @@ export type AdaptiveDataIndividualAnswers = {
   pathways: {
     [option: string]: string;
   };
+  attempts: number
 };
 
 export type AdaptiveData =
@@ -95,9 +110,22 @@ export type AdaptiveData =
   | AdaptiveDataIndividualAnswers;
 
 export type SectionsData = {
-  [title: string]: {
+  [contentId: string]: {
+    sectionTitle: string,
     sectionType: string;
-    sectionContent: Object;
+    sectionContent: SectionContentTypes;
     adaptiveData: AdaptiveData;
   };
 };
+
+export type TutorialContent = {
+  _id: string,
+  tutorial_id: string,
+  type: string,
+  title: string,
+  question?: string, // multiple choice section
+  options?: string[], // multiple choice section
+  correct_answer?: string, // multiple choice section
+  content?: Object[], // content section
+  adaptive_pathway: AdaptiveData,
+}

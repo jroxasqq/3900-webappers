@@ -9,7 +9,8 @@ import {
   AdaptiveData,
   AdaptiveDataCorrectIncorrect,
   AdaptiveDataIndividualAnswers,
-  AdaptiveDataNone
+  AdaptiveDataNone,
+  SectionsData
 } from '@/types';
 
 const pathwayTypes = [
@@ -21,70 +22,89 @@ const pathwayTypes = [
 const AdaptiveDropdowns = ({
   selected,
   titles,
+  sectionType,
   sectionContent,
   adaptiveData,
-  setAdaptiveData
+  setAdaptiveData,
+  sectionsData
 }: {
-
   selected: string,
   titles: string[],
+  sectionType: string,
   sectionContent: Object,
   adaptiveData: AdaptiveData,
-  setAdaptiveData: Function
+  setAdaptiveData: Function,
+  sectionsData: SectionsData
 }) => {
   const [validTitles, setValidTitles] = useState(['End', ...titles]);
+
+  const getTitle = () => {
+    if (selected)
+      return sectionsData[selected].sectionTitle;
+    return 'End';
+  }
 
   useEffect(() => {
     // valid titles are those that occur after the currectly selected section (to prevent cycles
     // in the adaptive pathway).
-    setValidTitles(['End', ...titles.slice(titles.indexOf(selected) + 1)]);
+    setValidTitles(['End', ...titles.slice(titles.indexOf(getTitle()) + 1)]);
   }, [selected, titles]);
 
-  const getNextQuestion = () => {
+  const getNextSection = () => {
     switch (adaptiveData.type) {
       case 'none':
         return <AdaptiveTypeNone
+          selected={selected}
           titles={validTitles}
           adaptiveData={adaptiveData as AdaptiveDataNone}
           setAdaptiveData={setAdaptiveData}
+          sectionsData={sectionsData}
         />;
       case 'correct and incorrect':
         return <AdaptiveTypeCorrectIncorrect
+          selected={selected}
           titles={validTitles}
           adaptiveData={adaptiveData as AdaptiveDataCorrectIncorrect}
           setAdaptiveData={setAdaptiveData}
+          sectionsData={sectionsData}
         />
       case 'individual answers':
         return <AdaptiveTypeIndividualAnswers
+          selected={selected}
           titles={validTitles}
           sectionContent={sectionContent}
           adaptiveData={adaptiveData as AdaptiveDataIndividualAnswers}
           setAdaptiveData={setAdaptiveData}
+          sectionsData={sectionsData}
         />
     }
   }
 
   return (
     <>
-      <Typography sx={{ fontWeight: 'bold' }}>Adaptive Pathway Type</Typography>
-      <Select
-        sx={{ width: '35%' }}
-        value={adaptiveData.type || ''}
-        onChange={(e) => setAdaptiveData({ ...adaptiveData, type: e.target.value })}
-      >
-        {pathwayTypes.map(type => (
-          <MenuItem value={type.toLowerCase()} key={type}>{type}</MenuItem>
-        ))}
-      </Select>
+      {(sectionType !== 'content') &&
+        <>
+          <Typography sx={{ fontWeight: 'bold' }}>Adaptive Pathway Type</Typography>
+          <Select
+            sx={{ width: '35%' }}
+            value={adaptiveData.type || ''}
+            onChange={(e) => setAdaptiveData({ ...adaptiveData, type: e.target.value })}
+          >
+            {pathwayTypes.map(type => (
+              <MenuItem value={type.toLowerCase()} key={type}>{type}</MenuItem>
+            ))}
+          </Select>
+        </>
+      }
       <Typography
         sx={{
           marginTop: '1em',
           fontWeight: 'bold'
         }}
       >
-        Next Question
+        Next Section
       </Typography>
-      {getNextQuestion()}
+      {getNextSection()}
     </>
   )
 }

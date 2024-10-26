@@ -11,28 +11,28 @@ const ContentSection: React.FC<{
   sectionContent,
   setSectionContent,
 }) => {
-  const [editing, setEditing] = useState(true);
+    const [editing, setEditing] = useState(true);
 
-  const toggleEditing = () => {
-    setEditing(!editing);
-  }
+    const toggleEditing = () => {
+      setEditing(!editing);
+    }
 
-  return (
-    ((role === 'educator') ?
-    <Box sx={{ display: 'flex', flexDirection: 'column' , alignItems: 'end' }}>
-      {editing ?
-        <Button onClick={toggleEditing}>Preview</Button>
-      :
-        <Button onClick={toggleEditing}>Continue Editing</Button>
-      }
-      <TextEditor editable={editing} sectionContent={sectionContent} setSectionContent={setSectionContent}/>
-    </Box>
-    :
-    <>
-      <TextEditor editable={false} sectionContent={sectionContent} setSectionContent={setSectionContent}/>
-    </>
+    return (
+      ((role === 'educator') ?
+        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'end' }}>
+          {editing ?
+            <Button onClick={toggleEditing}>Preview</Button>
+            :
+            <Button onClick={toggleEditing}>Continue Editing</Button>
+          }
+          <TextEditor editable={editing} sectionContent={sectionContent} setSectionContent={setSectionContent} />
+        </Box>
+        :
+        <>
+          <TextEditor editable={false} sectionContent={sectionContent} setSectionContent={setSectionContent} />
+        </>
+      )
     )
-  )
-}
+  }
 
 export default ContentSection;

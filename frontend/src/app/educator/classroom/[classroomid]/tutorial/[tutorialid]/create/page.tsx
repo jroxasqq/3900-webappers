@@ -10,7 +10,7 @@ import AnalyticsTabPanel from '@/src/components/tutorialpage/AnalyticsTabPanel';
 import dayjs from 'dayjs';
 import { TutorialSummary } from '@/types';
 
-const CreateTutorial = () => {
+const CreateTutorial = ({ params }: { params: { tutorialid: string } }) => {
   const [tab, setTab] = useState("Content");
   const handleChangeTab = (_: React.SyntheticEvent, newValue: string) => {
     setTab(newValue);
@@ -47,7 +47,7 @@ const CreateTutorial = () => {
         </Tabs>
       </Box>
       {tab == "Content" ? (
-        <CreateContentTabPanel />
+        <CreateContentTabPanel tutorialId={params.tutorialid} />
       ) : (tab == "Settings") ? (
         <SettingsTabPanel tutorial={tutorial} setTutorial={setTutorial}/>
       ) : (

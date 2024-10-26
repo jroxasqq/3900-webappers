@@ -10,29 +10,37 @@ import SectionQuestionAnswer from "./contentbox/SectionQuestionAnswer";
 
 import { AdaptiveData, SectionsData } from "@/types";
 import SaveContent from "./contentbox/SaveContent";
+import { fetchContent, setOrderTitles } from "@/src/fetchHelpers";
 
-const CreateContentTabPanel = () => {
-  const [titles, setTitles] = useState(['Untitled Section']);
-  const [selected, setSelected] = useState(titles[0]);
-  const [sectionType, setSectionType] = useState('');
+const CreateContentTabPanel = ({ tutorialId }: { tutorialId: string }) => {
+  const [titles, setTitles] = useState<string[]>([]);
+  const [selected, setSelected] = useState<string>('');
+  const [sectionTitle, setSectionTitle] = useState<string>('');
+  const [sectionType, setSectionType] = useState<string>('');
   const [sectionContent, setSectionContent] = useState({});
   const [adaptiveData, setAdaptiveData] = useState({} as AdaptiveData);
   const [sectionsData, setSectionsData] = useState({} as SectionsData);
 
+  // Retreive the tutorial if it already exists, so we can edit it.
   useEffect(() => {
-    if (selected in sectionsData) {
-      // Restore section data (multiple choice options, adaptive pathway type etc.) when switching
-      // out sections in tutorial creation.
+    fetchContent(tutorialId, setSectionsData);
+  }, []);
+
+  useEffect(() => {
+    if (Object.keys(sectionsData).length !== 0) {
+      const newTitles = [];
+      for (const id of Object.keys(sectionsData))
+        newTitles.push(sectionsData[id].sectionTitle);
+      setOrderTitles(tutorialId, sectionsData, setTitles);
+    }
+  }, [sectionsData]);
+
+  useEffect(() => {
+    if (selected) {
+      setSectionTitle(sectionsData[selected].sectionTitle);
       setSectionType(sectionsData[selected].sectionType);
       setSectionContent(sectionsData[selected].sectionContent);
       setAdaptiveData(sectionsData[selected].adaptiveData);
-    } else {
-      // If a section hasn't been modified, set it to a default section.
-      // Default section is a multiple choice question with a single option, that is set as the answer,
-      // and the adaptive pathway is none with this being set as the last section for the tutorial.
-      setSectionType('multiple choice');
-      setSectionContent({ question: '', options: ['Option 1'], correct_answer: 'Option 1' });
-      setAdaptiveData({ type: 'none', next_question: 'End' });
     }
   }, [selected]);
 
@@ -48,6 +56,7 @@ const CreateContentTabPanel = () => {
       <Sidebar>
         {titles.map(t => (
           <SidebarTextItem
+            tutorialId={tutorialId}
             title={t}
             selected={selected}
             setSelected={setSelected}
@@ -60,17 +69,21 @@ const CreateContentTabPanel = () => {
           />
         ))}
         <AddSidebarItem
+          tutorialId={tutorialId}
           titles={titles}
           setTitles={setTitles}
           sectionsData={sectionsData}
           setSectionsData={setSectionsData}
         />
       </Sidebar>
-      <ContentBox
-        title={selected}
+      {selected && <ContentBox
+        tutorialId={tutorialId}
+        selected={selected}
         role='educator'
         titles={titles}
-        setSelected={setSelected}
+        setSectionTitle={setSectionTitle}
+        sectionsData={sectionsData}
+        setSectionsData={setSectionsData}
       >
         <SectionQuestionAnswer
           sectionType={sectionType}
@@ -78,17 +91,19 @@ const CreateContentTabPanel = () => {
           sectionContent={sectionContent}
           setSectionContent={setSectionContent}
         />
-        {(sectionType !== 'content') &&
-          <AdaptiveDropdowns
-            selected={selected}
-            titles={titles}
-            sectionContent={sectionContent}
-            adaptiveData={adaptiveData as AdaptiveData}
-            setAdaptiveData={setAdaptiveData}
-          />
-        }
-        <SaveContent
+        <AdaptiveDropdowns
           selected={selected}
+          titles={titles}
+          sectionType={sectionType}
+          sectionContent={sectionContent}
+          adaptiveData={adaptiveData as AdaptiveData}
+          setAdaptiveData={setAdaptiveData}
+          sectionsData={sectionsData}
+        />
+        <SaveContent
+          tutorialId={tutorialId}
+          selected={selected}
+          sectionTitle={sectionTitle}
           sectionType={sectionType}
           sectionContent={sectionContent}
           adaptiveData={adaptiveData}
@@ -96,6 +111,7 @@ const CreateContentTabPanel = () => {
           setSectionsData={setSectionsData}
         />
       </ContentBox>
+      }
     </Box>
   )
 }
