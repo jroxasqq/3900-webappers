@@ -677,7 +677,7 @@ def create_tutorial(classroom_id):
         "status": status,
         "visibility": visibility,
         "creator_id": payload.get('user_id'),
-        "classroom_id": obj_class_id,
+        "classroom_id": str(obj_class_id),
         "order": []
     }
 
