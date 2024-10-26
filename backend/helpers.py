@@ -57,9 +57,9 @@ def generate_join_code():
 
 def replace_id(obj, target_id):
     if obj.get("type") == "individual answers":
-        for key, value in obj.get("pathways"):
+        for key, value in obj.get("pathways").items():
             if value == target_id:
-                obj[key] = None
+                obj["pathways"][key] = None
     elif obj.get("type") == "right and wrong":
         if obj.get("on_incorrect") == target_id:
             obj["on_incorrect"] = None

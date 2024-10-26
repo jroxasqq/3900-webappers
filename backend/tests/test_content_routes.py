@@ -502,4 +502,127 @@ class TestGetContent():
         assert list[6].get("title") == "1.1 Intro to chemical reactions"
         assert list[7].get("title") == "2.1 Chemical molecules"
 
-    
+class TestDeleteContent():
+    def test_delete_content(self, client):
+        reg_res = client.post('/api/auth/register', json=register_data)
+        user_id = reg_res.get_json()["user_id"]
+
+        # confirm registration
+        client.post(f'/api/auth/confirm/{user_id}')
+
+        # Login with user
+        login_res = client.post('/api/auth/login', json=login_data)
+        user_id = login_res.get_json()['user_id']
+        token = login_res.get_json()['token']
+
+        # Create classroom 
+        class_id = client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_data).get_json()["classroom_id"]
+
+        # Create tutorial
+        tute_id = client.post(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'},json=tutorial_data).get_json()["tutorial_id"]
+
+        # create adaptive pathway content
+        content1 = {
+            "type": "multiple choice",
+            "title": "chemical water",
+            "question": "What is the chemical symbol for water?",
+            "options": ["H2", "O2", "CO2", "H2O"],
+            "correct_answer": "H20",
+            "adaptive_pathway": {
+                "type": None,
+                "on_next": None,
+            }
+        }
+
+        content2 = {
+            "type": "multiple choice",
+            "title": "Sample 1",
+            "question": "Sample 1",
+            "options": ["A", "B", "C", "D"],
+            "correct_answer": "A",
+            "adaptive_pathway": {
+                "type": None,
+                "on_next": None,
+            }
+        }
+        content3 = {
+            "type": "multiple choice",
+            "title": "Sample 2",
+            "question": "Sample 2",
+            "options": ["A", "B", "C", "D"],
+            "correct_answer": "C",
+            "adaptive_pathway": {
+                "type": "right and wrong",
+                "on_correct": None, 
+                "on_incorrect": None,
+            }
+        }
+
+        content4 = {
+            "type": "multiple choice",
+            "title": "Sample 3",
+            "question": "Sample 3",
+            "options": ["A", "B", "C", "D"],
+            "correct_answer": "D",
+            "adaptive_pathway": {
+                "type": "individual answers",
+                "pathways": {
+                    "A": None,
+                    "B": None,
+                    "C": None,
+                    "D": None,
+                }
+            }
+        }
+
+        id1 = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=content1).get_json()["content_id"]
+        
+        content2["adaptive_pathway"]["on_next"] = id1
+
+        id2 = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=content2).get_json()["content_id"]
+        
+        content3["adaptive_pathway"]["on_correct"] = id1
+        content3["adaptive_pathway"]["on_incorrect"] = id2
+
+        id3 = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=content3).get_json()["content_id"]
+
+        content4["adaptive_pathway"]["pathways"]["A"] = id1
+        content4["adaptive_pathway"]["pathways"]["B"] = id2
+        content4["adaptive_pathway"]["pathways"]["C"] = id3
+        content4["adaptive_pathway"]["pathways"]["D"] = None
+
+        id4 = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=content4).get_json()["content_id"]
+
+        # get tutorial data
+        tutorial = client.get(f'/api/tutorials/{tute_id}', headers={'Authorization': f'Bearer {token}'}).get_json()
+        assert tutorial.get("order") == [id4, id3, id2, id1]
+
+        # get content data
+        res = client.get(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'})
+        list = res.get_json()
+        assert res.status_code == 200
+        assert len(list) == 4
+        assert list[0]["adaptive_pathway"]["pathways"]["A"] == id1
+        assert list[1]["adaptive_pathway"]["on_correct"] == id1
+        assert list[2]["adaptive_pathway"]["on_next"] == id1
+
+        # delete content
+        delete_res = client.delete(f'/api/tutorial/{tute_id}/content/{id1}', headers={'Authorization': f'Bearer {token}'})
+        assert delete_res.status_code == 200
+
+        # testing content is successfully deleted from database
+        new_list = client.get(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'}).get_json()
+        assert len(new_list) == 3
+
+        pp(new_list)
+        # testing all content pointing to deleted content is updated successfully 
+        assert new_list[0]["adaptive_pathway"]["pathways"]["A"] == None
+        assert new_list[1]["adaptive_pathway"]["on_correct"] == None
+        assert new_list[2]["adaptive_pathway"]["on_next"] == None
+
+        # testing content order is successfully updated
+        updated_tute = client.get(f'/api/tutorials/{tute_id}', headers={'Authorization': f'Bearer {token}'}).get_json()
+        assert updated_tute.get("order") == [id4, id3, id2]
+
+
+

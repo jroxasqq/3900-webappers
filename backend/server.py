@@ -668,7 +668,7 @@ def create_tutorial(classroom_id):
         "status": status,
         "visibility": visibility,
         "creator_id": payload.get('user_id'),
-        "classroom_id": obj_class_id,
+        "classroom_id": str(obj_class_id),
         "order": []
     }
 
@@ -1065,7 +1065,10 @@ def delete_content(tutorial_id, content_id):
                 {"$set": {"adaptive_pathway": adaptive_pathway}}
             )
     
-    return jsonify({"message": "Content deleted successfully"}), 200
+    return jsonify({
+        "content_id": str(content_id),
+        "message": "Content deleted successfully"
+    }), 200
 
 if __name__ == "__main__":
     app.run(port=4000, debug=True)
