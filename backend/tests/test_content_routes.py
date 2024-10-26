@@ -614,7 +614,6 @@ class TestDeleteContent():
         new_list = client.get(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'}).get_json()
         assert len(new_list) == 3
 
-        pp(new_list)
         # testing all content pointing to deleted content is updated successfully 
         assert new_list[0]["adaptive_pathway"]["pathways"]["A"] == None
         assert new_list[1]["adaptive_pathway"]["on_correct"] == None
