@@ -26,7 +26,11 @@ const SectionQuestionAnswer = ({
           setSectionContent={setSectionContent}
         />
       case 'content':
-        return <ContentSection/>
+        return <ContentSection
+          role='educator'
+          sectionContent={sectionContent}
+          setSectionContent={setSectionContent}
+        />
     }
   }
 
