@@ -1003,5 +1003,56 @@ def delete_tutorial(tutorial_id):
 
     return jsonify({"message": "Tutorial deleted successfully"}), 200
 
+@app.route('/api/tutorials/<tutorial_id>/content/<content_id>', methods=['POST'])
+def save_progresss(tutorial_id, content_id):
+    db = get_db()
+    progress_data = request.json
+
+    # Extract token and verify
+    auth_header = request.headers.get('Authorization')
+    if not auth_header:
+        return jsonify({"error": "token is missing"}), 401
+
+    token = auth_header.split(" ")[1]
+    payload = verify_token(token, SECRET_KEY)
+    if not payload:
+        return jsonify({"error": "Invalid token"}), 401
+
+    # Check format of tutorial_id
+    try:
+        tutorial_id = ObjectId(tutorial_id)
+        content_id = ObjectId(content_id)
+    except Exception:
+        return jsonify({"error": "invalid id format"}), 400
+
+
+    # Check for valid tutorial and content_id
+    tutorial = db.tutorials.find_one({"_id": tutorial_id})
+    if not tutorial: return jsonify({"error": "Tutorial not valid"}), 404
+    content = db.tutorials.find_one({"_id": content_id})
+    if not content: return jsonify({"error": "Content not valid"}), 404
+
+    # Ensure valid status value
+    valid_statuses = {"in_progress", "complete"}
+    status = progress_data.get("status")
+    if status not in valid_statuses:
+        return jsonify({"error": "Invalid status"}), 400
+
+    # insert into database or update if already exists
+    db.tutorial_progress.update_one(
+        {
+            "user_id": payload.get("user_id"),
+            "tutorial_id": tutorial_id,
+            "content_id": content_id
+        },
+        {
+            "$set": {"status": status}
+        },
+        upsert=True
+    )
+
+    return jsonify({"message": "progress updated successfully"}), 201
+
+
 if __name__ == "__main__":
     app.run(port=4000, debug=True)
