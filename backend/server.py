@@ -715,6 +715,23 @@ def get_classroom_tutorials(classroom_id):
     tutorials = db.tutorials.find({"classroom_id": obj_class_id})
     tutorial_list = []
     for tutorial in tutorials:
+        
+        # find the progress of the tutorials
+        progress_document = db.tutorial_progress.find_one({
+            "user_id": payload.get("user_id"),
+            "tutorial_id": str(tutorial['_id'])
+        })
+
+        status = "not_started"
+        current_content = None
+
+        if progress_document:
+            status = progress_document["status"]
+            if status == "in_progress":
+                current_content = progress_document["content_id"]
+
+
+
         tutorial_list.append({
             "tutorial_id": str(tutorial['_id']),
             "title": tutorial['title'],
@@ -722,7 +739,9 @@ def get_classroom_tutorials(classroom_id):
             "deadline": tutorial['deadline'],
             "release_date": tutorial['release_date'],
             "status": tutorial.get('status'),
-            "visibility": tutorial.get('visibility')
+            "visibility": tutorial.get('visibility'),
+            "status": status,
+            "current_content": current_content
         })
 
     return jsonify(tutorial_list), 200
@@ -1121,6 +1140,57 @@ def delete_content(tutorial_id, content_id):
             )
 
     return jsonify({"message": "Content deleted successfully"}), 200
+
+@app.route('/api/tutorial/<tutorial_id>/content/<content_id>', methods=['POST'])
+def save_progresss(tutorial_id, content_id):
+    db = get_db()
+    progress_data = request.json
+
+    # Extract token and verify
+    auth_header = request.headers.get('Authorization')
+    if not auth_header:
+        return jsonify({"error": "token is missing"}), 401
+
+    token = auth_header.split(" ")[1]
+    payload = verify_token(token, SECRET_KEY)
+    if not payload:
+        return jsonify({"error": "Invalid token"}), 401
+
+    # Check format of tutorial_id
+    try:
+        tutorial_id = ObjectId(tutorial_id)
+        content_id = ObjectId(content_id)
+    except Exception:
+        return jsonify({"error": "invalid id format"}), 400
+
+
+    # Check for valid tutorial and content_id
+    tutorial = db.tutorials.find_one({"_id": tutorial_id})
+    if not tutorial: return jsonify({"error": "Tutorial not valid"}), 404
+    content = db.content.find_one({"_id": content_id})
+    if not content: return jsonify({"error": "Content not valid"}), 404
+
+    # Ensure valid status value
+    valid_statuses = {"in_progress", "complete"}
+    status = progress_data.get("status")
+    if status not in valid_statuses:
+        return jsonify({"error": "Invalid status"}), 400
+
+    # insert into database or update if already exists
+    db.tutorial_progress.update_one(
+        {
+            "user_id": payload.get("user_id"),
+            "tutorial_id": str(tutorial_id),
+            "content_id": str(content_id)
+        },
+        {
+            "$set": {"status": status}
+        },
+        upsert=True
+    )
+
+    return jsonify({"message": "progress updated successfully"}), 201
+
 
 if __name__ == "__main__":
     app.run(port=4000, debug=True)
