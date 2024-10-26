@@ -1,14 +1,10 @@
 import { Box } from "@mui/material";
 import { useEffect } from "react";
-import { SectionContentContent } from "@/types";
 
 import { EditorContent, useEditor } from "@tiptap/react";
-import Image from '@tiptap/extension-image';
-import Text from '@tiptap/extension-text';
 import Youtube from "@tiptap/extension-youtube";
 import StarterKit from "@tiptap/starter-kit";
 import Underline from '@tiptap/extension-underline';
-import Heading from "@tiptap/extension-heading";
 import ImageResize from 'tiptap-extension-resize-image';
 import { generateHTML } from '@tiptap/core';
 
