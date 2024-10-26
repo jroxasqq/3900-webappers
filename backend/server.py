@@ -2,7 +2,7 @@ from flask import Flask, jsonify, request
 from flask_cors import CORS
 from pymongo import MongoClient
 from dotenv import load_dotenv
-from helpers import hash_password, verify_password, generate_secret_key, create_token, verify_token, generate_join_code, replace_id
+from helpers import hash_password, verify_password, generate_secret_key, create_token, verify_token, generate_join_code
 from bson import ObjectId
 from collections import defaultdict
 from pprint import pp
@@ -677,7 +677,7 @@ def create_tutorial(classroom_id):
         "status": status,
         "visibility": visibility,
         "creator_id": payload.get('user_id'),
-        "classroom_id": str(obj_class_id),
+        "classroom_id": obj_class_id,
         "order": []
     }
 
@@ -1015,77 +1015,16 @@ def delete_tutorial(tutorial_id):
 
     return jsonify({"message": "Tutorial deleted successfully"}), 200
 
-@app.route('/api/tutorial/<tutorial_id>/content/<content_id>', methods=['DELETE'])
-def delete_content(tutorial_id, content_id):
+@app.route('/api/tutorial/<tutorial_id>/content/<content_id>', methods=['PUT'])
+def update_content(tutorial_id, content_id):
     db = get_db()
+    content_data = request.json
 
-    # Extract token
     auth_header = request.headers.get('Authorization')
     if auth_header:
         token = auth_header.split(" ")[1]
     else:
         return jsonify({"error": "token is missing"}), 401
-
-    # Verify token
-    payload = verify_token(token, SECRET_KEY)
-    if payload is None:
-        return jsonify({"error": "invalid token"}), 401
-    
-    # Check if token is in blacklist
-    if blacklist.find_one({"token": token}) is not None:
-        return jsonify({"error": "invalid token"}), 401
-    
-    # Check format of id
-    try:
-        tutorial_id = ObjectId(tutorial_id)
-        content_id = ObjectId(content_id)
-    except Exception:
-        return jsonify({"error": "invalid id format"}), 400
-    
-    # Check if content exists
-    content = db.content.find_one({"_id": content_id})
-    if not content:
-        return jsonify({"error": "content not found"}), 404
-
-    # Delete content ID from the tutorial's order list atomically
-    update_result = db.tutorials.update_one(
-        {"_id": tutorial_id},
-        {"$pull": {"order": str(content_id)}}
-    )
-
-    # Check if tutorial exists
-    if update_result.matched_count == 0:
-        return jsonify({"error": "Tutorial not found"}), 404
-
-    # delete content object
-    delete_result = db.content.delete_one({"_id": content_id})
-    if delete_result.deleted_count == 0:
-        return jsonify({"error": "Failed to delete content"}), 500
-
-    # find all content that is pointing to deleted content 
-    content_list = db.content.find({"tutorial_id": str(tutorial_id)})
-
-    # replace any occurences of content_id with None
-    for c in content_list:
-        adaptive_pathway = c.get("adaptive_pathway", None)
-
-        if adaptive_pathway:
-            replace_id(adaptive_pathway, str(content_id))
-        
-            db.content.update_one(
-                {"_id": c["_id"]},
-                {"$set": {"adaptive_pathway": adaptive_pathway}}
-            )
-    
-    return jsonify({
-        "content_id": str(content_id),
-        "message": "Content deleted successfully"
-    }), 200
-
-@app.route('/api/tutorial/<tutorial_id>/content/<content_id>', methods=['PUT'])
-def update_content(tutorial_id, content_id):
-    db = get_db()
-    content_data = request.json
 
     payload = verify_token(token, SECRET_KEY)
     if payload is None:
