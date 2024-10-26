@@ -27,11 +27,12 @@ const CreateContentTabPanel = ({ tutorialId }: { tutorialId: string }) => {
   }, []);
 
   useEffect(() => {
-    const newTitles = [];
-    for (const id of Object.keys(sectionsData))
-      newTitles.push(sectionsData[id].sectionTitle);
-    setOrderTitles(tutorialId, sectionsData, setTitles);
-    setSelected(Object.keys(sectionsData)[0]);
+    if (Object.keys(sectionsData).length !== 0) {
+      const newTitles = [];
+      for (const id of Object.keys(sectionsData))
+        newTitles.push(sectionsData[id].sectionTitle);
+      setOrderTitles(tutorialId, sectionsData, setTitles);
+    }
   }, [sectionsData]);
 
   useEffect(() => {
@@ -80,7 +81,7 @@ const CreateContentTabPanel = ({ tutorialId }: { tutorialId: string }) => {
         selected={selected}
         role='educator'
         titles={titles}
-        setSelected={setSelected}
+        setSectionTitle={setSectionTitle}
         sectionsData={sectionsData}
         setSectionsData={setSectionsData}
       >

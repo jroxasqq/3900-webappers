@@ -11,16 +11,8 @@ const TutorialsTabPanel: React.FC<{
   const [tutorials, setTutorials] = useState<TutorialSummary[]>([]);
 
   useEffect(() => {
-    const loadTutorials = async () => {
-      try {
-        const data = await fetchTutorials(classroom._id);
-        setTutorials(data);
-      } catch (error) {
-        console.log(error);
-      }
-    };
-
-    loadTutorials();
+    if (classroom._id)
+      fetchTutorials(classroom._id, setTutorials);
   }, [classroom._id]);
 
   return (

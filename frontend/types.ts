@@ -64,11 +64,25 @@ export type User = {
   _id: string;
 };
 
-export type SectionContentMultipleChoice = {
+export type SectionMultipleChoice = {
   question: string;
   options: string[];
   correct_answer: string;
 };
+
+export type SectionContent = {
+  content: Object[]
+}
+
+export type SectionDragAndDrop = {} // NOT IMPLEMENTED.
+
+export type SectionHotspot = {} // NOT IMPLEMENTED.
+
+export type SectionContentTypes =
+  | SectionMultipleChoice
+  | SectionContent
+  | SectionDragAndDrop
+  | SectionHotspot;
 
 export type AdaptiveDataNone = {
   type: string,
@@ -99,7 +113,7 @@ export type SectionsData = {
   [contentId: string]: {
     sectionTitle: string,
     sectionType: string;
-    sectionContent: Object;
+    sectionContent: SectionContentTypes;
     adaptiveData: AdaptiveData;
   };
 };
@@ -109,8 +123,9 @@ export type TutorialContent = {
   tutorial_id: string,
   type: string,
   title: string,
-  question?: string,
-  options?: string[],
-  correct_answer?: string,
+  question?: string, // multiple choice section
+  options?: string[], // multiple choice section
+  correct_answer?: string, // multiple choice section
+  content?: Object[], // content section
   adaptive_pathway: AdaptiveData,
 }

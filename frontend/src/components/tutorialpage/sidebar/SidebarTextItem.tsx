@@ -56,6 +56,13 @@ const SidebarTextItem = ({
     }
   }
 
+  const getContentId = (title: string) => {
+    if (sectionsData)
+      for (const id of Object.keys(sectionsData))
+        if (sectionsData[id].sectionTitle === title)
+          setSelected(id);
+  }
+
   return (
     <>
       <MenuItem
@@ -64,7 +71,7 @@ const SidebarTextItem = ({
           padding: '0.8em 0 0.8em 1.5em',
           justifyContent: 'space-between'
         }}
-        onClick={() => setSelected(title)}
+        onClick={() => getContentId(title)}
       >
         <Typography noWrap>{title}</Typography>
         {(role === 'educator' && titles && titles.length > 1)

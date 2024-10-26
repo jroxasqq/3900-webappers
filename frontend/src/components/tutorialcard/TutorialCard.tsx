@@ -57,7 +57,7 @@ const TutorialCard: React.FC<{
     <Box>
       <Card
         onClick={() =>
-          router.push(`${pathname}/tutorial/${tutorial.tutorial_id}`)
+          router.push(`${pathname}/tutorial/${tutorial.tutorial_id}/create`)
         }
         sx={{ marginLeft: 1, marginBottom: 1, width: "23vw" }}
       >
@@ -92,7 +92,8 @@ const TutorialCard: React.FC<{
             {role === "educator" && (
               <>
                 <Typography variant="subtitle2" component="div">
-                  {tutorial.submissions.length}/{totalStudents} submitted
+                  # submitted (not implemented yet)
+                  {/* {tutorial.submissions.length}/{totalStudents} submitted */}
                 </Typography>
               </>
             )}

@@ -6,11 +6,13 @@ const maxAttempts = 5;
 const attemptsRange = Array.from(Array(maxAttempts + 1).keys()).slice(1);
 
 const AdaptiveTypeCorrectIncorrect = ({
+  selected,
   titles,
   adaptiveData,
   setAdaptiveData,
   sectionsData
 }: {
+  selected: string,
   titles: string[],
   adaptiveData: AdaptiveDataCorrectIncorrect,
   setAdaptiveData: Function,
@@ -23,6 +25,14 @@ const AdaptiveTypeCorrectIncorrect = ({
   const [attempts, setAttempts] = useState(adaptiveData.attempts || '1');
 
   useEffect(() => {
+    const selectedAdaptiveData = (sectionsData[selected].adaptiveData as AdaptiveDataCorrectIncorrect);
+    setNextQuestions({
+      correct: selectedAdaptiveData.on_correct,
+      incorrect: selectedAdaptiveData.on_incorrect
+    });
+  }, [selected]);
+
+  useEffect(() => {
     setAdaptiveData({
       type: adaptiveData.type,
       on_correct: nextQuestions.correct,
@@ -31,28 +41,36 @@ const AdaptiveTypeCorrectIncorrect = ({
     });
   }, [nextQuestions, attempts]);
 
-  const getTitle = (contentId: string) => {
-    for (const sectionTitle of Object.keys(sectionsData))
-      if (sectionsData[sectionTitle].contentId === contentId && titles.includes(sectionTitle))
-        return sectionTitle;
+  const getContentId = (title: string) => {
+    for (const id of Object.keys(sectionsData))
+      if (sectionsData[id].sectionTitle === title)
+        return id;
 
-    // Otherwise not found, set as end.
+    // If not found, it must be 'End';
     return 'End';
   }
 
-  const handleChangeCorrect = (e: { target: { value: string; }; }) => {
-    if (e.target.value === 'End')
-      setNextQuestions({ ...nextQuestions, correct: 'End' });
-    else
-      setNextQuestions({ ...nextQuestions, correct: sectionsData[e.target.value].contentId });
-  }
+  const handleChangeCorrect = (e: { target: { value: string; }; }) =>
+    setNextQuestions({ ...nextQuestions, correct: getContentId(e.target.value) });
 
-  const handleChangeIncorrect = (e: { target: { value: string; }; }) => {
-    if (e.target.value === 'End')
-      setNextQuestions({ ...nextQuestions, incorrect: 'End' });
-    else
-      setNextQuestions({ ...nextQuestions, incorrect: sectionsData[e.target.value].contentId });
-  }
+  const handleChangeIncorrect = (e: { target: { value: string; }; }) =>
+    setNextQuestions({ ...nextQuestions, incorrect: getContentId(e.target.value) });
+
+  const getCorrectValue = () => {
+    const isValid = sectionsData[nextQuestions.correct] && titles.includes(sectionsData[nextQuestions.correct].sectionTitle);
+    const isEnd = nextQuestions.correct === 'End';
+    return (!isValid || isEnd)
+      ? 'End'
+      : sectionsData[nextQuestions.correct].sectionTitle
+  };
+
+  const getIncorrectValue = () => {
+    const isValid = sectionsData[nextQuestions.incorrect] && titles.includes(sectionsData[nextQuestions.incorrect].sectionTitle);
+    const isEnd = nextQuestions.incorrect === 'End';
+    return (!isValid || isEnd)
+      ? 'End'
+      : sectionsData[nextQuestions.incorrect].sectionTitle
+  };
 
   return (
     <>
@@ -68,7 +86,7 @@ const AdaptiveTypeCorrectIncorrect = ({
         <Select
           sx={{ width: '35%' }}
           id='pathway-type-select'
-          value={getTitle(nextQuestions.correct)}
+          value={getCorrectValue()}
           onChange={handleChangeCorrect}
         >
           {titles.map(title => (
@@ -88,7 +106,7 @@ const AdaptiveTypeCorrectIncorrect = ({
         <Select
           sx={{ width: '35%' }}
           id='pathway-type-select'
-          value={getTitle(nextQuestions.incorrect)}
+          value={getIncorrectValue()}
           onChange={handleChangeIncorrect}
         >
           {titles.map(title => (

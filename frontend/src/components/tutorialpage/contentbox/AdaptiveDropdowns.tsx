@@ -36,7 +36,11 @@ const AdaptiveDropdowns = ({
 }) => {
   const [validTitles, setValidTitles] = useState(['End', ...titles]);
 
-  const getTitle = () => sectionsData[selected].sectionTitle;
+  const getTitle = () => {
+    if (selected)
+      return sectionsData[selected].sectionTitle;
+    return 'End';
+  }
 
   useEffect(() => {
     // valid titles are those that occur after the currectly selected section (to prevent cycles
@@ -48,6 +52,7 @@ const AdaptiveDropdowns = ({
     switch (adaptiveData.type) {
       case 'none':
         return <AdaptiveTypeNone
+          selected={selected}
           titles={validTitles}
           adaptiveData={adaptiveData as AdaptiveDataNone}
           setAdaptiveData={setAdaptiveData}
@@ -55,6 +60,7 @@ const AdaptiveDropdowns = ({
         />;
       case 'correct and incorrect':
         return <AdaptiveTypeCorrectIncorrect
+          selected={selected}
           titles={validTitles}
           adaptiveData={adaptiveData as AdaptiveDataCorrectIncorrect}
           setAdaptiveData={setAdaptiveData}
@@ -62,6 +68,7 @@ const AdaptiveDropdowns = ({
         />
       case 'individual answers':
         return <AdaptiveTypeIndividualAnswers
+          selected={selected}
           titles={validTitles}
           sectionContent={sectionContent}
           adaptiveData={adaptiveData as AdaptiveDataIndividualAnswers}

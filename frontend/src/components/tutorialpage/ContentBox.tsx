@@ -12,19 +12,23 @@ const ContentBox = (props: {
   selected: string,
   role: string,
   titles?: string[],
-  setSelected?: Function,
+  setSectionTitle?: Function,
   sectionsData?: SectionsData,
   setSectionsData?: Function
 }) => {
 
-  const getTitle = () => (props.sectionsData) ? props.sectionsData[props.selected].sectionTitle : '';
+  const getTitle = () => {
+    if (props.sectionsData && props.selected)
+      return props.sectionsData[props.selected].sectionTitle
+    return '';
+  }
 
   // When title input is changed and 'enter' is pressed, the sidebar should be updated too.
   const handleTitleChange = async (e: KeyboardEvent<HTMLInputElement>) => {
     const titleInput = document.getElementById('content-box-title') as HTMLInputElement;
     const isDuplicateTitle = props.titles && props.titles.includes(titleInput.value.trim()) && (titleInput.value !== getTitle());
     if (e.key === 'Enter' && !isDuplicateTitle) {
-      if (props.titles && props.setSelected) {
+      if (props.titles && props.setSectionTitle) {
         const auth = { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } };
 
         const body = { title: titleInput.value };
@@ -34,11 +38,20 @@ const ContentBox = (props: {
 
         if (props.tutorialId && props.setSectionsData)
           fetchContent(props.tutorialId, props.setSectionsData);
+
+        props.setSectionTitle(titleInput.value);
       }
     } else if (e.key === 'Enter' && isDuplicateTitle) {
       titleInput.value = '';
     }
   }
+
+  useEffect(() => {
+    if (props.sectionsData) {
+      const titleInput = document.getElementById('content-box-title') as HTMLInputElement;
+      titleInput.value = props.sectionsData[props.selected].sectionTitle;
+    }
+  }, [props.selected]);
 
   return (
     <Box
