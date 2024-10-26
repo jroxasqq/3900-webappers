@@ -1,24 +1,24 @@
 import { useEffect, useState } from 'react';
 import { Box, Button, Typography } from '@mui/material'
-import {
-  AdaptiveData,
-  AdaptiveDataCorrectIncorrect,
-  AdaptiveDataIndividualAnswers,
-  AdaptiveDataNone,
-  SectionsData
-} from '@/types';
+import axios from 'axios';
+
+import { AdaptiveData, SectionsData } from '@/types';
+import config from '@/src/config.json';
+import { fetchContent } from '@/src/fetchHelpers';
 
 const SaveContent = ({
+  tutorialId,
   selected,
-  contentId,
+  sectionTitle,
   sectionType,
   sectionContent,
   adaptiveData,
   sectionsData,
   setSectionsData
 }: {
+  tutorialId: string,
   selected: string,
-  contentId: string,
+  sectionTitle: string,
   sectionType: string,
   sectionContent: Object,
   adaptiveData: AdaptiveData,
@@ -27,18 +27,24 @@ const SaveContent = ({
 }) => {
   const [savedMessage, setSavedMessage] = useState("");
 
-  const handleSave = () => {
-    const newSection = {
-      [selected]: {
-        contentId,
-        sectionType,
-        sectionContent,
-        adaptiveData
-      }
-    };
-    setSectionsData({ ...sectionsData, ...newSection });
+  const handleSave = async () => {
+    try {
+      const auth = { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } };
 
-    // For backend, replace adaptive data titles with content ids.
+      const body = {
+        type: sectionType,
+        title: sectionTitle,
+        ...sectionContent,
+        adaptive_pathway: adaptiveData
+      };
+
+      // Update content data in the backend.
+      await axios.put(`${config.BASE_URL}/api/tutorial/${tutorialId}/content/${selected}`, body, auth);
+
+      fetchContent(tutorialId, setSectionsData);
+    } catch (error) {
+      console.log(error);
+    }
     setSavedMessage('Changes saved');
   };
 

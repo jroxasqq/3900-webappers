@@ -7,6 +7,7 @@ import { useAppContext } from "./context";
 import {
   Classroom,
   ClassroomSummary,
+  SectionsData,
   Tutorial,
   TutorialContent,
   User
@@ -189,17 +190,25 @@ const getSectionContent = (section: TutorialContent) => {
       return {};
     case 'content':
       return {};
+    default:
+      return {};
   }
 };
 
 // Format to be compliant with tutorial create/edit format.
 const formatContent = (content: TutorialContent[]) => {
-  return content.map((section: TutorialContent) => ({
-    contentId: section._id,
-    sectionType: section.type,
-    sectionContent: getSectionContent(section),
-    adaptiveData: section.adaptive_pathway
-  }));
+  const formattedContent: SectionsData = {};
+
+  content.forEach((section: TutorialContent) => {
+    formattedContent[section._id] = {
+      sectionTitle: section.title,
+      sectionType: section.type,
+      sectionContent: getSectionContent(section),
+      adaptiveData: section.adaptive_pathway
+    }
+  });
+
+  return formattedContent;
 };
 
 export const fetchContent = async (
@@ -216,4 +225,14 @@ export const fetchContent = async (
   } catch (error) {
     console.log(error);
   }
+};
+
+export const setOrderTitles = async (
+  tutorialId: string,
+  sectionsData: SectionsData,
+  setTitles: Function
+) => {
+  const auth = { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } };
+  const res = await axios.get(`${config.BASE_URL}/api/tutorials/${tutorialId}`, auth);
+  setTitles((res.data.order).map((id: string) => sectionsData[id].sectionTitle));
 };

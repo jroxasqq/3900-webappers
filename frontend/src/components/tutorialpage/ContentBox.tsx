@@ -2,40 +2,43 @@ import { KeyboardEvent, ReactNode, useEffect, useState } from "react";
 import { Box, Input, Typography } from "@mui/material";
 
 import { SectionsData } from "@/types";
+import config from '@/src/config.json';
+import axios from "axios";
+import { fetchContent } from "@/src/fetchHelpers";
 
 const ContentBox = (props: {
   children: ReactNode | Iterable<ReactNode>,
-  title: string,
+  tutorialId?: string,
+  selected: string,
   role: string,
   titles?: string[],
   setSelected?: Function,
   sectionsData?: SectionsData,
   setSectionsData?: Function
 }) => {
+
+  const getTitle = () => (props.sectionsData) ? props.sectionsData[props.selected].sectionTitle : '';
+
   // When title input is changed and 'enter' is pressed, the sidebar should be updated too.
-  const handleTitleChange = (e: KeyboardEvent<HTMLInputElement>) => {
+  const handleTitleChange = async (e: KeyboardEvent<HTMLInputElement>) => {
     const titleInput = document.getElementById('content-box-title') as HTMLInputElement;
-    const isDuplicateTitle = props.titles && props.titles.includes(titleInput.value.trim()) && (titleInput.value !== props.title);
+    const isDuplicateTitle = props.titles && props.titles.includes(titleInput.value.trim()) && (titleInput.value !== getTitle());
     if (e.key === 'Enter' && !isDuplicateTitle) {
       if (props.titles && props.setSelected) {
-        props.titles[props.titles.indexOf(props.title)] = titleInput.value;
-        props.setSelected(titleInput.value);
+        const auth = { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } };
 
-        // Remove previous value from sectionsData.
-        if (props.sectionsData && props.setSectionsData)
-          props.setSectionsData(Object.fromEntries(
-            Object.entries(props.sectionsData).filter(([sectionTitle]) => sectionTitle !== props.title))
-          );
+        const body = { title: titleInput.value };
+
+        // Send updated title to the backend.
+        await axios.put(`${config.BASE_URL}/api/tutorial/${props.tutorialId}/content/${props.selected}`, body, auth);
+
+        if (props.tutorialId && props.setSectionsData)
+          fetchContent(props.tutorialId, props.setSectionsData);
       }
     } else if (e.key === 'Enter' && isDuplicateTitle) {
       titleInput.value = '';
     }
   }
-
-  useEffect(() => {
-    const titleInput = document.getElementById('content-box-title') as HTMLInputElement;
-    titleInput.value = props.title;
-  }, [props.title]);
 
   return (
     <Box
@@ -59,7 +62,7 @@ const ContentBox = (props: {
           }}
           variant='h5'
         >
-          {props.title}
+          {getTitle()}
         </Typography>
         : <Input
           sx={{

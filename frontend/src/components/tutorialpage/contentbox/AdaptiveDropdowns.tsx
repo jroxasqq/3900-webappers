@@ -27,7 +27,6 @@ const AdaptiveDropdowns = ({
   setAdaptiveData,
   sectionsData
 }: {
-
   selected: string,
   titles: string[],
   sectionContent: Object,
@@ -37,10 +36,12 @@ const AdaptiveDropdowns = ({
 }) => {
   const [validTitles, setValidTitles] = useState(['End', ...titles]);
 
+  const getTitle = () => sectionsData[selected].sectionTitle;
+
   useEffect(() => {
     // valid titles are those that occur after the currectly selected section (to prevent cycles
     // in the adaptive pathway).
-    setValidTitles(['End', ...titles.slice(titles.indexOf(selected) + 1)]);
+    setValidTitles(['End', ...titles.slice(titles.indexOf(getTitle()) + 1)]);
   }, [selected, titles]);
 
   const getNextSection = () => {

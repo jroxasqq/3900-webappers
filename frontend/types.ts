@@ -96,8 +96,8 @@ export type AdaptiveData =
   | AdaptiveDataIndividualAnswers;
 
 export type SectionsData = {
-  [title: string]: {
-    contentId: string,
+  [contentId: string]: {
+    sectionTitle: string,
     sectionType: string;
     sectionContent: Object;
     adaptiveData: AdaptiveData;

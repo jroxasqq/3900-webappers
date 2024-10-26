@@ -10,37 +10,36 @@ import SectionQuestionAnswer from "./contentbox/SectionQuestionAnswer";
 
 import { AdaptiveData, SectionsData } from "@/types";
 import SaveContent from "./contentbox/SaveContent";
-import { fetchContent } from "@/src/fetchHelpers";
+import { fetchContent, setOrderTitles } from "@/src/fetchHelpers";
 
 const CreateContentTabPanel = ({ tutorialId }: { tutorialId: string }) => {
-  const [titles, setTitles] = useState([]);
-  const [selected, setSelected] = useState('');
-  const [contentId, setContentId] = useState('');
-  const [sectionType, setSectionType] = useState('');
+  const [titles, setTitles] = useState<string[]>([]);
+  const [selected, setSelected] = useState<string>('');
+  const [sectionTitle, setSectionTitle] = useState<string>('');
+  const [sectionType, setSectionType] = useState<string>('');
   const [sectionContent, setSectionContent] = useState({});
   const [adaptiveData, setAdaptiveData] = useState({} as AdaptiveData);
   const [sectionsData, setSectionsData] = useState({} as SectionsData);
 
-  // Retreive of a tutorial if it already exists so we edit it.
+  // Retreive the tutorial if it already exists, so we can edit it.
   useEffect(() => {
     fetchContent(tutorialId, setSectionsData);
   }, []);
 
   useEffect(() => {
-    if (selected in sectionsData) {
-      // Restore section data (multiple choice options, adaptive pathway type etc.) when switching
-      // out sections in tutorial creation.
+    const newTitles = [];
+    for (const id of Object.keys(sectionsData))
+      newTitles.push(sectionsData[id].sectionTitle);
+    setOrderTitles(tutorialId, sectionsData, setTitles);
+    setSelected(Object.keys(sectionsData)[0]);
+  }, [sectionsData]);
+
+  useEffect(() => {
+    if (selected) {
+      setSectionTitle(sectionsData[selected].sectionTitle);
       setSectionType(sectionsData[selected].sectionType);
       setSectionContent(sectionsData[selected].sectionContent);
       setAdaptiveData(sectionsData[selected].adaptiveData);
-      setContentId(sectionsData[selected].contentId);
-    } else {
-      // If a section hasn't been modified, set it to a default section.
-      // Default section is a multiple choice question with a single option, that is set as the answer,
-      // and the adaptive pathway is none with this being set as the last section for the tutorial.
-      setSectionType('multiple choice');
-      setSectionContent({ question: '', options: ['Option 1'], correct_answer: 'Option 1' });
-      setAdaptiveData({ type: 'none', on_next: 'End' });
     }
   }, [selected]);
 
@@ -56,6 +55,7 @@ const CreateContentTabPanel = ({ tutorialId }: { tutorialId: string }) => {
       <Sidebar>
         {titles.map(t => (
           <SidebarTextItem
+            tutorialId={tutorialId}
             title={t}
             selected={selected}
             setSelected={setSelected}
@@ -76,7 +76,8 @@ const CreateContentTabPanel = ({ tutorialId }: { tutorialId: string }) => {
         />
       </Sidebar>
       {selected && <ContentBox
-        title={selected}
+        tutorialId={tutorialId}
+        selected={selected}
         role='educator'
         titles={titles}
         setSelected={setSelected}
@@ -100,8 +101,9 @@ const CreateContentTabPanel = ({ tutorialId }: { tutorialId: string }) => {
           />
         }
         <SaveContent
+          tutorialId={tutorialId}
           selected={selected}
-          contentId={contentId}
+          sectionTitle={sectionTitle}
           sectionType={sectionType}
           sectionContent={sectionContent}
           adaptiveData={adaptiveData}
