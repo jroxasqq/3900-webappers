@@ -712,10 +712,10 @@ def get_classroom_tutorials(classroom_id):
     if not classroom:
         return jsonify({"error": "Classroom not found"}), 404
 
-    tutorials = db.tutorials.find({"classroom_id": obj_class_id})
+    tutorials = db.tutorials.find({"classroom_id": classroom_id})
     tutorial_list = []
     for tutorial in tutorials:
-        
+
         # find the progress of the tutorials
         progress_document = db.tutorial_progress.find_one({
             "user_id": payload.get("user_id"),
@@ -1124,7 +1124,7 @@ def delete_content(tutorial_id, content_id):
     if delete_result.deleted_count == 0:
         return jsonify({"error": "Failed to delete content"}), 500
 
-    # find all content that is pointing to deleted content 
+    # find all content that is pointing to deleted content
     content_list = db.content.find({"tutorial_id": str(tutorial_id)})
 
     # replace any occurences of content_id with None
