@@ -1039,16 +1039,10 @@ def update_content(tutorial_id, content_id):
     if not content:
         return jsonify({"error": "Content not found in tutorial"}), 404
 
-    update_fields = {}
-    allowed_updates = ["type", "title", "adaptive_pathway"]
-    for field in allowed_updates:
-        if field in content_data:
-            update_fields[field] = content_data[field]
+    if not content_data:
+        return jsonify({"error": "No data provided for update"}), 400
 
-    if not update_fields:
-        return jsonify({"error": "No valid fields to update"}), 400
-
-    db.content.update_one({"_id": obj_content_id}, {"$set": update_fields})
+    db.content.update_one({"_id": obj_content_id}, {"$set": content_data})
 
     return jsonify({"message": "Content updated successfully"}), 200
 
