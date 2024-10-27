@@ -25,4 +25,23 @@ body {
   padding: 10px;
 }
 
+/* Youtube embed */
+div[data-youtube-video] {
+  cursor: move;
+
+  iframe {
+    display: block;
+    min-height: 200px;
+    min-width: 200px;
+    outline: 0px solid transparent;
+    margin: auto;
+  }
+
+  &.ProseMirror-selectednode iframe {
+    outline: 3px solid var(--purple);
+    transition: outline 0.15s;
+  }
+}
+
+
 

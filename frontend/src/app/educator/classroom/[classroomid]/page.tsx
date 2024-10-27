@@ -49,7 +49,8 @@ export default function Page({ params }: { params: { classroomid: string } }) {
       deadline: dayjs(0),
       release_date: dayjs(0),
       status: 'closed',
-      visibility: 'Only me'
+      visibility: 'only me',
+      colour: '#6b39ab',
     };
 
     try {
