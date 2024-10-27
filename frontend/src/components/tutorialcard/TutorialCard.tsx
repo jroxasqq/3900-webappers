@@ -56,9 +56,13 @@ const TutorialCard: React.FC<{
   return (
     <Box>
       <Card
-        onClick={() =>
-          router.push(`${pathname}/tutorial/${tutorial.tutorial_id}/create`)
-        }
+        onClick={() => {
+          if (role === "educator") {
+            router.push(`${pathname}/tutorial/${tutorial.tutorial_id}/create`);
+          } else {
+            router.push(`${pathname}/tutorial/${tutorial.tutorial_id}`);
+          }
+        }}
         sx={{ marginLeft: 1, marginBottom: 1, width: "23vw" }}
       >
         <CardHeader
