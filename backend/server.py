@@ -1193,7 +1193,7 @@ def save_progresss(tutorial_id, content_id):
 
 
 @app.route('/api/tutorial/<tutorial_id>/content/<content_id>', methods=['GET'])
-def get_content(tutorial_id, content_id):
+def get_tutorial_content(tutorial_id, content_id):
     db = get_db()
 
     auth_header = request.headers.get('Authorization')
