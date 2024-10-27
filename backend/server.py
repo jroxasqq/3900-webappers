@@ -662,6 +662,7 @@ def create_tutorial(classroom_id):
     status = tutorial_data.get('status')
     visibility = tutorial_data.get('visibility')
     colour = tutorial_data.get('colour')
+    has_opened = tutorial_data.get('has_opened')
 
     if not title or not description or not deadline or not release_date or not status or not visibility:
         return jsonify({"error": "missing required fields"}), 400
@@ -680,7 +681,8 @@ def create_tutorial(classroom_id):
         "colour": colour,
         "creator_id": payload.get('user_id'),
         "classroom_id": str(obj_class_id),
-        "order": []
+        "order": [],
+        "has_opened": has_opened,
     }
 
     insert = db.tutorials.insert_one(tutorial_document)
@@ -923,7 +925,7 @@ def update_tutorial(tutorial_id):
 
     # Prepare the update document
     update_fields = {}
-    allowed_updates = ['title', 'description', 'deadline', 'release_date', 'status', 'visibility', 'colour', 'order']
+    allowed_updates = ['title', 'description', 'deadline', 'release_date', 'status', 'visibility', 'colour', 'order', 'has_opened']
 
     for field in allowed_updates:
         if field in update_data:

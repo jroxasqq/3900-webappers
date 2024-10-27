@@ -1,4 +1,5 @@
 import { Box, Button, Modal, Typography } from "@mui/material";
+import dayjs, { Dayjs } from 'dayjs';
 
 const style = {
   position: 'absolute' as 'absolute',
@@ -15,10 +16,10 @@ const style = {
 const OpenConfirmModal: React.FC<{
   open: boolean,
   closeModal: () => void,
-  saveChanges: () => void,
+  saveChanges: (_: Dayjs) => void,
 }> = ({ open, closeModal, saveChanges }) => {
   const openTutorial = async () => {
-    saveChanges()
+    saveChanges(dayjs(0));
     closeModal();
   }
 
@@ -39,7 +40,7 @@ const OpenConfirmModal: React.FC<{
         </Typography>
         <br/>
         <Typography variant="subtitle1">
-          You will no longer be able to edit this tutorial.
+          You will no longer be able to edit this tutorial and it will be made visible to all classroom members.
         </Typography>
         <br/>
         <Box

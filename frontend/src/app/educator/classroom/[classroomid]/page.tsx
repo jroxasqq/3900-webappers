@@ -51,6 +51,7 @@ export default function Page({ params }: { params: { classroomid: string } }) {
       status: 'closed',
       visibility: 'only me',
       colour: '#6b39ab',
+      has_opened: dayjs(0),
     };
 
     try {

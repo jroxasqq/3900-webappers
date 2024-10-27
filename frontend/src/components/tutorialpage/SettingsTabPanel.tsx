@@ -15,16 +15,41 @@ const SettingsTabPanel: React.FC<{
   tutorial: Tutorial,
   setTutorial: (_: Tutorial) => void,
 }> = ({ tutorial, setTutorial }) => {
-  // TO DO: remove below
   const tutorialId = tutorial._id;
+
+  const releaseDayjs = dayjs(tutorial.release_date);
+  const deadlineDayjs = dayjs(tutorial.deadline);
 
   // form inputs
   const [title, setTitle] = useState(tutorial.title);
   const [colour, setColour] = useState(tutorial.colour);
   const [status, setStatus] = useState(tutorial.status);
-  const [release, setRelease] = useState<null|Dayjs>(tutorial.release_date != dayjs(0) ? dayjs(tutorial.release_date) : null);
-  const [deadline, setDeadline] = useState<null|Dayjs>(tutorial.deadline != dayjs(0) ? dayjs(tutorial.deadline) : null);
+  const [release, setRelease] = useState<null|Dayjs>(!releaseDayjs.isSame(dayjs(0)) ? releaseDayjs : null);
+  const [deadline, setDeadline] = useState<null|Dayjs>(!deadlineDayjs.isSame(dayjs(0)) ? deadlineDayjs: null);
   const [visibility, setVisibility] = useState<string>(tutorial.visibility);
+  const [isOpen, setIsOpen] = useState(false);
+
+  const getIsOpen = () => {
+    const now = dayjs();
+    return (
+      status === 'open'
+      || (status === 'schedule'
+        && now.isBefore(deadline)
+        && now.isAfter(release)
+      )
+    );
+  };
+
+  useEffect(() => {
+    if (getIsOpen()) {
+      setIsOpen(true);
+    } else {
+      setIsOpen(false);
+      if (visibility === 'all classroom members') {
+        setVisibility('only me')
+      };
+    };
+  }, [status]); 
 
   // error states for input
   const [titleError, setTitleError] = useState(false);
@@ -57,22 +82,25 @@ const SettingsTabPanel: React.FC<{
     }
     
     if (status === "open") {
+      // has_opened
       setConfirmOpen(true);
     } else {
-      saveChanges();
+      saveChanges(dayjs(0));
     }
   }
 
   // API call to save changes
-  const saveChanges = () => {
+  const saveChanges = (has_opened: Dayjs) => {
     const body = {
       title,
       deadline: deadline ?? dayjs(0),
       release_date: release ?? dayjs(0),
       status,
-      visibility,
+      visibility: isOpen ? 'all classroom members' : visibility,
       colour,
+      has_opened,
     }
+    console.log(body);
     editTutorial(tutorialId, body);
     setTutorial({ ...tutorial, ...body })
   }
@@ -81,7 +109,11 @@ const SettingsTabPanel: React.FC<{
   return (
     <Box sx={{ display: "flex", justifyContent: "center" }}>
       { confirmOpen &&
-        <OpenConfirmModal open={confirmOpen} closeModal={() => setConfirmOpen(false)} saveChanges={saveChanges}/>
+        <OpenConfirmModal 
+          open={confirmOpen}
+          closeModal={() => setConfirmOpen(false)}
+          saveChanges={saveChanges}
+        />
       }
       <Paper
         sx={{
@@ -149,7 +181,7 @@ const SettingsTabPanel: React.FC<{
                         />
                       </LocalizationProvider>
                     </Box>
-                    {datesError && 
+                    {datesError &&
                         <Typography variant="caption" color="error">
                           Enter release and schedule dates.
                         </Typography>
@@ -158,19 +190,20 @@ const SettingsTabPanel: React.FC<{
                 }
               </RadioGroup>
             </Box>
-            <Box>
-              <FormLabel>Visibility</FormLabel>
-              <RadioGroup
-                aria-labelledby="demo-radio-buttons-group-label"
-                name="radio-buttons-group"
-                value={visibility}
-                onChange={(e) => setVisibility(e.target.value)}
-              >
-                <FormControlLabel value="only me" control={<Radio />} label="Only me" />
-                <FormControlLabel value="only instructors" control={<Radio />} label="Only instructors" />
-                <FormControlLabel value="all classroom members" control={<Radio />} label="All classroom members" />
-              </RadioGroup>
-            </Box>
+            {!isOpen &&
+              <Box>
+                <FormLabel>Visibility</FormLabel>
+                <RadioGroup
+                  aria-labelledby="demo-radio-buttons-group-label"
+                  name="radio-buttons-group"
+                  value={visibility}
+                  onChange={(e) => setVisibility(e.target.value)}
+                >
+                  <FormControlLabel value="only me" control={<Radio />} label="Only me" />
+                  <FormControlLabel value="only instructors" control={<Radio />} label="Only instructors" />
+                </RadioGroup>
+              </Box>
+            }
             <Box sx={{ display: "flex", flexDirection: "column", maxWidth: 300, gap: 1 }}>
               <FormLabel>Card Colour</FormLabel>
               <MuiColorInput format="hex" value={colour} onChange={(hex) => setColour(hex)} />
