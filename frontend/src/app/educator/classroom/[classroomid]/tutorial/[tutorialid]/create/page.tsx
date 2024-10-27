@@ -21,7 +21,7 @@ const CreateTutorial = ({ params }: { params: { tutorialid: string } }) => {
 
   useEffect(() => {
     fetchTutorial(params.tutorialid, setTutorial);
-  }, [])
+  }, [params.tutorialid])
 
   return (
     tutorial &&
