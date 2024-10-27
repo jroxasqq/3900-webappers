@@ -54,18 +54,17 @@ const CreateContentTabPanel = ({ tutorialId }: { tutorialId: string }) => {
       padding: '3em 1.5em'
     }}>
       <Sidebar>
-        {titles.map(t => (
+        {Object.keys(sectionsData).map(s => (
           <SidebarTextItem
             tutorialId={tutorialId}
-            title={t}
+            sectionId={s}
+            section={sectionsData[s]}
             selected={selected}
             setSelected={setSelected}
-            titles={titles}
-            setTitles={setTitles}
             sectionsData={sectionsData}
             setSectionsData={setSectionsData}
             role='educator'
-            key={t}
+            key={s}
           />
         ))}
         <AddSidebarItem
