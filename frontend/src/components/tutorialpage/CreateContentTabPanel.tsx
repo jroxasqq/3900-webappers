@@ -14,9 +14,9 @@ import { fetchContent, setOrderTitles } from "@/src/fetchHelpers";
 
 const CreateContentTabPanel = ({ tutorialId }: { tutorialId: string }) => {
   const [titles, setTitles] = useState<string[]>([]);
-  const [selected, setSelected] = useState<string>('');
-  const [sectionTitle, setSectionTitle] = useState<string>('');
-  const [sectionType, setSectionType] = useState<string>('');
+  const [selected, setSelected] = useState<string>("");
+  const [sectionTitle, setSectionTitle] = useState<string>("");
+  const [sectionType, setSectionType] = useState<string>("");
   const [sectionContent, setSectionContent] = useState({});
   const [adaptiveData, setAdaptiveData] = useState({} as AdaptiveData);
   const [sectionsData, setSectionsData] = useState({} as SectionsData);
@@ -47,14 +47,16 @@ const CreateContentTabPanel = ({ tutorialId }: { tutorialId: string }) => {
   useEffect(() => console.log(sectionsData), [sectionsData]);
 
   return (
-    <Box sx={{
-      display: 'flex',
-      flexDirection: 'row',
-      gap: '3em',
-      padding: '3em 1.5em'
-    }}>
+    <Box
+      sx={{
+        display: "flex",
+        flexDirection: "row",
+        gap: "3em",
+        padding: "3em 1.5em",
+      }}
+    >
       <Sidebar>
-        {Object.keys(sectionsData).map(s => (
+        {Object.keys(sectionsData).map((s) => (
           <SidebarTextItem
             tutorialId={tutorialId}
             sectionId={s}
@@ -63,7 +65,7 @@ const CreateContentTabPanel = ({ tutorialId }: { tutorialId: string }) => {
             setSelected={setSelected}
             sectionsData={sectionsData}
             setSectionsData={setSectionsData}
-            role='educator'
+            role="educator"
             key={s}
           />
         ))}
@@ -75,44 +77,45 @@ const CreateContentTabPanel = ({ tutorialId }: { tutorialId: string }) => {
           setSectionsData={setSectionsData}
         />
       </Sidebar>
-      {selected && <ContentBox
-        tutorialId={tutorialId}
-        selected={selected}
-        role='educator'
-        titles={titles}
-        setSectionTitle={setSectionTitle}
-        sectionsData={sectionsData}
-        setSectionsData={setSectionsData}
-      >
-        <SectionQuestionAnswer
-          sectionType={sectionType}
-          setSectionType={setSectionType}
-          sectionContent={sectionContent}
-          setSectionContent={setSectionContent}
-        />
-        <AdaptiveDropdowns
-          selected={selected}
-          titles={titles}
-          sectionType={sectionType}
-          sectionContent={sectionContent}
-          adaptiveData={adaptiveData as AdaptiveData}
-          setAdaptiveData={setAdaptiveData}
-          sectionsData={sectionsData}
-        />
-        <SaveContent
+      {selected && (
+        <ContentBox
           tutorialId={tutorialId}
           selected={selected}
-          sectionTitle={sectionTitle}
-          sectionType={sectionType}
-          sectionContent={sectionContent}
-          adaptiveData={adaptiveData}
+          role="educator"
+          titles={titles}
+          setSectionTitle={setSectionTitle}
           sectionsData={sectionsData}
           setSectionsData={setSectionsData}
-        />
-      </ContentBox>
-      }
+        >
+          <SectionQuestionAnswer
+            sectionType={sectionType}
+            setSectionType={setSectionType}
+            sectionContent={sectionContent}
+            setSectionContent={setSectionContent}
+          />
+          <AdaptiveDropdowns
+            selected={selected}
+            titles={titles}
+            sectionType={sectionType}
+            sectionContent={sectionContent}
+            adaptiveData={adaptiveData as AdaptiveData}
+            setAdaptiveData={setAdaptiveData}
+            sectionsData={sectionsData}
+          />
+          <SaveContent
+            tutorialId={tutorialId}
+            selected={selected}
+            sectionTitle={sectionTitle}
+            sectionType={sectionType}
+            sectionContent={sectionContent}
+            adaptiveData={adaptiveData}
+            sectionsData={sectionsData}
+            setSectionsData={setSectionsData}
+          />
+        </ContentBox>
+      )}
     </Box>
-  )
-}
+  );
+};
 
 export default CreateContentTabPanel;

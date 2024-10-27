@@ -15,24 +15,11 @@ export default function Page({
 }: {
   params: { classroomid: string; tutorialid: string };
 }) {
-  const [tutorial, setTutorial] = useState<Tutorial>({
-    _id: "",
-    title: "",
-    description: "",
-    deadline: new Date(),
-    release_date: new Date(),
-    colour: "",
-    status: "",
-    visibility: undefined,
-    creator_id: "",
-    classroom_id: "",
-    order: [],
-  });
-
-  console.log(tutorial);
+  const [tutorial, setTutorial] = useState<Tutorial | null>(null);
 
   useEffect(() => {
     fetchTutorial(params.tutorialid, setTutorial);
+    console.log(tutorial);
   }, [params.tutorialid]);
 
   return (
