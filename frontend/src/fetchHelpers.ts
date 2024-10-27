@@ -10,6 +10,7 @@ import {
   SectionsData,
   Tutorial,
   TutorialContent,
+  TutorialRequest,
   User
 } from "@/types";
 
@@ -150,7 +151,7 @@ export const fetchTutorial = async (
 
 export const editTutorial = async (
   tutorialId: string,
-  body: Partial<Tutorial>,
+  body: Partial<TutorialRequest>,
 ) => {
   try {
     const token = localStorage.getItem("token");

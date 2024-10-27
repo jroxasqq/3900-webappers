@@ -42,6 +42,17 @@ export type TutorialSummary = {
   visibility: string;
 };
 
+export type TutorialRequest = {
+  title: string;
+  description: string;
+  deadline: Dayjs | null;
+  release_date: Dayjs | null;
+  status: string;
+  colour: string;
+  visibility: string;
+  order: string[];
+};
+
 export type Tutorial = {
   _id: string;
   title: string;
@@ -110,13 +121,15 @@ export type AdaptiveData =
   | AdaptiveDataIndividualAnswers;
 
 export type SectionsData = {
-  [contentId: string]: {
-    sectionTitle: string,
-    sectionType: string;
-    sectionContent: SectionContentTypes;
-    adaptiveData: AdaptiveData;
-  };
+  [contentId: string]: sectionData
 };
+
+export type sectionData = {
+  sectionTitle: string,
+  sectionType: string;
+  sectionContent: SectionContentTypes;
+  adaptiveData: AdaptiveData;
+}
 
 export type TutorialContent = {
   _id: string,

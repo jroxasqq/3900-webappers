@@ -923,7 +923,7 @@ def update_tutorial(tutorial_id):
 
     # Prepare the update document
     update_fields = {}
-    allowed_updates = ['title', 'description', 'deadline', 'release_date', 'status', 'visibility', 'colour']
+    allowed_updates = ['title', 'description', 'deadline', 'release_date', 'status', 'visibility', 'colour', 'order']
 
     for field in allowed_updates:
         if field in update_data:

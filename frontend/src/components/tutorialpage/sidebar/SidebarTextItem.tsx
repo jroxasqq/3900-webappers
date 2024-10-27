@@ -1,86 +1,129 @@
 import { useState } from 'react';
-import { Button, MenuItem, Typography } from "@mui/material";
-import { Close, Remove } from "@mui/icons-material";
-import axios from 'axios';
+import { Box, IconButton, MenuItem, Typography } from "@mui/material";
+import { Close } from "@mui/icons-material";
+import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
+import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 
-import { SectionsData } from '@/types';
-import config from '@/src/config.json';
-import { fetchContent } from '@/src/fetchHelpers';
+import { sectionData, SectionsData } from '@/types';
+import ContentDeleteModal from './ContentDeleteModal';
+import { editTutorial } from '@/src/fetchHelpers';
 
 const SidebarTextItem = ({
   tutorialId,
-  title,
+  sectionId,
+  section,
   selected,
   setSelected,
-  titles,
-  setTitles,
   sectionsData,
   setSectionsData,
   role = 'student'
 }: {
   tutorialId?: string,
-  title: string,
+  sectionId: string,
+  section: sectionData,
   selected: string,
-  setSelected: Function,
-  titles?: string[],
-  setTitles?: Function,
+  setSelected: (_: string) => void,
   sectionsData?: SectionsData,
   setSectionsData?: Function
   role?: string
 }) => {
-  const [isRemoving, setIsRemoving] = useState(false);
+  const [openDelete, setOpenDelete] = useState(false);
 
-  const handleRemoveButton = (e: { stopPropagation: () => void }) => {
-    e.stopPropagation();
-    if (isRemoving && titles && setTitles) {
-      try {
-        const auth = { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } };
-
-        let contentId = sectionsData ? Object.keys(sectionsData).find(id => sectionsData[id].sectionTitle === title) : '';
-
-        // Remove item in the backend.
-        axios.delete(`${config.BASE_URL}/api/tutorial/${tutorialId}/content/${contentId}`, auth);
-
-        if (tutorialId && setSectionsData)
-          fetchContent(tutorialId, setSectionsData);
-
-        setIsRemoving(false);
-        setSelected("");
-      } catch (error) {
-        console.log(error);
-      }
-    } else {
-      // The remove button is first set to '-' then after one click it's changed to 'x'.
-      // This is done so user doesn't accidently remove a section.
-      setIsRemoving(true);
+  // reorder sectionsData using array of section Ids
+  const reorder = (order: string[]) => {
+    var newSectionsData: SectionsData = {};
+    if (!sectionsData || !setSectionsData || !tutorialId) return;
+    for(const id of order) {
+        if(sectionsData.hasOwnProperty(id)) {
+          newSectionsData[id] = sectionsData[id];
+        }
     }
+    setSectionsData(newSectionsData);
+    const body = {
+      order
+    }
+    editTutorial(tutorialId, body);
+}
+
+  const moveUp = (e: { stopPropagation: () => void; }) => {
+    e.stopPropagation();
+    if (!sectionsData || !setSectionsData) return;
+
+    // get current content order and current position of section
+    const order = Object.keys(sectionsData);
+    const currPos = order.indexOf(sectionId);
+
+    // return if first element
+    if (currPos === 0) return;
+
+    // swap section and section before it
+    order[currPos] = order[currPos - 1];
+    order[currPos - 1] = sectionId;
+
+    // perform reorder using new order
+    reorder(order);
   }
 
-  const getContentId = (title: string) => {
-    if (sectionsData)
-      for (const id of Object.keys(sectionsData))
-        if (sectionsData[id].sectionTitle === title)
-          setSelected(id);
+  const moveDown = (e: { stopPropagation: () => void; }) => {
+    e.stopPropagation();
+    if (!sectionsData || !setSectionsData) return;
+
+    // get current content order and current position of section
+    const order = Object.keys(sectionsData);
+    const currPos = order.indexOf(sectionId);
+
+    // return if last element
+    if (currPos === (order.length - 1)) return;
+
+    // swap section and section after it
+    order[currPos] = order[currPos + 1];
+    order[currPos + 1] = sectionId;
+
+    // perform reorder using new order
+    reorder(order);
   }
 
   return (
     <>
       <MenuItem
         sx={{
-          backgroundColor: (title === selected) ? 'lightgray' : 'white',
+          backgroundColor: (section.sectionTitle === selected) ? 'lightgray' : 'white',
           padding: '0.8em 0 0.8em 1.5em',
           justifyContent: 'space-between'
         }}
-        onClick={() => getContentId(title)}
+        onClick={() => setSelected(sectionId)}
       >
-        <Typography noWrap>{title}</Typography>
-        {(role === 'educator' && titles && titles.length > 1)
-          ? < Button
-            onClick={handleRemoveButton}
-          >
-            {isRemoving ? <Close /> : <Remove />}
-          </Button>
-          : <></>}
+        <Typography noWrap>{section.sectionTitle}</Typography>
+        {(role === 'educator' && sectionsData && Object.keys(sectionsData).length > 1)
+          ?
+          <Box sx={{ display: 'flex', justifyContent: 'end', }}>
+            { Object.keys(sectionsData)[0] != sectionId &&
+              <IconButton onClick={moveUp}>
+                <KeyboardArrowUpIcon />
+              </IconButton>
+            }
+            { Object.keys(sectionsData).at(-1) != sectionId &&
+              <IconButton onClick={moveDown}>
+                <KeyboardArrowDownIcon />
+              </IconButton>
+            }
+            <IconButton>
+              <Close onClick={(e) => { e.stopPropagation(); setOpenDelete(true) }}/>
+            </IconButton>
+            { openDelete &&
+              <ContentDeleteModal 
+                tutorialId={tutorialId}
+                sectionId={sectionId}
+                section={section}
+                sectionsData={sectionsData}
+                setSectionsData={setSectionsData}
+                setSelected={setSelected}
+                open={openDelete}
+                closeModal={() => setOpenDelete(false)} />
+            }
+          </Box>
+          : <></>
+        }
       </MenuItem >
       <hr />
     </>
