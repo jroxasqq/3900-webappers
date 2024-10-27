@@ -1,5 +1,5 @@
-import { Tutorial, TutorialSummary } from "@/types";
-import { Box, Button, FormControl, FormControlLabel, FormLabel, Paper, Radio, RadioGroup, Typography } from "@mui/material";
+import { Tutorial, TutorialRequest } from "@/types";
+import { Box, Button, FormControlLabel, FormLabel, Paper, Radio, RadioGroup, Typography } from "@mui/material";
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
@@ -19,6 +19,7 @@ const SettingsTabPanel: React.FC<{
 
   const releaseDayjs = dayjs(tutorial.release_date);
   const deadlineDayjs = dayjs(tutorial.deadline);
+  const hasOpenedDayjs = dayjs(tutorial.has_opened);
 
   // form inputs
   const [title, setTitle] = useState(tutorial.title);
@@ -27,6 +28,7 @@ const SettingsTabPanel: React.FC<{
   const [release, setRelease] = useState<null|Dayjs>(!releaseDayjs.isSame(dayjs(0)) ? releaseDayjs : null);
   const [deadline, setDeadline] = useState<null|Dayjs>(!deadlineDayjs.isSame(dayjs(0)) ? deadlineDayjs: null);
   const [visibility, setVisibility] = useState<string>(tutorial.visibility);
+  const [hasOpened, setHasOpened] = useState(hasOpenedDayjs)
   const [isOpen, setIsOpen] = useState(false);
 
   const getIsOpen = () => {
@@ -43,9 +45,11 @@ const SettingsTabPanel: React.FC<{
   useEffect(() => {
     if (getIsOpen()) {
       setIsOpen(true);
+      setVisibility('all classroom members');
     } else {
       setIsOpen(false);
-      if (visibility === 'all classroom members') {
+      if (visibility === 'all classroom members' && hasOpened.isSame(dayjs(0))) {
+        console.log("hello");
         setVisibility('only me')
       };
     };
@@ -84,25 +88,30 @@ const SettingsTabPanel: React.FC<{
     if (status === "open") {
       // has_opened
       setConfirmOpen(true);
-    } else {
+    } else if (hasOpened.isSame(dayjs(0))){
       saveChanges(dayjs(0));
+    } else {
+      saveChanges(null);
     }
   }
 
   // API call to save changes
-  const saveChanges = (has_opened: Dayjs) => {
-    const body = {
+  const saveChanges = (has_opened: Dayjs | null) => {
+    const body: Partial<TutorialRequest> = {
       title,
       deadline: deadline ?? dayjs(0),
       release_date: release ?? dayjs(0),
       status,
-      visibility: isOpen ? 'all classroom members' : visibility,
+      visibility,
       colour,
-      has_opened,
+    }
+    if (has_opened) {
+      body.has_opened = has_opened;
+      setHasOpened(has_opened);
     }
     console.log(body);
     editTutorial(tutorialId, body);
-    setTutorial({ ...tutorial, ...body })
+    setTutorial({ ...tutorial, ...body } as Tutorial);
   }
 
 
@@ -152,7 +161,12 @@ const SettingsTabPanel: React.FC<{
               />
             </Box>
             <Box>
-              <FormLabel>Status</FormLabel>
+              <FormLabel>Status </FormLabel>
+              {!hasOpened.isSame(dayjs(0)) &&
+                <Typography variant="caption" >
+                  (tutorial has been previously released and is visible to everyone)
+                </Typography>
+              }
               <RadioGroup
                 aria-labelledby="demo-radio-buttons-group-label"
                 name="radio-buttons-group"
@@ -190,7 +204,7 @@ const SettingsTabPanel: React.FC<{
                 }
               </RadioGroup>
             </Box>
-            {!isOpen &&
+            {(!isOpen && hasOpened.isSame(dayjs(0))) &&
               <Box>
                 <FormLabel>Visibility</FormLabel>
                 <RadioGroup

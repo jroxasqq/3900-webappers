@@ -19,7 +19,7 @@ const OpenConfirmModal: React.FC<{
   saveChanges: (_: Dayjs) => void,
 }> = ({ open, closeModal, saveChanges }) => {
   const openTutorial = async () => {
-    saveChanges(dayjs(0));
+    saveChanges(dayjs());
     closeModal();
   }
 
@@ -40,7 +40,7 @@ const OpenConfirmModal: React.FC<{
         </Typography>
         <br/>
         <Typography variant="subtitle1">
-          You will no longer be able to edit this tutorial and it will be made visible to all classroom members.
+          You will no longer be able to edit this tutorial.
         </Typography>
         <br/>
         <Box

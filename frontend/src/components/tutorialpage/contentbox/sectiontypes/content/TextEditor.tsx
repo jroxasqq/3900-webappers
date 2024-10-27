@@ -9,18 +9,22 @@ import ImageResize from 'tiptap-extension-resize-image';
 import { generateHTML } from '@tiptap/core';
 
 import MenuBar from "./MenuBar";
+import { useState } from "react";
 
 const TextEditor: React.FC<{
   editable: boolean;
   sectionContent: any;
   setSectionContent: Function;
 }> = ({ editable, sectionContent, setSectionContent }) => {
+
   const extensions = [
     StarterKit,
     Youtube,
     Underline,
     ImageResize,
   ];
+
+
 
   const isDefault = (obj: Object) => {
     const defaultContent: Object = { question: '', options: ['Option 1'], correct_answer: 'Option 1' };
@@ -39,6 +43,11 @@ const TextEditor: React.FC<{
       setSectionContent({ content: json });
     },
   });
+
+  useEffect(() => {
+    console.log(sectionContent);
+    editor?.commands.setContent(isDefault(sectionContent.content) ? `` : generateHTML(sectionContent.content, extensions));
+  }, [editor, sectionContent.content]);
 
   useEffect(() => {
     editor?.setEditable(editable);

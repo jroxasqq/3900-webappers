@@ -3,9 +3,9 @@ import TextEditor from "./TextEditor";
 import { useState } from "react";
 
 const ContentSection: React.FC<{
-  role: string;
-  sectionContent: any;
-  setSectionContent: Function;
+  role: string,
+  sectionContent: any,
+  setSectionContent: Function,
 }> = ({
   role,
   sectionContent,
