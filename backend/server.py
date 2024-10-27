@@ -1197,5 +1197,45 @@ def save_progresss(tutorial_id, content_id):
     return jsonify({"message": "progress updated successfully"}), 201
 
 
+@app.route('/api/tutorial/<tutorial_id>/content/<content_id>', methods=['GET'])
+def get_tutorial_content(tutorial_id, content_id):
+    db = get_db()
+
+    auth_header = request.headers.get('Authorization')
+    if auth_header:
+        token = auth_header.split(" ")[1]
+    else:
+        return jsonify({"error": "token is missing"}), 401
+
+    payload = verify_token(token, SECRET_KEY)
+    if payload is None:
+        return jsonify({"error": "invalid token"}), 401
+
+    if blacklist.find_one({"token": token}) is not None:
+        return jsonify({"error": "invalid token"}), 401
+
+    try:
+        obj_tutorial_id = ObjectId(tutorial_id)
+    except Exception:
+        return jsonify({"error": "invalid tutorial id format"}), 400
+
+    try:
+        obj_content_id = ObjectId(content_id)
+    except Exception:
+        return jsonify({"error": "invalid content id format"}), 400
+
+    tutorial = db.tutorials.find_one({"_id": obj_tutorial_id})
+    if not tutorial:
+        return jsonify({"error": "Tutorial not found"}), 404
+
+    content = db.content.find_one({"_id": obj_content_id, "tutorial_id": tutorial_id})
+    if not content:
+        return jsonify({"error": "Content not found in tutorial"}), 404
+
+    content["_id"] = str(content["_id"])
+    content["tutorial_id"] = str(content["tutorial_id"])
+
+    return jsonify(content), 200
+
 if __name__ == "__main__":
     app.run(port=4000, debug=True)
