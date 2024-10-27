@@ -7,6 +7,7 @@ import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import { sectionData, SectionsData } from '@/types';
 import ContentDeleteModal from './ContentDeleteModal';
 import { editTutorial } from '@/src/fetchHelpers';
+import { useEffect } from 'react';
 
 const SidebarTextItem = ({
   tutorialId,
@@ -43,7 +44,7 @@ const SidebarTextItem = ({
       order
     }
     editTutorial(tutorialId, body);
-}
+  }
 
   const moveUp = (e: { stopPropagation: () => void; }) => {
     e.stopPropagation();
@@ -87,7 +88,7 @@ const SidebarTextItem = ({
     <>
       <MenuItem
         sx={{
-          backgroundColor: (section.sectionTitle === selected) ? 'lightgray' : 'white',
+          backgroundColor: (selected === sectionId) ? 'lightgray' : 'white',
           padding: '0.8em 0 0.8em 1.5em',
           justifyContent: 'space-between'
         }}

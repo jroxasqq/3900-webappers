@@ -37,34 +37,37 @@ export type TutorialSummary = {
   status: string;
   submissions: number[];
   colour: string;
-  deadline: Dayjs | null;
-  release_date: Dayjs | null;
+  deadline: Dayjs;
+  release_date: Dayjs;
   visibility: string;
+  has_opened: Dayjs;
 };
 
 export type TutorialRequest = {
   title: string;
   description: string;
-  deadline: Dayjs | null;
-  release_date: Dayjs | null;
+  deadline: Dayjs;
+  release_date: Dayjs;
   status: string;
   colour: string;
   visibility: string;
   order: string[];
+  has_opened: Dayjs;
 };
 
 export type Tutorial = {
   _id: string;
   title: string;
   description: string;
-  deadline: Dayjs | null;
-  release_date: Dayjs | null;
+  deadline: Dayjs;
+  release_date: Dayjs;
   status: string;
   colour: string;
   visibility: string;
   creator_id: string;
   classroom_id: string;
   order: Order[];
+  has_opened: Dayjs;
 };
 
 export type User = {
