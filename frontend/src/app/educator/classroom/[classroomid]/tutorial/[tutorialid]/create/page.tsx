@@ -7,8 +7,9 @@ import Navbar from '@/src/components/navbar/Navbar';
 import CreateContentTabPanel from '@/src/components/tutorialpage/CreateContentTabPanel';
 import SettingsTabPanel from '@/src/components/tutorialpage/SettingsTabPanel';
 import AnalyticsTabPanel from '@/src/components/tutorialpage/AnalyticsTabPanel';
-import dayjs from 'dayjs';
-import { TutorialSummary } from '@/types';
+import { Tutorial } from '@/types';
+import { useEffect } from 'react';
+import { fetchTutorial } from '@/src/fetchHelpers';
 
 const CreateTutorial = ({ params }: { params: { tutorialid: string } }) => {
   const [tab, setTab] = useState("Content");
@@ -16,18 +17,14 @@ const CreateTutorial = ({ params }: { params: { tutorialid: string } }) => {
     setTab(newValue);
   };
 
-  const [tutorial, setTutorial] = useState<TutorialSummary>({
-      tutorial_id: "1",
-      title: "Week 1 Preparation",
-      status: "open",
-      submissions: [1],
-      colour: "#5E87D8",
-      deadline: dayjs(0),
-      release_date: dayjs(0),
-      visibility: "only me",
-  })
+  const [tutorial, setTutorial] = useState<Tutorial|null>(null);
+
+  useEffect(() => {
+    fetchTutorial(params.tutorialid, setTutorial);
+  }, [])
 
   return (
+    tutorial &&
     <Box
       sx={{
         backgroundColor: "#F3F5FA",

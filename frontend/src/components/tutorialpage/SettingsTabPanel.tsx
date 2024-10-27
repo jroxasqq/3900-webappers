@@ -1,4 +1,4 @@
-import { TutorialSummary } from "@/types";
+import { Tutorial, TutorialSummary } from "@/types";
 import { Box, Button, FormControl, FormControlLabel, FormLabel, Paper, Radio, RadioGroup, Typography } from "@mui/material";
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
@@ -12,11 +12,11 @@ import { editTutorial } from "@/src/fetchHelpers";
 
 // A tab panel that displays a tutorial's settings form
 const SettingsTabPanel: React.FC<{
-  tutorial: TutorialSummary,
-  setTutorial: (tutorial: TutorialSummary) => void,
+  tutorial: Tutorial,
+  setTutorial: (_: Tutorial) => void,
 }> = ({ tutorial, setTutorial }) => {
   // TO DO: remove below
-  const tutorialId = tutorial.tutorial_id;
+  const tutorialId = tutorial._id;
 
   // form inputs
   const [title, setTitle] = useState(tutorial.title);
@@ -71,6 +71,7 @@ const SettingsTabPanel: React.FC<{
       release_date: release ?? dayjs(0),
       status,
       visibility,
+      colour,
     }
     editTutorial(tutorialId, body);
     setTutorial({ ...tutorial, ...body })
