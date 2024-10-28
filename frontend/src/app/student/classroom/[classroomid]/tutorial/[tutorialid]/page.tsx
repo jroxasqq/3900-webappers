@@ -3,12 +3,13 @@
 import Navbar from "@/src/components/navbar/Navbar";
 import ContentBox from "@/src/components/tutorialpage/ContentBox";
 import Sidebar from "@/src/components/tutorialpage/Sidebar";
+import { MenuItem } from "@mui/material";
 import {
   fetchClassroom,
   fetchQuestionContent,
   fetchTutorial,
 } from "@/src/fetchHelpers";
-import { Classroom, Tutorial } from "@/types";
+import { Classroom, Tutorial, TutorialContent } from "@/types";
 import { Box } from "@mui/material";
 import React, { useEffect, useState } from "react";
 
@@ -23,6 +24,7 @@ export default function Page({
 }) {
   const [tutorial, setTutorial] = useState<Tutorial | null>(null);
   const [classroom, setClassroom] = useState<Classroom | null>(null);
+  const [order, setOrder] = useState<TutorialContent[]>([]);
 
   const [titles, setTitles] = useState<string[]>([]);
   const [selected, setSelected] = useState<string>("");
@@ -42,22 +44,25 @@ export default function Page({
 
   // TODO: get title of first question + append to titles[]
   useEffect(() => {
-    if (tutorial !== null && tutorial.order.length > 0) {
-      const first = tutorial.order[0];
+    const initializeOrderWithFirstQuestion = async () => {
+      try {
+        if (tutorial?.order && tutorial.order.length > 0) {
+          const firstQuestionId = tutorial.order[0];
 
-      const fetchContent = async () => {
-        try {
-          const content = await fetchQuestionContent(params.tutorialid, first);
-          console.log("Fetched question content:", content);
-          // Handle the fetched content as needed (e.g., set to state)
-        } catch (error) {
-          console.error("Error:", error);
+          // Fetch content for only the first question and initialize the order state
+          const content = await fetchQuestionContent(
+            params.tutorialid,
+            firstQuestionId
+          );
+          setOrder([content]); // Set the order with only the first question content
         }
-      };
+      } catch (error) {
+        console.error("Error initializing order with first question:", error);
+      }
+    };
 
-      fetchContent();
-    }
-  }, [tutorial]);
+    initializeOrderWithFirstQuestion();
+  }, [tutorial, params.tutorialid]);
 
   return (
     <Box
@@ -80,7 +85,11 @@ export default function Page({
           padding: "3em 1.5em",
         }}
       >
-        <Sidebar>progressively add questions here</Sidebar>
+        <Sidebar>
+          {order.map((question, index) => (
+            <MenuItem key={index}>{question.title}</MenuItem>
+          ))}
+        </Sidebar>
         <ContentBox
           tutorialId={params.tutorialid}
           selected={selected}
