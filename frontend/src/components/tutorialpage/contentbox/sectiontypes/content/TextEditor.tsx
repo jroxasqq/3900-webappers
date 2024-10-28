@@ -4,40 +4,37 @@ import { useEffect } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
 import Youtube from "@tiptap/extension-youtube";
 import StarterKit from "@tiptap/starter-kit";
-import Underline from '@tiptap/extension-underline';
-import ImageResize from 'tiptap-extension-resize-image';
-import { generateHTML } from '@tiptap/core';
+import Underline from "@tiptap/extension-underline";
+import ImageResize from "tiptap-extension-resize-image";
+import { generateHTML } from "@tiptap/core";
 
 import MenuBar from "./MenuBar";
-import { useState } from "react";
 
 const TextEditor: React.FC<{
   editable: boolean;
   sectionContent: any;
   setSectionContent: Function;
 }> = ({ editable, sectionContent, setSectionContent }) => {
-
-  const extensions = [
-    StarterKit,
-    Youtube,
-    Underline,
-    ImageResize,
-  ];
-
-
+  const extensions = [StarterKit, Youtube, Underline, ImageResize];
 
   const isDefault = (obj: Object) => {
-    const defaultContent: Object = { question: '', options: ['Option 1'], correct_answer: 'Option 1' };
+    const defaultContent: Object = {
+      question: "",
+      options: ["Option 1"],
+      correct_answer: "Option 1",
+    };
     return (
-      !obj
-      || JSON.stringify(obj) === JSON.stringify(defaultContent)
-      || JSON.stringify(obj) === JSON.stringify({})
+      !obj ||
+      JSON.stringify(obj) === JSON.stringify(defaultContent) ||
+      JSON.stringify(obj) === JSON.stringify({})
     );
   };
 
   const editor = useEditor({
     extensions,
-    content: isDefault(sectionContent.content) ? `` : generateHTML(sectionContent.content, extensions),
+    content: isDefault(sectionContent.content)
+      ? ``
+      : generateHTML(sectionContent.content, extensions),
     onUpdate: ({ editor }) => {
       const json = editor.getJSON();
       setSectionContent({ content: json });
@@ -46,22 +43,27 @@ const TextEditor: React.FC<{
 
   useEffect(() => {
     console.log(sectionContent);
-    editor?.commands.setContent(isDefault(sectionContent.content) ? `` : generateHTML(sectionContent.content, extensions));
+    editor?.commands.setContent(
+      isDefault(sectionContent.content)
+        ? ``
+        : generateHTML(sectionContent.content, extensions)
+    );
   }, [editor, sectionContent.content]);
 
   useEffect(() => {
     editor?.setEditable(editable);
   }, [editable]);
 
-  return (
-    editor ?
-      <Box sx={{ width: '100%', border: editable ? 'solid lightgray 1px' : 'none' }}>
-        {editable && <MenuBar editor={editor} />}
-        <EditorContent editor={editor} />
-      </Box>
-      :
-      <></>
-  )
-}
+  return editor ? (
+    <Box
+      sx={{ width: "100%", border: editable ? "solid lightgray 1px" : "none" }}
+    >
+      {editable && <MenuBar editor={editor} />}
+      <EditorContent editor={editor} />
+    </Box>
+  ) : (
+    <></>
+  );
+};
 
 export default TextEditor;

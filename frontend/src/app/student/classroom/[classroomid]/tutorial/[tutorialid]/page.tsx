@@ -43,12 +43,11 @@ export default function Page({
         if (tutorial?.order && tutorial.order.length > 0) {
           const firstQuestionId = tutorial.order[0];
 
-          // Fetch content for only the first question and initialize the order state
           const content = await fetchQuestionContent(
             params.tutorialid,
             firstQuestionId
           );
-          setOrder([content]); // Set the order with only the first question content
+          setOrder([content]);
         }
       } catch (error) {
         console.error("Error initializing order with first question:", error);
@@ -63,6 +62,7 @@ export default function Page({
     if (order.length > 0) {
       setCurrSection(order[order.length - 1]);
     }
+    console.log(currSection);
   }, [order]);
 
   return (
