@@ -1,7 +1,6 @@
 "use client";
 
 import Navbar from "@/src/components/navbar/Navbar";
-import ContentBox from "@/src/components/tutorialpage/ContentBox";
 import Sidebar from "@/src/components/tutorialpage/Sidebar";
 import { MenuItem } from "@mui/material";
 import {
@@ -12,6 +11,7 @@ import {
 import { Classroom, Tutorial, TutorialContent } from "@/types";
 import { Box } from "@mui/material";
 import React, { useEffect, useState } from "react";
+import StudentContentBox from "@/src/components/tutorialpage/contentbox/studentContentBox";
 
 /**
  * Student Tutorial Completion Page
@@ -25,14 +25,8 @@ export default function Page({
   const [tutorial, setTutorial] = useState<Tutorial | null>(null);
   const [classroom, setClassroom] = useState<Classroom | null>(null);
   const [order, setOrder] = useState<TutorialContent[]>([]);
+  const [currSection, setCurrSection] = useState<TutorialContent | null>(null);
 
-  const [titles, setTitles] = useState<string[]>([]);
-  const [selected, setSelected] = useState<string>("");
-  // const [sectionTitle, setSectionTitle] = useState<string>("");
-  // const [sectionType, setSectionType] = useState<string>("");
-  // const [sectionContent, setSectionContent] = useState({});
-  // const [adaptiveData, setAdaptiveData] = useState({} as AdaptiveData);
-  // const [sectionsData, setSectionsData] = useState({} as SectionsData);
   useEffect(() => {
     fetchClassroom(params.classroomid, setClassroom);
   }, [params.classroomid]);
@@ -42,7 +36,7 @@ export default function Page({
     console.log(tutorial);
   }, [params.tutorialid]);
 
-  // TODO: get title of first question + append to titles[]
+  // Initialise section order
   useEffect(() => {
     const initializeOrderWithFirstQuestion = async () => {
       try {
@@ -63,6 +57,13 @@ export default function Page({
 
     initializeOrderWithFirstQuestion();
   }, [tutorial, params.tutorialid]);
+
+  // Update currentSection whenever order state changes
+  useEffect(() => {
+    if (order.length > 0) {
+      setCurrSection(order[order.length - 1]);
+    }
+  }, [order]);
 
   return (
     <Box
@@ -90,17 +91,7 @@ export default function Page({
             <MenuItem key={index}>{question.title}</MenuItem>
           ))}
         </Sidebar>
-        <ContentBox
-          tutorialId={params.tutorialid}
-          selected={selected}
-          role="student"
-          titles={titles}
-          // setSectionTitle={setSectionTitle}
-          // sectionsData={sectionsData}
-          // setSectionsData={setSectionsData}
-        >
-          put content here
-        </ContentBox>
+        <StudentContentBox currSection={currSection} />
       </Box>
     </Box>
   );
