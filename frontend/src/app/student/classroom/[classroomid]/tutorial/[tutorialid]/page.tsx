@@ -3,8 +3,12 @@
 import Navbar from "@/src/components/navbar/Navbar";
 import ContentBox from "@/src/components/tutorialpage/ContentBox";
 import Sidebar from "@/src/components/tutorialpage/Sidebar";
-import { fetchClassroom, fetchTutorial } from "@/src/fetchHelpers";
-import { AdaptiveData, Classroom, SectionsData, Tutorial } from "@/types";
+import {
+  fetchClassroom,
+  fetchQuestionContent,
+  fetchTutorial,
+} from "@/src/fetchHelpers";
+import { Classroom, Tutorial } from "@/types";
 import { Box } from "@mui/material";
 import React, { useEffect, useState } from "react";
 
@@ -37,6 +41,23 @@ export default function Page({
   }, [params.tutorialid]);
 
   // TODO: get title of first question + append to titles[]
+  useEffect(() => {
+    if (tutorial !== null && tutorial.order.length > 0) {
+      const first = tutorial.order[0];
+
+      const fetchContent = async () => {
+        try {
+          const content = await fetchQuestionContent(params.tutorialid, first);
+          console.log("Fetched question content:", content);
+          // Handle the fetched content as needed (e.g., set to state)
+        } catch (error) {
+          console.error("Error:", error);
+        }
+      };
+
+      fetchContent();
+    }
+  }, [tutorial]);
 
   return (
     <Box
@@ -59,7 +80,7 @@ export default function Page({
           padding: "3em 1.5em",
         }}
       >
-        <Sidebar>hi</Sidebar>
+        <Sidebar>progressively add questions here</Sidebar>
         <ContentBox
           tutorialId={params.tutorialid}
           selected={selected}
@@ -69,7 +90,7 @@ export default function Page({
           // sectionsData={sectionsData}
           // setSectionsData={setSectionsData}
         >
-          hi
+          put content here
         </ContentBox>
       </Box>
     </Box>
