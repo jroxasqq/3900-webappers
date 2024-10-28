@@ -3,8 +3,8 @@
 import Navbar from "@/src/components/navbar/Navbar";
 import ContentBox from "@/src/components/tutorialpage/ContentBox";
 import Sidebar from "@/src/components/tutorialpage/Sidebar";
-import { fetchTutorial } from "@/src/fetchHelpers";
-import { AdaptiveData, SectionsData, Tutorial } from "@/types";
+import { fetchClassroom, fetchTutorial } from "@/src/fetchHelpers";
+import { AdaptiveData, Classroom, SectionsData, Tutorial } from "@/types";
 import { Box } from "@mui/material";
 import React, { useEffect, useState } from "react";
 
@@ -18,6 +18,7 @@ export default function Page({
   params: { classroomid: string; tutorialid: string };
 }) {
   const [tutorial, setTutorial] = useState<Tutorial | null>(null);
+  const [classroom, setClassroom] = useState<Classroom | null>(null);
 
   const [titles, setTitles] = useState<string[]>([]);
   const [selected, setSelected] = useState<string>("");
@@ -26,6 +27,9 @@ export default function Page({
   // const [sectionContent, setSectionContent] = useState({});
   // const [adaptiveData, setAdaptiveData] = useState({} as AdaptiveData);
   // const [sectionsData, setSectionsData] = useState({} as SectionsData);
+  useEffect(() => {
+    fetchClassroom(params.classroomid, setClassroom);
+  }, [params.classroomid]);
 
   useEffect(() => {
     fetchTutorial(params.tutorialid, setTutorial);
@@ -44,7 +48,7 @@ export default function Page({
       <Box sx={{ backgroundColor: "white" }}>
         <Navbar
           openPlusModal={() => {}}
-          // headerText={`${classroom.course_code} ${classroom.name} ${classroom.term}`}
+          headerText={`${classroom?.course_code}: ${classroom?.name} - ${tutorial?.title} `}
         />
       </Box>
       <Box
