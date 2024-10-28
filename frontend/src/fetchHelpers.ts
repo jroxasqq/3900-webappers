@@ -7,11 +7,12 @@ import { useAppContext } from "./context";
 import {
   Classroom,
   ClassroomSummary,
+  Order,
   SectionsData,
   Tutorial,
   TutorialContent,
   TutorialRequest,
-  User
+  User,
 } from "@/types";
 
 export const fetchClassroom = async (
@@ -124,8 +125,13 @@ export const fetchTutorials = async (
   setTutorials: Function
 ) => {
   try {
-    const auth = { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } };
-    const res = await axios.get(`${config.BASE_URL}/api/classrooms/${classroomId}/tutorials`, auth);
+    const auth = {
+      headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+    };
+    const res = await axios.get(
+      `${config.BASE_URL}/api/classrooms/${classroomId}/tutorials`,
+      auth
+    );
     setTutorials(res.data);
   } catch (error) {
     console.log(error);
@@ -139,9 +145,12 @@ export const fetchTutorial = async (
   try {
     const token = localStorage.getItem("token");
 
-    const res = await axios.get(`${config.BASE_URL}/api/tutorials/${tutorialId}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const res = await axios.get(
+      `${config.BASE_URL}/api/tutorials/${tutorialId}`,
+      {
+        headers: { Authorization: `Bearer ${token}` },
+      }
+    );
     setTutorial(res.data);
     console.log(res.data);
   } catch (error) {
@@ -151,7 +160,7 @@ export const fetchTutorial = async (
 
 export const editTutorial = async (
   tutorialId: string,
-  body: Partial<TutorialRequest>,
+  body: Partial<TutorialRequest>
 ) => {
   try {
     const token = localStorage.getItem("token");
@@ -165,19 +174,19 @@ export const editTutorial = async (
 };
 const getSectionContent = (section: TutorialContent) => {
   switch (section.type) {
-    case 'multiple choice':
+    case "multiple choice":
       return {
         question: section.question,
         options: section.options,
-        correct_answer: section.correct_answer
+        correct_answer: section.correct_answer,
       };
-    case 'drag and drop':
+    case "drag and drop":
       return {};
-    case 'hotspot':
+    case "hotspot":
       return {};
-    case 'content':
+    case "content":
       return {
-        content: section.content
+        content: section.content,
       };
     default:
       return {};
@@ -193,8 +202,8 @@ const formatContent = (content: TutorialContent[]) => {
       sectionTitle: section.title,
       sectionType: section.type,
       sectionContent: getSectionContent(section),
-      adaptiveData: section.adaptive_pathway
-    }
+      adaptiveData: section.adaptive_pathway,
+    };
   });
 
   return formattedContent;
@@ -207,9 +216,12 @@ export const fetchContent = async (
   try {
     const token = localStorage.getItem("token");
 
-    const res = await axios.get(`${config.BASE_URL}/api/tutorial/${tutorialId}/content`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const res = await axios.get(
+      `${config.BASE_URL}/api/tutorial/${tutorialId}/content`,
+      {
+        headers: { Authorization: `Bearer ${token}` },
+      }
+    );
     setContent(formatContent(res.data));
   } catch (error) {
     console.log(error);
@@ -222,8 +234,39 @@ export const setOrderTitles = async (
   setTitles: Function
 ) => {
   const token = localStorage.getItem("token");
-  const res = await axios.get(`${config.BASE_URL}/api/tutorials/${tutorialId}`, {
+  const res = await axios.get(
+    `${config.BASE_URL}/api/tutorials/${tutorialId}`,
+    {
+      headers: { Authorization: `Bearer ${token}` },
+    }
+  );
+  setTitles(res.data.order.map((id: string) => sectionsData[id].sectionTitle));
+};
+
+/**
+ * Fetches the content of the first question in a tutorial
+ * @param tutorialId - The ID of the tutorial
+ * @param questionId - The ID of the question to fetch
+ * @param token - The authorization token for the request
+ * @returns Promise resolving to question content data or rejecting with an error
+ */
+export const fetchQuestionContent = async (
+  tutorialId: string,
+  questionId: Order
+) => {
+  const token = localStorage.getItem("token");
+  const auth = {
     headers: { Authorization: `Bearer ${token}` },
-  });
-  setTitles((res.data.order).map((id: string) => sectionsData[id].sectionTitle));
+  };
+
+  try {
+    const response = await axios.get(
+      `${config.BASE_URL}/api/tutorial/${tutorialId}/content/${questionId}`,
+      auth
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching question content:", error);
+    throw error;
+  }
 };
