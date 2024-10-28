@@ -624,6 +624,18 @@ def insert_response(tutorial_id, content_id):
 
 @app.route('/api/classrooms/<classroom_id>/tutorials', methods=['POST'])
 def create_tutorial(classroom_id):
+    """
+    Creates a new tutorial within a classroom if the user is an educator
+    
+    Input:
+        - classroom_id (str): ID of the classroom
+        - Request body including tutorial details
+    
+    Output:
+        - Successful: 201 with a success message
+        - Unsuccessful: 400,401,404
+    """
+
     db = get_db()
     auth_header = request.headers.get('Authorization')
     if auth_header:
@@ -693,6 +705,17 @@ def create_tutorial(classroom_id):
 
 @app.route('/api/classrooms/<classroom_id>/tutorials', methods=['GET'])
 def get_classroom_tutorials(classroom_id):
+    """
+    Retrieves data from all tutorials within a classroom
+    
+    Input:
+        - classroom_id (str): ID of the classroom
+    
+    Output:
+        - Successful: 200 with a list of tutorials
+        - Unsuccessful: 400, 401, 404
+    """
+
     db = get_db()
     auth_header = request.headers.get('Authorization')
     if auth_header:
@@ -753,6 +776,19 @@ def get_classroom_tutorials(classroom_id):
 
 @app.route('/api/tutorial/<tutorial_id>/content', methods=['POST'])
 def add_content(tutorial_id):
+    """
+    Adds content to a tutorial
+
+    Input:
+        - tutorial_id (str): ID of the tutorial
+        - Request body with content details
+        - Query param 'section' showing where to insert the content
+
+    Output:
+        - Successful: 201 with content ID and success message
+        - Unsuccessful: 400, 401, 404
+    """
+
     db = get_db()
     content_data = request.json
 
@@ -818,6 +854,17 @@ def add_content(tutorial_id):
 
 @app.route('/api/tutorial/<tutorial_id>/content', methods=['GET'])
 def get_content(tutorial_id):
+    """
+    Retrieves all content for a tutorial, sorted based on ID
+
+    Input:
+        - tutorial_id (str): ID of the tutorial
+
+    Output:
+        - Successful: 200 with a list of sorted content
+        - Unsuccessful: 400, 401, 404
+    """
+
     db = get_db()
 
     # Extract token
@@ -865,6 +912,17 @@ def get_content(tutorial_id):
 
 @app.route('/api/tutorials/<tutorial_id>', methods=['GET'])
 def get_tutorial(tutorial_id):
+    """
+    Retrieves details of a tutorial by its ID
+    
+    Input:
+        - tutorial_id (str): ID of the tutorial
+    
+    Output:
+        - Successful: 200 with tutorial details
+        - Unsuccessful: 400, 401, 404
+    """
+
     db = get_db()
 
     # Extract token and verify
@@ -895,6 +953,18 @@ def get_tutorial(tutorial_id):
 
 @app.route('/api/tutorials/<tutorial_id>', methods=['PUT'])
 def update_tutorial(tutorial_id):
+    """
+    Updates details of a tutorial by its ID.
+    
+    Input:
+        - tutorial_id (str): ID of the tutorial
+        - Request body with fields to update
+    
+    Output:
+        - Successful: 200 with a success message
+        - Unsuccessful: 400, 401, 404
+    """
+
     db = get_db()
 
     # Extract token and verify
@@ -1006,6 +1076,17 @@ def get_response(tutorial_id):
 
 @app.route('/api/tutorials/<tutorial_id>', methods=['DELETE'])
 def delete_tutorial(tutorial_id):
+    """
+    Deletes a tutorial and its associated content by its ID
+    
+    Input:
+        - tutorial_id (str): ID of the tutorial
+    
+    Output:
+        - Successful: 200 with a success message
+        - Unsuccessful: 400, 401, 404, 500
+    """
+
     db = get_db()
 
     # Extract token and verify
@@ -1041,6 +1122,19 @@ def delete_tutorial(tutorial_id):
 
 @app.route('/api/tutorial/<tutorial_id>/content/<content_id>', methods=['PUT'])
 def update_content(tutorial_id, content_id):
+    """
+    Updates details of a content section within a tutorial
+
+    Input:
+        - tutorial_id (str): ID of the tutorial
+        - content_id (str): ID of the content item
+        - Request body with updated content details
+
+    Output:
+        - Successful: 200 with a success message
+        - Unsuccessful: 400, 401, 404
+    """
+
     db = get_db()
     content_data = request.json
 
@@ -1084,6 +1178,18 @@ def update_content(tutorial_id, content_id):
 
 @app.route('/api/tutorial/<tutorial_id>/content/<content_id>', methods=['DELETE'])
 def delete_content(tutorial_id, content_id):
+    """
+    Deletes a content item from a tutorial
+
+    Input:
+        - tutorial_id (str): ID of the tutorial
+        - content_id (str): ID of the content item
+
+    Output:
+        - Successful: 200 with a success message
+        - Unsuccessful: 400, 401, 404, 500
+    """
+
     db = get_db()
 
     # Extract token
@@ -1199,6 +1305,18 @@ def save_progresss(tutorial_id, content_id):
 
 @app.route('/api/tutorial/<tutorial_id>/content/<content_id>', methods=['GET'])
 def get_tutorial_content(tutorial_id, content_id):
+    """
+    Retrieves a content item within a tutorial by its ID
+
+    Input:
+        - tutorial_id (str): ID of the tutorial
+        - content_id (str): ID of the content item
+
+    Output:
+        - Successful: 200 with content details
+        - Unsuccessful: 400, 401, 404
+    """
+
     db = get_db()
 
     auth_header = request.headers.get('Authorization')
