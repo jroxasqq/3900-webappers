@@ -578,23 +578,32 @@ def insert_response(tutorial_id, content_id):
     # get number of attempts made on the question
     is_max_attempt = True if response_data.get("attempt") == path.get("max_attempts") else False
 
+
+    is_correct = True
+
+    # check what type of question it is 
+    if content.get("type") == "multiple choice":
+        is_correct = response_data.get("response") == content.get("correct_answer")
+
+    # TODO: Determine for hot spot and drag and drop questions as well 
+
     # determine the next question based on the adpative pathway
     if path.get("type") == "right or wrong":
-        if response_data.get("is_correct"):
+        if is_correct:
             next_id = path.get("on_correct")
-        elif not response_data.get("is_correct") and not is_max_attempt:
+        elif not is_correct and not is_max_attempt:
             next_id = content_id
         else:
             next_id = path.get("on_incorrect")
     elif path.get("type") == "individual answers":
-        if response_data.get("is_correct"):
+        if is_correct:
             next_id = path.get("pathways").get(response_data.get("response"))
         elif not is_max_attempt:
             next_id = content_id
         else:
             next_id = path.get("pathways").get(response_data.get("response"))
     elif path.get("type") is None:
-        if response_data.get("is_correct"):
+        if is_correct:
             next_id = path.get("on_next")
         elif not is_max_attempt:
             next_id = content_id
@@ -605,6 +614,7 @@ def insert_response(tutorial_id, content_id):
     response_data["tutorial_id"] = tutorial_id
     response_data["content_id"] = content_id
     response_data["user_id"] = payload.get("user_id")
+    response_data["is_correct"] = is_correct
 
     # Upsert the response (update if exists, insert if not)
     db.responses.update_one(
@@ -619,6 +629,7 @@ def insert_response(tutorial_id, content_id):
 
     return jsonify({
         "next_id": next_id,
+        "is_cur_correct": is_correct,
         "message": "Response created successfully"
     }), 201
 
