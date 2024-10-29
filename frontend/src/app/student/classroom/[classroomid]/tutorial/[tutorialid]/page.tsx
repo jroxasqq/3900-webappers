@@ -8,10 +8,11 @@ import {
   fetchQuestionContent,
   fetchTutorial,
 } from "@/src/fetchHelpers";
-import { Classroom, Tutorial, TutorialContent } from "@/types";
+import { Classroom, Order, Tutorial, TutorialContent } from "@/types";
 import { Box } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import StudentContentBox from "@/src/components/tutorialpage/contentbox/StudentContentBox";
+import { NextSectionButton } from "@/src/components/tutorialpage/contentbox/NextSectionButton";
 
 /**
  * Student Tutorial Completion Page
@@ -25,7 +26,6 @@ export default function Page({
   const [tutorial, setTutorial] = useState<Tutorial | null>(null);
   const [classroom, setClassroom] = useState<Classroom | null>(null);
   const [order, setOrder] = useState<TutorialContent[]>([]);
-  const [currSection, setCurrSection] = useState<TutorialContent | null>(null);
 
   useEffect(() => {
     fetchClassroom(params.classroomid, setClassroom);
@@ -58,16 +58,14 @@ export default function Page({
     initializeOrderWithFirstQuestion();
   }, [tutorial, params.tutorialid]);
 
-  // Update currentSection whenever order state changes
-  useEffect(() => {
-    if (order.length > 0) {
-      setCurrSection(order[order.length - 1]);
+  const fetchAndAppendNextSection = async (nextContentId: Order) => {
+    try {
+      const nextContent = await fetchQuestionContent(params.tutorialid, nextContentId);
+      setOrder((prevOrder) => [...prevOrder, nextContent]);
+    } catch (error) {
+      console.error('Error fetching next section content:', error);
     }
-    // console.log('this is the current section: ')
-    // console.log(currSection);
-  }, [order]);
-
-
+  };
 
   return (
     <Box
@@ -95,7 +93,14 @@ export default function Page({
             <MenuItem key={index}>{question.title}</MenuItem>
           ))}
         </Sidebar>
-        <StudentContentBox currSection={order[0]} />
+        <Box sx={{display: "flex", flexDirection: "column"}}>
+          <StudentContentBox currSection={order[order.length - 1]} />
+          <NextSectionButton
+            tutorialId={params.tutorialid}
+            contentId={order[order.length - 1]?._id || ''}
+            onNextSection={fetchAndAppendNextSection}
+          />
+        </Box>
       </Box>
     </Box>
   );

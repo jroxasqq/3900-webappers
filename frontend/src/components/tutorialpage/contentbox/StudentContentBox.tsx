@@ -1,7 +1,8 @@
 import { TutorialContent } from "@/types";
 import { Box, Typography } from "@mui/material";
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { StudentContentDisplay } from "./StudentContentDisplay";
+// import { NextSectionButton } from "./NextSectionButton";
 
 interface StudentContentBoxProps {
   currSection: TutorialContent | null;
@@ -10,17 +11,6 @@ interface StudentContentBoxProps {
 const StudentContentBox: React.FC<StudentContentBoxProps> = ({
   currSection,
 }) => {
-  const [sectionContent, setSectionContent] = useState(
-    currSection?.content || {}
-  );
-
-  useEffect(() => {
-    if (currSection) {
-      setSectionContent(currSection.content || {});
-    }
-    console.log(currSection)
-  }, [currSection]);
-
   if (!currSection) {
     return (
       <Box
@@ -77,11 +67,14 @@ const StudentContentBox: React.FC<StudentContentBoxProps> = ({
           flexDirection: "column",
         }}
       >
-        {currSection.type === "content" && (
+        {currSection.type === "content" && <>
           <StudentContentDisplay
             sectionContent={currSection.content}
           />
-        )}
+          {/* @app.route('/api/tutorial/<tutorial_id>/content/<content_id>/response', methods=['POST']) */}
+            {/* <NextSectionButton /> */}
+          </>
+        }
       </Box>
     </Box>
   );
