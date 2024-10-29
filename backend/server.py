@@ -543,6 +543,7 @@ def delete_classroom(classroom_id):
 def insert_response(tutorial_id, content_id):
     db = get_db()
     response_data = request.json or {}  # Use empty dict if no data
+    next_id = None
 
     # Extract token from Authorization Header
     auth_header = request.headers.get('Authorization')
@@ -592,7 +593,7 @@ def insert_response(tutorial_id, content_id):
 
     # Get pathway and determine next question
     path = content.get("adaptive_pathway")
-    is_max_attempt = response_data.get("attempt") == path.get("max_attempts")
+    is_max_attempt = response_data.get("attempt") >= (path.get("max_attempts") or 1)
     
     if path.get("type") == "right or wrong":
         if is_correct:
@@ -605,7 +606,7 @@ def insert_response(tutorial_id, content_id):
         next_id = path.get("pathways").get(response_data.get("response"))
         if not is_correct and not is_max_attempt:
             next_id = content_id
-    elif path.get("type") is None:
+    elif path.get("type") == "none":
         next_id = path.get("on_next") if is_correct or is_max_attempt else content_id
 
     # Insert or update response in DB

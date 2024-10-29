@@ -255,6 +255,7 @@ export const fetchQuestionContent = async (
   tutorialId: string,
   questionId: Order
 ) => {
+  console.log(tutorialId, questionId);
   const token = localStorage.getItem("token");
   const auth = {
     headers: { Authorization: `Bearer ${token}` },

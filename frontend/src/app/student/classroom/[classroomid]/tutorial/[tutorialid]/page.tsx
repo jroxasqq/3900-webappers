@@ -8,6 +8,7 @@ import {
   fetchQuestionContent,
   fetchTutorial,
 } from "@/src/fetchHelpers";
+import { useRouter } from "next/navigation";
 import { Classroom, Order, Tutorial, TutorialContent } from "@/types";
 import { Box } from "@mui/material";
 import React, { useEffect, useState } from "react";
@@ -22,6 +23,7 @@ export default function Page({
 }: {
   params: { classroomid: string; tutorialid: string };
 }) {
+  const router = useRouter();
   const [tutorial, setTutorial] = useState<Tutorial | null>(null);
   const [classroom, setClassroom] = useState<Classroom | null>(null);
   const [order, setOrder] = useState<TutorialContent[]>([]);
@@ -59,6 +61,10 @@ export default function Page({
 
   const fetchAndAppendNextSection = async (nextContentId: Order) => {
     try {
+      if (!nextContentId || nextContentId === "End" ) {
+        router.push(`/student/classroom/${params.classroomid}/`);
+        return;
+      }
       const nextContent = await fetchQuestionContent(
         params.tutorialid,
         nextContentId
