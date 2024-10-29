@@ -1,4 +1,4 @@
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, make_response
 from flask_cors import CORS
 from pymongo import MongoClient
 from dotenv import load_dotenv
@@ -629,7 +629,12 @@ def insert_response(tutorial_id, content_id):
 
 @app.route('/api/classrooms/<classroom_id>/tutorials', methods=['POST'])
 def create_tutorial(classroom_id):
-    """
+    """    if request.method == 'OPTIONS':
+        response = make_response()
+        response.headers["Access-Control-Allow-Origin"] = "http://localhost:3000"  # Update as needed
+        response.headers["Access-Control-Allow-Methods"] = "POST, OPTIONS"
+        response.headers["Access-Control-Allow-Headers"] = "Authorization, Content-Type"
+        return response, 200
     Creates a new tutorial within a classroom if the user is an educator
     
     Input:

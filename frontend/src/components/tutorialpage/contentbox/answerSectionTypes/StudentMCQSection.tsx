@@ -1,6 +1,6 @@
 "use client";
 
-import { MCQ } from "@/types";
+import { MCQ, MCQRequest } from "@/types";
 import { Button, Typography } from "@mui/material";
 import * as React from "react";
 import Radio from "@mui/material/Radio";
@@ -22,6 +22,14 @@ export const StudentMCQSection: React.FC<StudentMCQSectionProps> = ({
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setValue(event.target.value);
+
+    const responseData: MCQRequest = {
+      time_taken: 0, // TODO: fix
+      response: event.target.value,
+      attempt: 1, // TODO: fix
+    };
+    setResponseData(responseData);
+    console.log(responseData);
   };
 
   const handleConsoleLog = () => {

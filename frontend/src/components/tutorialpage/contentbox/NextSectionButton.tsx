@@ -19,6 +19,8 @@ export const NextSectionButton: React.FC<NextSectionButtonProps> = ({
 }) => {
   const handleClick = async () => {
     console.log("you clicked NextSectionButton");
+    console.log(`responseData:`);
+    console.log(responseData);
     try {
       const nextContentId = await fetchNextSection(
         tutorialId,
@@ -35,7 +37,7 @@ export const NextSectionButton: React.FC<NextSectionButtonProps> = ({
   return (
     <Button
       variant="contained"
-      sx={{ backgroundColor: "#8d5dd7", my: "16px" }}
+      sx={{ backgroundColor: "#8d5dd7", mt: "16px" }}
       onClick={handleClick}
     >
       <NavigateNextIcon />

@@ -5,6 +5,7 @@ import axios from "axios";
 import { useAppContext } from "./context";
 
 import {
+  AnswerRequestType,
   Classroom,
   ClassroomSummary,
   Order,
@@ -274,10 +275,12 @@ export const fetchQuestionContent = async (
 export const fetchNextSection = async (
   tutorialId: string,
   contentId: string,
-  responseData: object
+  responseData: AnswerRequestType
 ): Promise<Order> => {
   try {
     const token = localStorage.getItem("token");
+    console.log("response data in fetch");
+    console.log(responseData);
 
     const response = await axios.post(
       `${config.BASE_URL}/api/tutorial/${tutorialId}/content/${contentId}/response`,
@@ -286,7 +289,7 @@ export const fetchNextSection = async (
         headers: { Authorization: `Bearer ${token}` },
       }
     );
-
+    console.log(response);
     return response.data.next_id;
   } catch (error) {
     console.error("Error fetching next section:", error);

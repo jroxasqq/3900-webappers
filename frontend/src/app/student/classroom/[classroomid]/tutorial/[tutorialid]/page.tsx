@@ -102,12 +102,6 @@ export default function Page({
             tutorialId={params.tutorialid}
             onNextSection={fetchAndAppendNextSection}
           />
-          {/* <NextSectionButton
-            tutorialId={params.tutorialid}
-            contentId={order[order.length - 1]?._id || ""}
-            responseData={{}}
-            onNextSection={fetchAndAppendNextSection}
-          /> */}
         </Box>
       </Box>
     </Box>
