@@ -1,7 +1,7 @@
 import { TutorialContent } from "@/types";
 import { Box, Typography } from "@mui/material";
 import React, { useEffect, useState } from "react";
-import TextEditor from "./sectiontypes/content/TextEditor";
+import { StudentContentDisplay } from "./StudentContentDisplay";
 
 interface StudentContentBoxProps {
   currSection: TutorialContent | null;
@@ -18,6 +18,7 @@ const StudentContentBox: React.FC<StudentContentBoxProps> = ({
     if (currSection) {
       setSectionContent(currSection.content || {});
     }
+    console.log(currSection)
   }, [currSection]);
 
   if (!currSection) {
@@ -76,14 +77,11 @@ const StudentContentBox: React.FC<StudentContentBoxProps> = ({
           flexDirection: "column",
         }}
       >
-        {/* {currSection.type === "content" && (
-          <TextEditor
-            editable={false}
-            sectionContent={sectionContent}
-            setSectionContent={setSectionContent}
+        {currSection.type === "content" && (
+          <StudentContentDisplay
+            sectionContent={currSection.content}
           />
-        )} */}
-        {/* You can render additional content related to the question here */}
+        )}
       </Box>
     </Box>
   );

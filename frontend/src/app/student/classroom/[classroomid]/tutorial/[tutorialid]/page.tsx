@@ -11,7 +11,7 @@ import {
 import { Classroom, Tutorial, TutorialContent } from "@/types";
 import { Box } from "@mui/material";
 import React, { useEffect, useState } from "react";
-import StudentContentBox from "@/src/components/tutorialpage/contentbox/studentContentBox";
+import StudentContentBox from "@/src/components/tutorialpage/contentbox/StudentContentBox";
 
 /**
  * Student Tutorial Completion Page
@@ -33,7 +33,8 @@ export default function Page({
 
   useEffect(() => {
     fetchTutorial(params.tutorialid, setTutorial);
-    console.log(tutorial);
+    // console.log('this is the tutorial: ')
+    // console.log(tutorial);
   }, [params.tutorialid]);
 
   // Initialise section order
@@ -62,8 +63,11 @@ export default function Page({
     if (order.length > 0) {
       setCurrSection(order[order.length - 1]);
     }
-    console.log(currSection);
+    // console.log('this is the current section: ')
+    // console.log(currSection);
   }, [order]);
+
+
 
   return (
     <Box
@@ -91,7 +95,7 @@ export default function Page({
             <MenuItem key={index}>{question.title}</MenuItem>
           ))}
         </Sidebar>
-        <StudentContentBox currSection={currSection} />
+        <StudentContentBox currSection={order[0]} />
       </Box>
     </Box>
   );
