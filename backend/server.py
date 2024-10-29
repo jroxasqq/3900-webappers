@@ -629,7 +629,7 @@ def insert_response(tutorial_id, content_id):
 
     return jsonify({
         "next_id": next_id,
-        "is_cur_correct": is_correct,
+        "is_correct": is_correct,
         "message": "Response created successfully"
     }), 201
 
