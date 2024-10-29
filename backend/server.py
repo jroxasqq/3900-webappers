@@ -588,6 +588,13 @@ def insert_response(tutorial_id, content_id):
     # TODO: Determine for hot spot and drag and drop questions as well 
 
     # determine the next question based on the adpative pathway
+    if content.get("type") == "content":
+        next_id = path.get("on_next")
+        return jsonify({
+            "next_id": next_id,
+            "is_correct": is_correct,
+            "message": "Content has no required response"
+        }), 201
     if path.get("type") == "right or wrong":
         if is_correct:
             next_id = path.get("on_correct")
