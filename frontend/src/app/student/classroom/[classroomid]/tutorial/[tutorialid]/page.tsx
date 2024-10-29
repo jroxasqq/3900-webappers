@@ -81,6 +81,7 @@ export default function Page({
         <Navbar
           openPlusModal={() => {}}
           headerText={`${classroom?.course_code}: ${classroom?.name} - ${tutorial?.title} `}
+          hasPlus={false}
         />
       </Box>
       <Box
