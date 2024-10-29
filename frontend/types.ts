@@ -145,3 +145,27 @@ export type TutorialContent = {
   content?: Object[], // content section
   adaptive_pathway: AdaptiveData,
 }
+
+export type SectionType = {
+  type: Section | MCQ
+}
+
+export type Content = {
+  _id: string,
+  tutorial_id: string,
+  type: string,
+  title: string,
+  content: Object[],
+  adaptive_pathway: AdaptiveData,
+}
+
+export type MCQ = {
+  _id: string,
+  tutorial_id: string,
+  type: string,
+  title: string,
+  question: string, 
+  options: string[],
+  correct_answer: string, 
+  adaptive_pathway: AdaptiveData,
+}

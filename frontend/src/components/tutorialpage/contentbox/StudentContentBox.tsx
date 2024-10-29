@@ -2,7 +2,7 @@ import { TutorialContent } from "@/types";
 import { Box, Typography } from "@mui/material";
 import React from "react";
 import { StudentContentDisplay } from "./StudentContentDisplay";
-// import { NextSectionButton } from "./NextSectionButton";
+import { StudentMCQSection } from "./answerSectionTypes/StudentMCQSection";
 
 interface StudentContentBoxProps {
   currSection: TutorialContent | null;
@@ -67,13 +67,14 @@ const StudentContentBox: React.FC<StudentContentBoxProps> = ({
           flexDirection: "column",
         }}
       >
-        {currSection.type === "content" && <>
+        {currSection.type === "content" &&
           <StudentContentDisplay
             sectionContent={currSection.content}
           />
-          {/* @app.route('/api/tutorial/<tutorial_id>/content/<content_id>/response', methods=['POST']) */}
-            {/* <NextSectionButton /> */}
-          </>
+        }
+        {currSection.type === "multiple choice" &&
+          <StudentMCQSection
+            currSection={currSection} />
         }
       </Box>
     </Box>
