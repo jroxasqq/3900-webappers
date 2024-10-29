@@ -542,11 +542,7 @@ def delete_classroom(classroom_id):
 @app.route('/api/tutorial/<tutorial_id>/content/<content_id>/response', methods=['POST'])
 def insert_response(tutorial_id, content_id):
     db = get_db()
-    response_data = request.json
-
-    # Check response data is valid
-    if not response_data:
-        return jsonify({"error": "response data is missing"}), 400
+    response_data = request.json or {}  # Use empty dict if no data
 
     # Extract token from Authorization Header
     auth_header = request.headers.get('Authorization')
@@ -560,25 +556,35 @@ def insert_response(tutorial_id, content_id):
     if payload is None:
         return jsonify({"error": "invalid token"}), 401
 
-    # check if token is blacklisted
+    # Check if token is blacklisted
     if blacklist.find_one({"token": token}) is not None:
         return jsonify({"error": "invalid token"}), 401
 
-    # check if valid tutorial
+    # Check if tutorial and content are valid
     tutorial = db.tutorials.find_one({"_id": ObjectId(tutorial_id)})
-    if not tutorial: return jsonify({"error": "tutorial does not exist"}), 404
+    if not tutorial:
+        return jsonify({"error": "tutorial does not exist"}), 404
 
-    # check if valid content
     content = db.content.find_one({"_id": ObjectId(content_id)})
-    if not content: return jsonify({"error": "content does not exist"}), 404
+    if not content:
+        return jsonify({"error": "content does not exist"}), 404
 
-    # get pathway for the next question
+    # Determine if section type is "content" and skip response data handling if so
+    if content.get("type") == "content":
+        next_id = content.get("adaptive_pathway", {}).get("on_next")
+        return jsonify({
+            "next_id": next_id,
+            "message": "Content-only section, no answer required"
+        }), 201
+
+    # For question sections, process response data normally
+    if not response_data:
+        return jsonify({"error": "response data is missing"}), 400
+
+    # Get pathway and determine next question
     path = content.get("adaptive_pathway")
-
-    # get number of attempts made on the question
-    is_max_attempt = True if response_data.get("attempt") == path.get("max_attempts") else False
-
-    # determine the next question based on the adpative pathway
+    is_max_attempt = response_data.get("attempt") == path.get("max_attempts")
+    
     if path.get("type") == "right or wrong":
         if response_data.get("is_correct"):
             next_id = path.get("on_correct")
@@ -587,32 +593,19 @@ def insert_response(tutorial_id, content_id):
         else:
             next_id = path.get("on_incorrect")
     elif path.get("type") == "individual answers":
-        if response_data.get("is_correct"):
-            next_id = path.get("pathways").get(response_data.get("response"))
-        elif not is_max_attempt:
+        next_id = path.get("pathways").get(response_data.get("response"))
+        if not response_data.get("is_correct") and not is_max_attempt:
             next_id = content_id
-        else:
-            next_id = path.get("pathways").get(response_data.get("response"))
     elif path.get("type") is None:
-        if response_data.get("is_correct"):
-            next_id = path.get("on_next")
-        elif not is_max_attempt:
-            next_id = content_id
-        else:
-            next_id = path.get("on_next")
+        next_id = path.get("on_next") if response_data.get("is_correct") or is_max_attempt else content_id
 
-    # generate response object and insert into db
+    # Insert or update response in DB
     response_data["tutorial_id"] = tutorial_id
     response_data["content_id"] = content_id
     response_data["user_id"] = payload.get("user_id")
-
-    # Upsert the response (update if exists, insert if not)
+    
     db.responses.update_one(
-        {
-            "tutorial_id": tutorial_id,
-            "content_id": content_id,
-            "user_id": payload.get("user_id")
-        },
+        {"tutorial_id": tutorial_id, "content_id": content_id, "user_id": payload.get("user_id")},
         {"$set": response_data},
         upsert=True
     )

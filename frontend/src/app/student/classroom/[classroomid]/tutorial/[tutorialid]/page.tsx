@@ -60,10 +60,13 @@ export default function Page({
 
   const fetchAndAppendNextSection = async (nextContentId: Order) => {
     try {
-      const nextContent = await fetchQuestionContent(params.tutorialid, nextContentId);
+      const nextContent = await fetchQuestionContent(
+        params.tutorialid,
+        nextContentId
+      );
       setOrder((prevOrder) => [...prevOrder, nextContent]);
     } catch (error) {
-      console.error('Error fetching next section content:', error);
+      console.error("Error fetching next section content:", error);
     }
   };
 
@@ -78,6 +81,7 @@ export default function Page({
         <Navbar
           openPlusModal={() => {}}
           headerText={`${classroom?.course_code}: ${classroom?.name} - ${tutorial?.title} `}
+          hasPlus={false}
         />
       </Box>
       <Box
@@ -93,11 +97,12 @@ export default function Page({
             <MenuItem key={index}>{question.title}</MenuItem>
           ))}
         </Sidebar>
-        <Box sx={{display: "flex", flexDirection: "column"}}>
+        <Box sx={{ display: "flex", flexDirection: "column" }}>
           <StudentContentBox currSection={order[order.length - 1]} />
           <NextSectionButton
             tutorialId={params.tutorialid}
-            contentId={order[order.length - 1]?._id || ''}
+            contentId={order[order.length - 1]?._id || ""}
+            responseData={{}}
             onNextSection={fetchAndAppendNextSection}
           />
         </Box>
