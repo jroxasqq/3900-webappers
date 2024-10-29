@@ -544,10 +544,6 @@ def insert_response(tutorial_id, content_id):
     db = get_db()
     response_data = request.json
 
-    # Check response data is valid
-    if not response_data:
-        return jsonify({"error": "response data is missing"}), 400
-
     # Extract token from Authorization Header
     auth_header = request.headers.get('Authorization')
     if auth_header:
@@ -575,10 +571,16 @@ def insert_response(tutorial_id, content_id):
     # get pathway for the next question
     path = content.get("adaptive_pathway")
 
+    # if content is not a question, can exit early
+    if content.get("type") == "content":
+        next_id = path.get("on_next")
+        return jsonify({
+            "next_id": next_id,
+            "message": "Content has no required response"
+        }), 201 
+
     # get number of attempts made on the question
     is_max_attempt = True if response_data.get("attempt") == path.get("max_attempts") else False
-
-
     is_correct = True
 
     # check what type of question it is 
@@ -588,13 +590,6 @@ def insert_response(tutorial_id, content_id):
     # TODO: Determine for hot spot and drag and drop questions as well 
 
     # determine the next question based on the adpative pathway
-    if content.get("type") == "content":
-        next_id = path.get("on_next")
-        return jsonify({
-            "next_id": next_id,
-            "is_correct": is_correct,
-            "message": "Content has no required response"
-        }), 201
     if path.get("type") == "right or wrong":
         if is_correct:
             next_id = path.get("on_correct")
