@@ -1,13 +1,13 @@
 import React from "react";
 import { Button } from "@mui/material";
 import NavigateNextIcon from "@mui/icons-material/NavigateNext";
-import { Order } from "@/types";
+import { AnswerRequestType, Order } from "@/types";
 import { fetchNextSection } from "@/src/fetchHelpers";
 
 interface NextSectionButtonProps {
   tutorialId: string;
   contentId: string;
-  responseData: object;
+  responseData: AnswerRequestType;
   onNextSection: (nextContentId: Order) => void;
 }
 

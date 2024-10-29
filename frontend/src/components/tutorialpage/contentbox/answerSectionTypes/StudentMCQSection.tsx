@@ -2,21 +2,23 @@
 
 import { MCQ } from "@/types";
 import { Button, Typography } from "@mui/material";
-import * as React from 'react';
-import Radio from '@mui/material/Radio';
-import RadioGroup from '@mui/material/RadioGroup';
-import FormControlLabel from '@mui/material/FormControlLabel';
-import FormControl from '@mui/material/FormControl';
+import * as React from "react";
+import Radio from "@mui/material/Radio";
+import RadioGroup from "@mui/material/RadioGroup";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import FormControl from "@mui/material/FormControl";
 import { useState } from "react";
-// import React, { useState } from "react";
 
 interface StudentMCQSectionProps {
   currSection: MCQ;
   setResponseData: Function;
 }
 
-export const StudentMCQSection: React.FC<StudentMCQSectionProps> = ({ currSection, setResponseData }) => {
-  const [value, setValue] = useState<string>('');
+export const StudentMCQSection: React.FC<StudentMCQSectionProps> = ({
+  currSection,
+  setResponseData,
+}) => {
+  const [value, setValue] = useState<string>("");
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setValue(event.target.value);
@@ -24,12 +26,13 @@ export const StudentMCQSection: React.FC<StudentMCQSectionProps> = ({ currSectio
 
   const handleConsoleLog = () => {
     console.log("Selected option:", value);
+    console.log("Currect section:", currSection);
     console.log("Available options:", currSection.options);
   };
 
   return (
     <>
-      <Typography sx={{fontWeight: "bold", my: "10px"}}>
+      <Typography sx={{ fontWeight: "bold", my: "10px" }}>
         {currSection.question}
       </Typography>
 

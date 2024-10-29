@@ -1,19 +1,20 @@
 import { Order, TutorialContent } from "@/types";
 import { Box, Typography } from "@mui/material";
-import React, {useState} from "react";
+import React, { useState } from "react";
 import { StudentContentDisplay } from "./StudentContentDisplay";
 import { StudentMCQSection } from "./answerSectionTypes/StudentMCQSection";
 import { NextSectionButton } from "./NextSectionButton";
 
 interface StudentContentBoxProps {
   currSection: TutorialContent | null;
-  tutorialId: string
-  contentId: string
-  onNextSection: (nextContentId: Order) => void
+  tutorialId: string;
+  onNextSection: (nextContentId: Order) => void;
 }
 
 const StudentContentBox: React.FC<StudentContentBoxProps> = ({
-  currSection, tutorialId, contentId, onNextSection
+  currSection,
+  tutorialId,
+  onNextSection,
 }) => {
   const [responseData, setResponseData] = useState({});
   if (!currSection) {
@@ -42,8 +43,6 @@ const StudentContentBox: React.FC<StudentContentBoxProps> = ({
       </Box>
     );
   }
-
-  
 
   return (
     <Box
@@ -74,23 +73,24 @@ const StudentContentBox: React.FC<StudentContentBoxProps> = ({
           flexDirection: "column",
         }}
       >
-        {currSection.type === "content" &&
+        {currSection.type === "content" && (
           <StudentContentDisplay
             sectionContent={currSection.content}
             setResponseData={setResponseData}
           />
-        }
-        {currSection.type === "multiple choice" &&
+        )}
+        {currSection.type === "multiple choice" && (
           <StudentMCQSection
             currSection={currSection}
-            setResponseData={setResponseData} />
-        }
-        <NextSectionButton
-            tutorialId={tutorialId}
-            contentId={contentId}
-            responseData={responseData}
-            onNextSection={onNextSection}
+            setResponseData={setResponseData}
           />
+        )}
+        <NextSectionButton
+          tutorialId={tutorialId}
+          contentId={currSection._id}
+          responseData={responseData}
+          onNextSection={onNextSection}
+        />
       </Box>
     </Box>
   );

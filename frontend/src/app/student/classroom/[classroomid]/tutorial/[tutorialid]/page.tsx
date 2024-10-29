@@ -12,7 +12,6 @@ import { Classroom, Order, Tutorial, TutorialContent } from "@/types";
 import { Box } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import StudentContentBox from "@/src/components/tutorialpage/contentbox/StudentContentBox";
-import { NextSectionButton } from "@/src/components/tutorialpage/contentbox/NextSectionButton";
 
 /**
  * Student Tutorial Completion Page
@@ -98,18 +97,17 @@ export default function Page({
           ))}
         </Sidebar>
         <Box sx={{ display: "flex", flexDirection: "column" }}>
-          <StudentContentBox 
-            currSection={order[order.length - 1]} 
+          <StudentContentBox
+            currSection={order[order.length - 1]}
             tutorialId={params.tutorialid}
-            contentId={order[order.length - 1]?._id || ""}
             onNextSection={fetchAndAppendNextSection}
           />
-          <NextSectionButton
+          {/* <NextSectionButton
             tutorialId={params.tutorialid}
             contentId={order[order.length - 1]?._id || ""}
             responseData={{}}
             onNextSection={fetchAndAppendNextSection}
-          />
+          /> */}
         </Box>
       </Box>
     </Box>
