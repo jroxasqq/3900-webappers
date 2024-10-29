@@ -577,33 +577,44 @@ def insert_response(tutorial_id, content_id):
             "message": "Content-only section, no answer required"
         }), 201
 
+
     # For question sections, process response data normally
     if not response_data:
         return jsonify({"error": "response data is missing"}), 400
+    
+    is_correct = True
+
+    # check what type of question it is 
+    if content.get("type") == "multiple choice":
+        is_correct = response_data.get("response") == content.get("correct_answer")
+
+    # TODO: Determine for hot spot and drag and drop questions as well 
 
     # Get pathway and determine next question
     path = content.get("adaptive_pathway")
     is_max_attempt = response_data.get("attempt") == path.get("max_attempts")
     
     if path.get("type") == "right or wrong":
-        if response_data.get("is_correct"):
+        if is_correct:
             next_id = path.get("on_correct")
-        elif not response_data.get("is_correct") and not is_max_attempt:
+        elif not is_correct and not is_max_attempt:
             next_id = content_id
         else:
             next_id = path.get("on_incorrect")
     elif path.get("type") == "individual answers":
         next_id = path.get("pathways").get(response_data.get("response"))
-        if not response_data.get("is_correct") and not is_max_attempt:
+        if not is_correct and not is_max_attempt:
             next_id = content_id
     elif path.get("type") is None:
-        next_id = path.get("on_next") if response_data.get("is_correct") or is_max_attempt else content_id
+        next_id = path.get("on_next") if is_correct or is_max_attempt else content_id
 
     # Insert or update response in DB
     response_data["tutorial_id"] = tutorial_id
     response_data["content_id"] = content_id
     response_data["user_id"] = payload.get("user_id")
-    
+    response_data["is_correct"] = is_correct
+
+    # Upsert the response (update if exists, insert if not)
     db.responses.update_one(
         {"tutorial_id": tutorial_id, "content_id": content_id, "user_id": payload.get("user_id")},
         {"$set": response_data},
@@ -612,6 +623,7 @@ def insert_response(tutorial_id, content_id):
 
     return jsonify({
         "next_id": next_id,
+        "is_correct": is_correct,
         "message": "Response created successfully"
     }), 201
 

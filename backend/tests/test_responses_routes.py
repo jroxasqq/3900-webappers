@@ -133,25 +133,21 @@ class TestCreateResponse():
         # Response object
         first_attempt_incorrect = {
             "time_taken": 33,
-            "is_correct": False,
             "response": "A",
             "attempt": 1
         }
         first_attempt_correct = {
             "time_taken": 33,
-            "is_correct": True,
             "response": "B",
             "attempt": 1
         }
         second_attempt_incorrect = {
             "time_taken": 33,
-            "is_correct": False,
             "response": "A",
             "attempt": 2
         }
         second_attempt_correct = {
             "time_taken": 33,
-            "is_correct": True,
             "response": "B",
             "attempt": 2
         }
@@ -199,14 +195,12 @@ class TestCreateResponse():
         # Response object
         incorrect_response = {
             "time_taken": 40,
-            "is_correct": False,
             "response": "H2",
             "attempt": 1
         }
 
         correct_response = {
             "time_taken": 40,
-            "is_correct": True,
             "response": "H20",
             "attempt": 1
         }
@@ -247,28 +241,24 @@ class TestCreateResponse():
         # Response objects
         incorrect_first_response = {
             "time_taken": 40,
-            "is_correct": False,
             "response": "H2",
             "attempt": 1
         }
 
         correct_first_response = {
             "time_taken": 40,
-            "is_correct": True,
             "response": "H20",
             "attempt": 1
         }
 
         incorrect_second_response = {
             "time_taken": 40,
-            "is_correct": False,
             "response": "H2",
             "attempt": 2
         }
 
         correct_second_response = {
             "time_taken": 40,
-            "is_correct": True,
             "response": "H20",
             "attempt": 2
         }
@@ -320,35 +310,30 @@ class TestCreateResponse():
         # Response objects
         correct_response = {
             "time_taken": 40,
-            "is_correct": True,
             "response": "6",
             "attempt": 1
         }
 
         incorrect_response_1 = {
             "time_taken": 40,
-            "is_correct": False,
             "response": "8",
             "attempt": 2
         }
 
         incorrect_response_2 = {
             "time_taken": 40,
-            "is_correct": False,
             "response": "12",
             "attempt": 2
         }
 
         incorrect_response_3 = {
             "time_taken": 40,
-            "is_correct": False,
             "response": "14",
             "attempt": 2
         }
 
         first_attempt_incorrect = {
             "time_taken": 40,
-            "is_correct": False,
             "response": "14",
             "attempt": 1
         }
@@ -468,35 +453,30 @@ class TestGetResponse():
 
         response1 = {
             "time_taken": 10,
-            "is_correct": True,
             "response": "A",
             "attempt": 1
         }
 
         response2 = {
             "time_taken": 20,
-            "is_correct": False,
             "response": "D",
             "attempt": 1
         }
 
         response3 = {
             "time_taken": 30,
-            "is_correct": True,
             "response": "A",
             "attempt": 1
         }
 
         response4 = {
             "time_taken": 40,
-            "is_correct": False,
             "response": "C",
             "attempt": 1
         }
     
         response5 = {
             "time_taken": 50,
-            "is_correct": False,
             "response": "B",
             "attempt": 1
         }
@@ -627,21 +607,18 @@ class TestGetResponse():
 
         response2 = {
             "time_taken": 20,
-            "is_correct": False,
             "response": "D",
             "attempt": 1
         }
 
         response3 = {
             "time_taken": 30,
-            "is_correct": True,
             "response": "A",
             "attempt": 1
         }
 
         response4 = {
             "time_taken": 40,
-            "is_correct": False,
             "response": "C",
             "attempt": 1
         }
@@ -763,35 +740,30 @@ class TestGetResponse():
 
         response1 = {
             "time_taken": 10,
-            "is_correct": True,
             "response": "A",
             "attempt": 1
         }
 
         response2 = {
             "time_taken": 20,
-            "is_correct": False,
             "response": "D",
             "attempt": 1
         }
 
         response3 = {
             "time_taken": 30,
-            "is_correct": True,
             "response": "A",
             "attempt": 1
         }
 
         response4 = {
             "time_taken": 40,
-            "is_correct": False,
             "response": "C",
             "attempt": 1
         }
     
         response5 = {
             "time_taken": 50,
-            "is_correct": False,
             "response": "B",
             "attempt": 1
         }
@@ -979,70 +951,60 @@ class TestGetResponse():
 
         first_path_1 = {
             "time_taken": 10,
-            "is_correct": True,
             "response": "A",
             "attempt": 1
         }
 
         first_path_2 = {
             "time_taken": 20,
-            "is_correct": False,
             "response": "A",
             "attempt": 1
         }
 
         first_path_3 = {
             "time_taken": 30,
-            "is_correct": True,
             "response": "A",
             "attempt": 1
         }
 
         second_path_1 = {
             "time_taken": 40,
-            "is_correct": False,
             "response": "C",
             "attempt": 1
         }
     
         second_path_2 = {
             "time_taken": 50,
-            "is_correct": False,
             "response": "C",
             "attempt": 1
         }
 
         second_path_3 = {
             "time_taken": 60,
-            "is_correct": False,
             "response": "B",
             "attempt": 1
         }
 
         third_path_1 = {
             "time_taken": 40,
-            "is_correct": False,
             "response": "C",
             "attempt": 1
         }
     
         third_path_2 = {
             "time_taken": 50,
-            "is_correct": False,
             "response": "D",
             "attempt": 1
         }
 
         third_path_3 = {
             "time_taken": 60,
-            "is_correct": False,
             "response": "B",
             "attempt": 1
         }
 
         third_path_4 = {
             "time_taken": 70,
-            "is_correct": False,
             "response": "B",
             "attempt": 1
         }
