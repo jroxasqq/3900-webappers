@@ -1,36 +1,43 @@
-import React from 'react';
-import { Button } from '@mui/material';
-import NavigateNextIcon from '@mui/icons-material/NavigateNext';
-import axios from 'axios';
+import React from "react";
+import { Button } from "@mui/material";
+import NavigateNextIcon from "@mui/icons-material/NavigateNext";
+import { Order } from "@/types";
+import { fetchNextSection } from "@/src/fetchHelpers";
 
 interface NextSectionButtonProps {
   tutorialId: string;
   contentId: string;
+  responseData: object;
   onNextSection: (nextContentId: Order) => void;
 }
 
-export const NextSectionButton: React.FC<NextSectionButtonProps> = ({ tutorialId, contentId, onNextSection }) => {
+export const NextSectionButton: React.FC<NextSectionButtonProps> = ({
+  tutorialId,
+  contentId,
+  responseData,
+  onNextSection,
+}) => {
   const handleClick = async () => {
-    console.log("you clicked nextsectiobutton")
+    console.log("you clicked NextSectionButton");
     try {
-      const token = localStorage.getItem('token');
-      const response = await axios.post(
-        `/api/tutorial/${tutorialId}/content/${contentId}/response`,
-        { /* Include response data if applicable */ },
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
+      const nextContentId = await fetchNextSection(
+        tutorialId,
+        contentId,
+        responseData
       );
-
-      const nextContentId = response.data.next_id;
-      onNextSection(nextContentId); // Call the callback with the next ID
+      console.log(nextContentId);
+      onNextSection(nextContentId); // Pass the next ID back to the parent component
     } catch (error) {
-      console.error('Error fetching next section:', error);
+      console.error("Error fetching next section:", error);
     }
   };
 
   return (
-    <Button variant="contained" sx={{ backgroundColor: "#8d5dd7", my: "16px"}} onClick={handleClick}>
+    <Button
+      variant="contained"
+      sx={{ backgroundColor: "#8d5dd7", my: "16px" }}
+      onClick={handleClick}
+    >
       <NavigateNextIcon />
     </Button>
   );

@@ -270,3 +270,26 @@ export const fetchQuestionContent = async (
     throw error;
   }
 };
+
+export const fetchNextSection = async (
+  tutorialId: string,
+  contentId: string,
+  responseData: object
+): Promise<Order> => {
+  try {
+    const token = localStorage.getItem("token");
+
+    const response = await axios.post(
+      `${config.BASE_URL}/api/tutorial/${tutorialId}/content/${contentId}/response`,
+      responseData,
+      {
+        headers: { Authorization: `Bearer ${token}` },
+      }
+    );
+
+    return response.data.next_id;
+  } catch (error) {
+    console.error("Error fetching next section:", error);
+    throw error;
+  }
+};
