@@ -147,7 +147,7 @@ export type TutorialContent = {
 }
 
 export type SectionType = {
-  type: Section | MCQ
+  type: Content | MCQ
 }
 
 export type Content = {
@@ -168,4 +168,10 @@ export type MCQ = {
   options: string[],
   correct_answer: string, 
   adaptive_pathway: AdaptiveData,
+}
+
+export type MCQResponse = {
+  time_taken: number,
+  response: string,
+  attempt: number
 }

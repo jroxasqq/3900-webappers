@@ -1,16 +1,21 @@
-import { TutorialContent } from "@/types";
+import { Order, TutorialContent } from "@/types";
 import { Box, Typography } from "@mui/material";
-import React from "react";
+import React, {useState} from "react";
 import { StudentContentDisplay } from "./StudentContentDisplay";
 import { StudentMCQSection } from "./answerSectionTypes/StudentMCQSection";
+import { NextSectionButton } from "./NextSectionButton";
 
 interface StudentContentBoxProps {
   currSection: TutorialContent | null;
+  tutorialId: string
+  contentId: string
+  onNextSection: (nextContentId: Order) => void
 }
 
 const StudentContentBox: React.FC<StudentContentBoxProps> = ({
-  currSection,
+  currSection, tutorialId, contentId, onNextSection
 }) => {
+  const [responseData, setResponseData] = useState({});
   if (!currSection) {
     return (
       <Box
@@ -38,11 +43,13 @@ const StudentContentBox: React.FC<StudentContentBoxProps> = ({
     );
   }
 
+  
+
   return (
     <Box
       sx={{
         width: "65em",
-        minHeight: "30em",
+        // minHeight: "25em",
         paddingBottom: "1em",
         backgroundColor: "#8d5dd7",
         borderRadius: "0.5em",
@@ -70,12 +77,20 @@ const StudentContentBox: React.FC<StudentContentBoxProps> = ({
         {currSection.type === "content" &&
           <StudentContentDisplay
             sectionContent={currSection.content}
+            setResponseData={setResponseData}
           />
         }
         {currSection.type === "multiple choice" &&
           <StudentMCQSection
-            currSection={currSection} />
+            currSection={currSection}
+            setResponseData={setResponseData} />
         }
+        <NextSectionButton
+            tutorialId={tutorialId}
+            contentId={contentId}
+            responseData={responseData}
+            onNextSection={onNextSection}
+          />
       </Box>
     </Box>
   );

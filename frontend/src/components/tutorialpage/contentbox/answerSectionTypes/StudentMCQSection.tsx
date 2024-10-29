@@ -12,9 +12,10 @@ import { useState } from "react";
 
 interface StudentMCQSectionProps {
   currSection: MCQ;
+  setResponseData: Function;
 }
 
-export const StudentMCQSection: React.FC<StudentMCQSectionProps> = ({ currSection }) => {
+export const StudentMCQSection: React.FC<StudentMCQSectionProps> = ({ currSection, setResponseData }) => {
   const [value, setValue] = useState<string>('');
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
