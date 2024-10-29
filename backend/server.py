@@ -577,14 +577,11 @@ def insert_response(tutorial_id, content_id):
             "message": "Content-only section, no answer required"
         }), 201
 
-    # if content is not a question, can exit early
-    if content.get("type") == "content":
-        next_id = path.get("on_next")
-        return jsonify({
-            "next_id": next_id,
-            "message": "Content has no required response"
-        }), 201 
 
+    # For question sections, process response data normally
+    if not response_data:
+        return jsonify({"error": "response data is missing"}), 400
+    
     is_correct = True
 
     # check what type of question it is 
@@ -605,20 +602,11 @@ def insert_response(tutorial_id, content_id):
         else:
             next_id = path.get("on_incorrect")
     elif path.get("type") == "individual answers":
-        # if is_correct:
-        #     next_id = path.get("pathways").get(response_data.get("response"))
-        # elif not is_max_attempt:
         next_id = path.get("pathways").get(response_data.get("response"))
-        if not response_data.get("is_correct") and not is_max_attempt:
+        if not is_correct and not is_max_attempt:
             next_id = content_id
     elif path.get("type") is None:
-        # if is_correct:
-        #     next_id = path.get("on_next")
-        # elif not is_max_attempt:
-        #     next_id = content_id
-        # else:
-        #     next_id = path.get("on_next")
-        next_id = path.get("on_next") if response_data.get("is_correct") or is_max_attempt else content_id
+        next_id = path.get("on_next") if is_correct or is_max_attempt else content_id
 
     # Insert or update response in DB
     response_data["tutorial_id"] = tutorial_id
