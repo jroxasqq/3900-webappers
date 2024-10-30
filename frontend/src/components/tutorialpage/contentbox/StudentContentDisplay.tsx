@@ -16,12 +16,14 @@ export const StudentContentDisplay: React.FC<{
 
   const editor = useEditor({
     extensions,
+    immediatelyRender: false,
     content: generateHTML(sectionContent, extensions),
     editable: false, // Ensures read-only mode
   });
 
   useEffect(() => {
     if (editor) {
+      console.log(sectionContent);
       editor.commands.setContent(generateHTML(sectionContent, extensions));
     }
     setResponseData({});

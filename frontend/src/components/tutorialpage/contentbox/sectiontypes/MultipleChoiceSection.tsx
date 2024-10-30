@@ -58,7 +58,7 @@ const MultipleChoiceSection = ({
   }
 
   // Format is all characters of an option simply to lowercase.
-  const formatValue = (value: string) => (value ? value.toLowerCase() : '');
+  // const formatValue = (value: string) => (value ? value.toLowerCase() : '');
 
   return ((role === 'educator')
     ? <>
@@ -78,11 +78,11 @@ const MultipleChoiceSection = ({
         <FormGroup>
           <RadioGroup
             onChange={handleSelectAnswer}
-            value={formatValue(correct_answer)}
+            value={correct_answer}
           >
             {options && options.map(option => (
               <Box sx={{ display: 'flex', flexDirection: 'row' }} key={option}>
-                <FormControlLabel value={formatValue(option)} control={<Radio />} label={option} />
+                <FormControlLabel value={option} control={<Radio />} label={option} />
                 <Button onClick={() => handleRemoveOption(option)}>
                   <Close />
                 </Button>

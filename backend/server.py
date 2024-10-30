@@ -589,13 +589,15 @@ def insert_response(tutorial_id, content_id):
     if content.get("type") == "multiple choice":
         is_correct = response_data.get("response") == content.get("correct_answer")
 
+    print(response_data.get("response"), content.get("correct_answer"))
     # TODO: Determine for hot spot and drag and drop questions as well 
 
     # Get pathway and determine next question
     path = content.get("adaptive_pathway")
     is_max_attempt = response_data.get("attempt") >= (path.get("max_attempts") or 1)
     
-    if path.get("type") == "right or wrong":
+    print(path.get("type"), is_correct, is_max_attempt)
+    if path.get("type") == "correct and incorrect":
         if is_correct:
             next_id = path.get("on_correct")
         elif not is_correct and not is_max_attempt:

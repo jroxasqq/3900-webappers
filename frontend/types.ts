@@ -25,7 +25,7 @@ export type Classroom = {
 
 export type Question = "multiple choice" | "drag and drop" | "hotspot";
 
-export type Order = Question | "content";
+export type Order = Question | "content" | "End";
 
 export type TutorialSummary = {
   tutorial_id: string;
