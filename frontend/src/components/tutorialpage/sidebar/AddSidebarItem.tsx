@@ -8,14 +8,10 @@ import { fetchContent } from "@/src/fetchHelpers";
 const AddSidebarItem = ({
   tutorialId,
   titles,
-  setTitles,
-  sectionsData,
   setSectionsData
 }: {
   tutorialId: string,
   titles: string[],
-  setTitles: Function,
-  sectionsData: SectionsData,
   setSectionsData: Function
 }) => {
   const handleClick = async () => {
