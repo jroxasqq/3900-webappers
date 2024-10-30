@@ -743,7 +743,7 @@ def get_classroom_tutorials(classroom_id):
         })
 
         status = "not_started"
-        current_content = None
+        current_content = tutorial.get("order")[0] if tutorial.get("order") else None
 
         if progress_document:
             status = progress_document["status"]
@@ -814,23 +814,23 @@ def add_content(tutorial_id):
     # add new fields
     content_data["tutorial_id"] = tutorial_id
 
-    # Get the section query parameter
-    section = request.args.get('section', type=int)
-    if section is None:
-        return jsonify({"error": "section parameter is required and must be an integer"}), 400
+    # # Get the section query parameter
+    # section = request.args.get('section', type=int)
+    # if section is None:
+    #     return jsonify({"error": "section parameter is required and must be an integer"}), 400
 
     # retrieve current "order" of tutorial
     content_order = found_tutorial.get("order", [])
 
-    # Ensure section index is within bounds
-    if section < 0 or section > len(content_order):
-        return jsonify({"error": "section index out of range"}), 400
+    # # Ensure section index is within bounds
+    # if section < 0 or section > len(content_order):
+    #     return jsonify({"error": "section index out of range"}), 400
 
-    # Insert new content into databse
+    # Insert new content into database
     new_id = db.content.insert_one(content_data).inserted_id
 
     # insert content ID into order array
-    content_order.insert(section, str(new_id))
+    content_order.append(str(new_id))
 
     # Update order in database
     db.tutorials.update_one(

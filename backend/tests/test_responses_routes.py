@@ -125,10 +125,10 @@ class TestCreateResponse():
         tute_id = client.post(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'},json=tutorial_data).get_json()["tutorial_id"]
 
         # create content
-        next_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=content_data_3).get_json()["content_id"]
+        next_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=content_data_3).get_json()["content_id"]
         content = copy.deepcopy(content_data_2)
         content["adaptive_pathway"]["on_next"] = next_id
-        cur_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=content).get_json()["content_id"]
+        cur_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=content).get_json()["content_id"]
 
         # Response object
         first_attempt_incorrect = {
@@ -189,12 +189,12 @@ class TestCreateResponse():
         tute_id = client.post(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'},json=tutorial_data).get_json()["tutorial_id"]
 
         # create content
-        on_correct_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=content_data_2).get_json()["content_id"]
-        on_incorrect_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=content_data_4).get_json()["content_id"]
+        on_correct_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=content_data_2).get_json()["content_id"]
+        on_incorrect_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=content_data_4).get_json()["content_id"]
         content = copy.deepcopy(content_data_1)
         content["adaptive_pathway"]["on_correct"] = on_correct_id
         content["adaptive_pathway"]["on_incorrect"] = on_incorrect_id
-        cur_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=content).get_json()["content_id"]
+        cur_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=content).get_json()["content_id"]
 
         # Response object
         incorrect_response = {
@@ -237,12 +237,12 @@ class TestCreateResponse():
         tute_id = client.post(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'},json=tutorial_data).get_json()["tutorial_id"]
 
         # create content
-        on_correct_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=content_data_1).get_json()["content_id"]
-        on_incorrect_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=content_data_2).get_json()["content_id"]
+        on_correct_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=content_data_1).get_json()["content_id"]
+        on_incorrect_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=content_data_2).get_json()["content_id"]
         content = copy.deepcopy(content_data_4)
         content["adaptive_pathway"]["on_correct"] = on_correct_id
         content["adaptive_pathway"]["on_incorrect"] = on_incorrect_id
-        cur_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=content).get_json()["content_id"]
+        cur_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=content).get_json()["content_id"]
 
         # Response objects
         incorrect_first_response = {
@@ -306,16 +306,16 @@ class TestCreateResponse():
         tute_id = client.post(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'},json=tutorial_data).get_json()["tutorial_id"]
 
         # create content
-        A_pathway = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=content_data_1).get_json()["content_id"]
-        B_pathway = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=content_data_2).get_json()["content_id"]
-        C_pathway = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=content_data_4).get_json()["content_id"]
-        D_pathway = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=content_data_5).get_json()["content_id"]
+        A_pathway = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=content_data_1).get_json()["content_id"]
+        B_pathway = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=content_data_2).get_json()["content_id"]
+        C_pathway = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=content_data_4).get_json()["content_id"]
+        D_pathway = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=content_data_5).get_json()["content_id"]
         content = copy.deepcopy(content_data_3)
         content["adaptive_pathway"]["pathways"]["6"] = A_pathway
         content["adaptive_pathway"]["pathways"]["8"] = B_pathway
         content["adaptive_pathway"]["pathways"]["12"] = C_pathway
         content["adaptive_pathway"]["pathways"]["14"] = D_pathway
-        cur_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=content).get_json()["content_id"]
+        cur_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=content).get_json()["content_id"]
 
         # Response objects
         correct_response = {
@@ -456,15 +456,15 @@ class TestGetResponse():
         tute_id = client.post(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'},json=tutorial_data).get_json()["tutorial_id"]
 
         # create content
-        q5_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_5).get_json()["content_id"]
+        q5_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=question_5).get_json()["content_id"]
         question_4["adaptive_pathway"]["on_next"] = q5_id
-        q4_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_4).get_json()["content_id"]
+        q4_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=question_4).get_json()["content_id"]
         question_3["adaptive_pathway"]["on_next"] = q4_id
-        q3_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_3).get_json()["content_id"]
+        q3_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=question_3).get_json()["content_id"]
         question_2["adaptive_pathway"]["on_next"] = q3_id
-        q2_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_2).get_json()["content_id"]
+        q2_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=question_2).get_json()["content_id"]
         question_1["adaptive_pathway"]["on_next"] = q2_id
-        q1_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_1).get_json()["content_id"]
+        q1_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=question_1).get_json()["content_id"]
 
         response1 = {
             "time_taken": 10,
@@ -615,15 +615,15 @@ class TestGetResponse():
         tute_id = client.post(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'},json=tutorial_data).get_json()["tutorial_id"]
 
         # create content
-        q5_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_5).get_json()["content_id"]
+        q5_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=question_5).get_json()["content_id"]
         question_4["adaptive_pathway"]["on_next"] = q5_id
-        q4_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_4).get_json()["content_id"]
+        q4_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=question_4).get_json()["content_id"]
         question_3["adaptive_pathway"]["on_next"] = q4_id
-        q3_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_3).get_json()["content_id"]
+        q3_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=question_3).get_json()["content_id"]
         question_2["adaptive_pathway"]["on_next"] = q3_id
-        q2_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_2).get_json()["content_id"]
+        q2_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=question_2).get_json()["content_id"]
         question_1["adaptive_pathway"]["on_next"] = q2_id
-        q1_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_1).get_json()["content_id"]
+        q1_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=question_1).get_json()["content_id"]
 
         response2 = {
             "time_taken": 20,
@@ -751,15 +751,15 @@ class TestGetResponse():
         tute_id = client.post(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'},json=tutorial_data).get_json()["tutorial_id"]
 
         # create content
-        q5_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_5).get_json()["content_id"]
+        q5_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=question_5).get_json()["content_id"]
         question_4["adaptive_pathway"]["on_next"] = q5_id
-        q4_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_4).get_json()["content_id"]
+        q4_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=question_4).get_json()["content_id"]
         question_3["adaptive_pathway"]["on_next"] = q4_id
-        q3_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_3).get_json()["content_id"]
+        q3_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=question_3).get_json()["content_id"]
         question_2["adaptive_pathway"]["on_next"] = q3_id
-        q2_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_2).get_json()["content_id"]
+        q2_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=question_2).get_json()["content_id"]
         question_1["adaptive_pathway"]["on_next"] = q2_id
-        q1_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_1).get_json()["content_id"]
+        q1_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=question_1).get_json()["content_id"]
 
         response1 = {
             "time_taken": 10,
@@ -959,23 +959,23 @@ class TestGetResponse():
         tute_id = client.post(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'},json=tutorial_data).get_json()["tutorial_id"]
 
         # create content
-        q7_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_7).get_json()["content_id"]
+        q7_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=question_7).get_json()["content_id"]
         question_6["adaptive_pathway"]["on_incorrect"] = q7_id
 
-        q6_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_6).get_json()["content_id"]
-        q5_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_5).get_json()["content_id"]
-        q4_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_4).get_json()["content_id"]
-        q3_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_3).get_json()["content_id"]
+        q6_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=question_6).get_json()["content_id"]
+        q5_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=question_5).get_json()["content_id"]
+        q4_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=question_4).get_json()["content_id"]
+        q3_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=question_3).get_json()["content_id"]
 
         question_2["adaptive_pathway"]["pathways"]["A"] = q3_id
         question_2["adaptive_pathway"]["pathways"]["B"] = q4_id
         question_2["adaptive_pathway"]["pathways"]["C"] = q5_id
         question_2["adaptive_pathway"]["pathways"]["D"] = q6_id
 
-        q2_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_2).get_json()["content_id"]
+        q2_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=question_2).get_json()["content_id"]
         question_1["adaptive_pathway"]["on_next"] = q2_id
 
-        q1_id = client.post(f'/api/tutorial/{tute_id}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_1).get_json()["content_id"]
+        q1_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=question_1).get_json()["content_id"]
 
         first_path_1 = {
             "time_taken": 10,
@@ -1200,22 +1200,22 @@ class TestSaveProgress():
         }  
 
         # insert content
-        tute1_content1 = client.post(f'/api/tutorial/{tute_id1}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_3).get_json()["content_id"]
-        tute1_content2 = client.post(f'/api/tutorial/{tute_id1}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_2).get_json()["content_id"]
-        tute1_content3 = client.post(f'/api/tutorial/{tute_id1}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_1).get_json()["content_id"]
+        tute1_content1 = client.post(f'/api/tutorial/{tute_id1}/content', headers={'Authorization': f'Bearer {token}'},json=question_3).get_json()["content_id"]
+        tute1_content2 = client.post(f'/api/tutorial/{tute_id1}/content', headers={'Authorization': f'Bearer {token}'},json=question_2).get_json()["content_id"]
+        tute1_content3 = client.post(f'/api/tutorial/{tute_id1}/content', headers={'Authorization': f'Bearer {token}'},json=question_1).get_json()["content_id"]
 
-        tute2_content1 = client.post(f'/api/tutorial/{tute_id2}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_3).get_json()["content_id"]
-        tute2_content2 = client.post(f'/api/tutorial/{tute_id2}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_2).get_json()["content_id"]
-        tute2_content3 = client.post(f'/api/tutorial/{tute_id2}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_1).get_json()["content_id"]
+        tute2_content1 = client.post(f'/api/tutorial/{tute_id2}/content', headers={'Authorization': f'Bearer {token}'},json=question_3).get_json()["content_id"]
+        tute2_content2 = client.post(f'/api/tutorial/{tute_id2}/content', headers={'Authorization': f'Bearer {token}'},json=question_2).get_json()["content_id"]
+        tute2_content3 = client.post(f'/api/tutorial/{tute_id2}/content', headers={'Authorization': f'Bearer {token}'},json=question_1).get_json()["content_id"]
 
-        tute3_content1 = client.post(f'/api/tutorial/{tute_id3}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_3).get_json()["content_id"]
-        tute3_content2 = client.post(f'/api/tutorial/{tute_id3}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_2).get_json()["content_id"]
-        tute3_content3 = client.post(f'/api/tutorial/{tute_id3}/content?section=0', headers={'Authorization': f'Bearer {token}'},json=question_1).get_json()["content_id"]
+        tute3_content1 = client.post(f'/api/tutorial/{tute_id3}/content', headers={'Authorization': f'Bearer {token}'},json=question_3).get_json()["content_id"]
+        tute3_content2 = client.post(f'/api/tutorial/{tute_id3}/content', headers={'Authorization': f'Bearer {token}'},json=question_2).get_json()["content_id"]
+        tute3_content3 = client.post(f'/api/tutorial/{tute_id3}/content', headers={'Authorization': f'Bearer {token}'},json=question_1).get_json()["content_id"]
 
 
         # update progress of each tutorial
         tute1_progress = {"status": "in_progress"}
-        res1 = client.post(f'/api/tutorial/{tute_id1}/content/{tute1_content1}', headers={'Authorization': f'Bearer {token}'},json=tute1_progress)
+        res1 = client.post(f'/api/tutorial/{tute_id1}/content/{tute1_content2}', headers={'Authorization': f'Bearer {token}'},json=tute1_progress)
 
         tute2_progress = {"status": "complete"}
         res2 = client.post(f'/api/tutorial/{tute_id2}/content/{tute2_content2}', headers={'Authorization': f'Bearer {token}'},json=tute2_progress)
@@ -1230,12 +1230,12 @@ class TestSaveProgress():
         for tute in tutorial_list:
             if tute["tutorial_id"] == tute_id1:
                 assert tute["status"] == "in_progress"
-                assert tute["current_content"] == tute1_content1
+                assert tute["current_content"] == tute1_content2
             elif tute["tutorial_id"] == tute_id2:
                 assert tute["status"] == "complete"
-                assert tute["current_content"] == None
+                assert tute["current_content"] == tute2_content1
             elif tute["tutorial_id"] == tute_id3:
                 assert tute["status"] == "not_started"
-                assert tute["current_content"] == None
+                assert tute["current_content"] == tute3_content1
 
 
