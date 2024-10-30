@@ -72,8 +72,6 @@ const CreateContentTabPanel = ({ tutorialId }: { tutorialId: string }) => {
         <AddSidebarItem
           tutorialId={tutorialId}
           titles={titles}
-          setTitles={setTitles}
-          sectionsData={sectionsData}
           setSectionsData={setSectionsData}
         />
       </Sidebar>
