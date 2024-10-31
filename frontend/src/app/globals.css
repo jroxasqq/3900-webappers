@@ -25,6 +25,11 @@ body {
   padding: 10px;
 }
 
+.ProseMirror * {
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
 /* Youtube embed */
 div[data-youtube-video] {
   cursor: move;

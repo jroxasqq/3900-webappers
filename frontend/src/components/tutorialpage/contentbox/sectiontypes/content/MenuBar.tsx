@@ -35,7 +35,8 @@ const StyledToggleButtonGroup = styled(ToggleButtonGroup)(({ theme }) => ({
 
 const MenuBar: React.FC<{
   editor: Editor;
-}> = ({ editor }) => {
+  setSectionContent: Function;
+}> = ({ editor, setSectionContent }) => {
   const [videoInputOpen, setVideoInputOpen] = useState(false);
   const [imageInputOpen, setImageInputOpen] = useState(false); 
 
@@ -93,11 +94,21 @@ const MenuBar: React.FC<{
       <IconButton onClick={() => setImageInputOpen(true)}>
         <ImageIcon />
       </IconButton>
-      <ImageInputModal open={imageInputOpen} closeModal={() => setImageInputOpen(false)} editor={editor}/>
+      <ImageInputModal
+        open={imageInputOpen}
+        closeModal={() => setImageInputOpen(false)}
+        editor={editor}
+        setSectionContent={setSectionContent}
+      />
       <IconButton onClick={() => setVideoInputOpen(true)}>
         <MovieIcon />
       </IconButton>
-      <YoutubeInputModal open={videoInputOpen} closeModal={() => setVideoInputOpen(false)} editor={editor}/>
+      <YoutubeInputModal
+        open={videoInputOpen}
+        closeModal={() => setVideoInputOpen(false)}
+        editor={editor}
+        setSectionContent={setSectionContent}
+      />
     </StyledToggleButtonGroup>
   </Box>
   )

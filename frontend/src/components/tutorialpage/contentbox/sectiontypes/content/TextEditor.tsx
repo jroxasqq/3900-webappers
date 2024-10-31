@@ -1,12 +1,12 @@
 import { Box } from "@mui/material";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import { EditorContent, useEditor } from "@tiptap/react";
 import Youtube from "@tiptap/extension-youtube";
 import StarterKit from "@tiptap/starter-kit";
 import Underline from "@tiptap/extension-underline";
 import ImageResize from "tiptap-extension-resize-image";
-import { generateHTML } from "@tiptap/core";
+import { generateHTML, generateJSON } from "@tiptap/core";
 
 import MenuBar from "./MenuBar";
 
@@ -35,6 +35,9 @@ const TextEditor: React.FC<{
     content: isDefault(sectionContent.content)
       ? ``
       : generateHTML(sectionContent.content, extensions),
+    parseOptions: {
+      preserveWhitespace: 'full',
+    },
     onBlur: ({ editor }) => {
       const json = editor.getJSON();
       setSectionContent({ content: json });
@@ -42,7 +45,6 @@ const TextEditor: React.FC<{
   });
 
   useEffect(() => {
-    console.log(sectionContent);
     editor?.commands.setContent(
       isDefault(sectionContent.content)
         ? ``
@@ -58,7 +60,7 @@ const TextEditor: React.FC<{
     <Box
       sx={{ width: "100%", border: editable ? "solid lightgray 1px" : "none" }}
     >
-      {editable && <MenuBar editor={editor} />}
+      {editable && <MenuBar editor={editor} setSectionContent={setSectionContent} />}
       <EditorContent editor={editor} />
     </Box>
   ) : (
