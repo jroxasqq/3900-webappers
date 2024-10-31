@@ -13,7 +13,6 @@ const SaveContent = ({
   sectionType,
   sectionContent,
   adaptiveData,
-  sectionsData,
   setSectionsData
 }: {
   tutorialId: string,
@@ -22,7 +21,6 @@ const SaveContent = ({
   sectionType: string,
   sectionContent: Object,
   adaptiveData: AdaptiveData,
-  sectionsData: SectionsData,
   setSectionsData: Function
 }) => {
   const [savedMessage, setSavedMessage] = useState("");

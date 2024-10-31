@@ -60,7 +60,7 @@ const ContentBox = (props: {
   };
 
   useEffect(() => {
-    if (props.sectionsData) {
+    if (props.sectionsData && props.role === 'educator') {
       const titleInput = document.getElementById(
         "content-box-title"
       ) as HTMLInputElement;
@@ -116,12 +116,6 @@ const ContentBox = (props: {
           flexDirection: "column",
         }}
       >
-        {/* <Typography
-          sx={{ marginBottom: '2em' }}
-          variant='h6'
-        >
-          ^ Press 'enter' to submit title change
-        </Typography> */}
         {props.children}
       </Box>
     </Box>
