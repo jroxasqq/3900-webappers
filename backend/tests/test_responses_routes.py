@@ -41,7 +41,7 @@ content_data_1 = {
     "options": ["H2", "O2", "CO2", "H20"],
     "correct_answer": "H20",
     "adaptive_pathway": {
-        "type": "right or wrong",
+        "type": "correct and incorrect",
         "max_attempts": 1,
         "on_correct": None, 
         "on_incorrect": None,
@@ -86,7 +86,7 @@ content_data_4 = {
     "options": ["H2", "O2", "CO2", "H20"],
     "correct_answer": "H20",
     "adaptive_pathway": {
-        "type": "right or wrong",
+        "type": "correct and incorrect",
         "max_attempts": 2,
         "on_correct": None, 
         "on_incorrect": None,
@@ -826,7 +826,7 @@ class TestGetResponse():
             "options": ["A", "B", "C", "D"],
             "correct_answer": "A",
             "adaptive_pathway": {
-                "type": None,
+                "type": "none",
                 "max_attempts": 1,
                 "on_next": None
             }
@@ -857,7 +857,7 @@ class TestGetResponse():
             "options": ["A", "B", "C", "D"],
             "correct_answer": "A",
             "adaptive_pathway": {
-                "type": None,
+                "type": "none",
                 "max_attempts": 1,
                 "on_next": None
             }
@@ -870,7 +870,7 @@ class TestGetResponse():
             "options": ["A", "B", "C", "D"],
             "correct_answer": "A",
             "adaptive_pathway": {
-                "type": None,
+                "type": "none",
                 "max_attempts": 1,
                 "on_next": None
             }
@@ -883,7 +883,7 @@ class TestGetResponse():
             "options": ["A", "B", "C", "D"],
             "correct_answer": "A",
             "adaptive_pathway": {
-                "type": None,
+                "type": "none",
                 "max_attempts": 1,
                 "on_next": None
             }
@@ -896,7 +896,7 @@ class TestGetResponse():
             "options": ["A", "B", "C", "D"],
             "correct_answer": "A",
             "adaptive_pathway": {
-                "type": "right or wrong",
+                "type": "correct and incorrect",
                 "max_attempts": 1,
                 "on_next": None
             }
@@ -909,7 +909,7 @@ class TestGetResponse():
             "options": ["A", "B", "C", "D"],
             "correct_answer": "A",
             "adaptive_pathway": {
-                "type": None,
+                "type": "none",
                 "max_attempts": 1,
                 "on_next": None
             }

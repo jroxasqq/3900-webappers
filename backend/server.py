@@ -579,6 +579,7 @@ def insert_response(tutorial_id, content_id):
         }), 201
 
 
+
     # For question sections, process response data normally
     if not response_data:
         return jsonify({"error": "response data is missing"}), 400
@@ -596,7 +597,6 @@ def insert_response(tutorial_id, content_id):
     path = content.get("adaptive_pathway")
     is_max_attempt = response_data.get("attempt") >= (path.get("max_attempts") or 1)
     
-    print(path.get("type"), is_correct, is_max_attempt)
     if path.get("type") == "correct and incorrect":
         if is_correct:
             next_id = path.get("on_correct")
