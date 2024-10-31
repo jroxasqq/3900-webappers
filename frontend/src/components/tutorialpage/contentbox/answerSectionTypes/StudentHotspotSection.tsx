@@ -33,18 +33,10 @@ export const StudentHotspotSection: React.FC<StudentHotspotSectionProps> = ({
   };
 
   useEffect(() => {
-    currSection.map.areas[0].preFillColor = "#00000000";
-    currSection.map.areas[0].strokeColor = "#00000000";
-    setQuestionMap(currSection.map);
-  }, []);
-
-  useEffect(() => {
     if (containerRef.current) {
-      console.log(containerRef)
       let containerWidth = containerRef.current['offsetWidth'];
       let containerHeight= containerRef.current['offsetHeight'];
       if (containerWidth/containerHeight !== img.width/img.height) {
-        console.log(img.width, img.height, containerHeight, containerWidth)
         setWidth(img.width/img.height * containerHeight);
       } else {
         setWidth(containerWidth);
@@ -52,9 +44,12 @@ export const StudentHotspotSection: React.FC<StudentHotspotSectionProps> = ({
     }
   }, [containerRef.current, questionMap, width, height, img.src]);
 
+  // make answer area transparent
   useEffect(() => {
-    console.log(height, width);
-  }, [height, width]);
+    currSection.map.areas[0].preFillColor = "#00000000";
+    currSection.map.areas[0].strokeColor = "#00000000";
+    setQuestionMap(currSection.map);
+  }, []);
 
   const [markerX, setMarkerX] = useState<number|null>(null);
   const [markerY, setMarkerY] = useState<number|null>(null);
@@ -71,6 +66,7 @@ export const StudentHotspotSection: React.FC<StudentHotspotSectionProps> = ({
     addMarker(e);
   }
 
+  // check if the clicked area is th answer area
   const checkAnswer = (area: CustomArea, _: number, e: React.MouseEvent<HTMLElement>) => {
     if (area.id === currSection.map.areas[0].id) {
       setCorrect(true);
@@ -80,10 +76,6 @@ export const StudentHotspotSection: React.FC<StudentHotspotSectionProps> = ({
     addMarker(e);
   }
 
-  const handleConsoleLog = () => {
-    console.log("Correct:", correct);
-  };
-
   useEffect(() => {
     const responseData: HotspotRequest = {
       time_taken: 0, // TODO: fix
@@ -91,7 +83,6 @@ export const StudentHotspotSection: React.FC<StudentHotspotSectionProps> = ({
       attempt: 1, // TODO: fix
     };
     setResponseData(responseData);
-    console.log(responseData);
   }, [markerX, markerY])
 
   return (
@@ -121,7 +112,6 @@ export const StudentHotspotSection: React.FC<StudentHotspotSectionProps> = ({
           />
         </Box>
       }
-      <Button onClick={handleConsoleLog}>Console Log!</Button>
     </>
   );
 };

@@ -55,7 +55,7 @@ content_data_2 = {
     "options": ["A", "B", "C", "D"],
     "correct_answer": "B",
     "adaptive_pathway": {
-        "type": None,
+        "type": "none",
         "max_attempts": 2,
         "on_next": None,
     },
@@ -101,7 +101,7 @@ content_data_5 = {
     "options": ["A", "B", "C", "D"],
     "correct_answer": "B",
     "adaptive_pathway": {
-        "type": None,
+        "type": "none",
         "max_attempts": 1,
         "on_next": None,
     },
