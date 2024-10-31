@@ -91,7 +91,7 @@ export type SectionHotspot = {
   question: string,
   image_url: string,
   map: Map
-} // NOT IMPLEMENTED.
+} 
 
 export type SectionContentTypes =
   | SectionMultipleChoice
@@ -171,6 +171,17 @@ export type MCQ = {
   adaptive_pathway: AdaptiveData;
 };
 
+export type Hotspot = {
+  _id: string;
+  tutorial_id: string;
+  type: string;
+  title: string;
+  question: string,
+  image_url: string,
+  map: Map
+  adaptive_pathway: AdaptiveData;
+};
+
 export type AnswerRequestType = ContentRequest | MCQRequest;
 
 export type ContentRequest = object;
@@ -178,5 +189,11 @@ export type ContentRequest = object;
 export type MCQRequest = {
   time_taken: number;
   response: string;
+  attempt: number;
+};
+
+export type HotspotRequest = {
+  time_taken: number;
+  correct: boolean;
   attempt: number;
 };

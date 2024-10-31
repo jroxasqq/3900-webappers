@@ -54,19 +54,6 @@ const HotSpotSection: React.FC<{
   );
   const [question, setQuestion] = useState(sectionContent.question ?? "");
   const [imageURL, setImageURL] = useState(sectionContent.image_url ?? "");
-  const [questionMap, setQuestionMap] = useState<Map>({
-    name: 'my-question-map',
-    areas:
-    [
-      {
-        "id": "answer",
-        "shape": "poly",
-        "preFillColor": "#9769fa00",
-        "strokeColor": "#9769fa00",
-        "coords": [],
-      },
-    ],
-  });
 
   useEffect(() => {
     if (Object.hasOwn(sectionContent, 'map') && JSON.stringify(sectionContent.map) !== JSON.stringify(map)) {
@@ -98,6 +85,8 @@ const HotSpotSection: React.FC<{
         let width = containerRef.current['offsetWidth']
         if (width/containerRef.current['offsetHeight'] !== img.width/img.height) {
           setWidth(img.width/img.height * containerRef.current['offsetHeight']);
+        } else {
+          setWidth(width);
         }
       }
       img.onload = () => {
@@ -115,17 +104,6 @@ const HotSpotSection: React.FC<{
       };
     }, [containerRef, width, height, img.src, imageURL]);
 
-    // useEffect(() => {
-    //   console.log(imageURL);
-    //   // console.log(sectionContent.image_url !== imageURL, !Object.hasOwn(sectionContent, 'image_url'));
-    //   // clearArea();
-
-    //   // remove below when separating student and edu view
-    //   setMarkerX(null);
-    //   setMarkerY(null);
-    //   setCorrect(false);
-    // }, [imageURL]);
-
     const addCoord = (e: React.MouseEvent<HTMLElement>) => {
       const rect = e.currentTarget.getBoundingClientRect();
         map.areas[0].coords = map.areas[0].coords.concat([
@@ -133,47 +111,13 @@ const HotSpotSection: React.FC<{
           (e.clientY - rect.top)/rect.height * img.height
         ]);
         setMap({...map});
-        // student view
-        questionMap.areas[0].coords = questionMap.areas[0].coords.concat([
-          (e.clientX - rect.left)/rect.width * img.width,
-          (e.clientY - rect.top)/rect.height * img.height
-        ]);
-        setQuestionMap({...questionMap});
     }
 
-    const [markerX, setMarkerX] = useState<number|null>(null);
-    const [markerY, setMarkerY] = useState<number|null>(null);
-    const [correct, setCorrect] = useState<boolean>(false);
-
     const clearArea = () => {
-      console.log("clearing area");
       if (map) {
         map.areas[0].coords = [];
         setMap({...map});
       }
-      // student view
-      questionMap.areas[0].coords = [];
-      setQuestionMap({...questionMap});
-    }
-
-    const addMarker = (e: React.MouseEvent<HTMLElement>) => {
-      const rect = e.currentTarget.getBoundingClientRect();
-      setMarkerX((e.clientX - rect.left - (markerWidth / 2)));
-      setMarkerY((e.clientY - rect.top - (markerWidth / 2)));
-    }
-
-    const markIncorrect = (e: React.MouseEvent<HTMLElement>) => {
-      setCorrect(false);
-      addMarker(e);
-    }
-
-    const checkAnswer = (area: CustomArea, _: number, e: React.MouseEvent<HTMLElement>) => {
-      if (area.id === questionMap.areas[0].id) {
-        setCorrect(true);
-      } else {
-        setCorrect(false);
-      }
-      addMarker(e);
     }
 
     return (
@@ -214,21 +158,6 @@ const HotSpotSection: React.FC<{
                 active={false}
               />
             </Box>
-            {/* <Box style={{ width: '100%', minWidth: 500, height: height, position: 'relative' }}>
-              {(markerX && markerY) &&
-                <Box style={{ width: markerWidth, height: markerWidth, borderRadius: '50%', backgroundColor: 'red', position: 'absolute', top: markerY, left: markerX, zIndex: 10000}} />
-              }
-              <ImageMapper
-                src={imageURL}
-                map={questionMap}
-                responsive={true}
-                parentWidth={width}
-                rerenderProps={['map']}
-                onImageClick={markIncorrect}
-                onClick={checkAnswer}
-                active={false}
-              />
-            </Box> */}
           </>
         }
       </>

@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { StudentContentDisplay } from "./StudentContentDisplay";
 import { StudentMCQSection } from "./answerSectionTypes/StudentMCQSection";
 import { NextSectionButton } from "./NextSectionButton";
+import { StudentHotspotSection } from "./answerSectionTypes/StudentHotspotSection";
 
 interface StudentContentBoxProps {
   currSection: TutorialContent | null;
@@ -81,6 +82,12 @@ const StudentContentBox: React.FC<StudentContentBoxProps> = ({
         )}
         {currSection.type === "multiple choice" && (
           <StudentMCQSection
+            currSection={currSection}
+            setResponseData={setResponseData}
+          />
+        )}
+        {currSection.type === "hotspot" && (
+          <StudentHotspotSection
             currSection={currSection}
             setResponseData={setResponseData}
           />
