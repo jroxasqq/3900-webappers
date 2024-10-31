@@ -15,6 +15,7 @@ const SectionTypeDropdown = ({
     >
       <MenuItem value='multiple choice'>Multiple Choice Question</MenuItem>
       <MenuItem value='content'>Content</MenuItem>
+      <MenuItem value='hotspot'>Hotspot</MenuItem>
     </Select>
   )
 }

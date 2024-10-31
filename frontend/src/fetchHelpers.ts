@@ -183,7 +183,11 @@ const getSectionContent = (section: TutorialContent) => {
     case "drag and drop":
       return {};
     case "hotspot":
-      return {};
+      return {
+        question: section.question,
+        image_url: section.image_url,
+        map: section.map,
+      };
     case "content":
       return {
         content: section.content,
