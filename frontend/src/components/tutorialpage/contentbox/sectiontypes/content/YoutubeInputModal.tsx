@@ -21,8 +21,9 @@ const style = {
 const YoutubeInputModal: React.FC<{
     editor: Editor;
     open: boolean;
-    closeModal: () => void
-}> = ({ open, closeModal, editor }) => {
+    setSectionContent: Function;
+    closeModal: () => void;
+}> = ({ open, closeModal, setSectionContent, editor }) => {
   const [url, setUrl] = useState("");
   const [error, setError] = useState(false);
 
@@ -33,6 +34,8 @@ const YoutubeInputModal: React.FC<{
         width: 480,
         height: 360,
       })
+      const json = editor.getJSON();
+      setSectionContent({ content: json });
     }
     closeModal();
     setUrl("");

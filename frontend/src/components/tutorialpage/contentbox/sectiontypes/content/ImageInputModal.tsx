@@ -22,14 +22,17 @@ const style = {
 const ImageInputModal: React.FC<{
     editor: Editor;
     open: boolean;
-    closeModal: () => void
-}> = ({ open, closeModal, editor }) => {
+    closeModal: () => void;
+    setSectionContent: Function;
+}> = ({ open, closeModal, setSectionContent, editor }) => {
   const [url, setUrl] = useState("");
 
   const addImage = (url: string) => {
     if (url) {
       console.log(url);
       editor.chain().focus().setImage({ src: url }).run()
+      const json = editor.getJSON();
+      setSectionContent({ content: json });
     }
     closeModal();
   }
