@@ -17,7 +17,7 @@ const CreateTutorial = ({ params }: { params: { tutorialid: string } }) => {
     setTab(newValue);
   };
 
-  const [tutorial, setTutorial] = useState<Tutorial|null>(null);
+  const [tutorial, setTutorial] = useState<Tutorial | null>(null);
 
   useEffect(() => {
     fetchTutorial(params.tutorialid, setTutorial);
@@ -44,9 +44,9 @@ const CreateTutorial = ({ params }: { params: { tutorialid: string } }) => {
         </Tabs>
       </Box>
       {tab == "Content" ? (
-        <CreateContentTabPanel tutorialId={params.tutorialid} />
+        <CreateContentTabPanel tutorial={tutorial} />
       ) : (tab == "Settings") ? (
-        <SettingsTabPanel tutorial={tutorial} setTutorial={setTutorial}/>
+        <SettingsTabPanel tutorial={tutorial} setTutorial={setTutorial} />
       ) : (
         <AnalyticsTabPanel />
       )}

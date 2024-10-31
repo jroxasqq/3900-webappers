@@ -22,42 +22,45 @@ const ContentBox = (props: {
     return "";
   };
 
-  // When title input is changed and 'enter' is pressed, the sidebar should be updated too.
-  const handleTitleChange = async (e: KeyboardEvent<HTMLInputElement>) => {
-    const titleInput = document.getElementById(
-      "content-box-title"
-    ) as HTMLInputElement;
+  const updateTitle = async () => {
+    const titleInput = document.getElementById("content-box-title") as HTMLInputElement;
     const isDuplicateTitle =
       props.titles &&
       props.titles.includes(titleInput.value.trim()) &&
       titleInput.value !== getTitle();
-    if (e.key === "Enter" && !isDuplicateTitle) {
-      if (props.titles && props.setSectionTitle) {
-        const auth = {
-          headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-        };
+    if (!isDuplicateTitle) {
+      const auth = {
+        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+      };
 
-        const body = { title: titleInput.value };
+      const body = { title: titleInput.value };
 
-        // Send updated title to the backend.
-        await axios.put(
-          `${config.BASE_URL}/api/tutorial/${props.tutorialId}/content/${props.selected}`,
-          body,
-          auth
-        );
+      // Send updated title to the backend.
+      await axios.put(
+        `${config.BASE_URL}/api/tutorial/${props.tutorialId}/content/${props.selected}`,
+        body,
+        auth
+      );
 
-        if (props.tutorialId && props.setSectionsData)
-          fetchContent(props.tutorialId, props.setSectionsData);
+      // Fetching contenting will re-render the sidebar.
+      if (props.tutorialId && props.setSectionsData)
+        fetchContent(props.tutorialId, props.setSectionsData);
 
+      if (props.setSectionTitle)
         props.setSectionTitle(titleInput.value);
-      }
-    } else if (e.key === "Enter" && isDuplicateTitle) {
+    } else {
       titleInput.value = "";
     }
   };
 
+  // When title input is changed and 'enter' is pressed, the sidebar should be updated too.
+  const handleTitleChange = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter")
+      updateTitle();
+  };
+
   useEffect(() => {
-    if (props.sectionsData) {
+    if (props.sectionsData && props.role === 'educator') {
       const titleInput = document.getElementById(
         "content-box-title"
       ) as HTMLInputElement;
@@ -101,9 +104,7 @@ const ContentBox = (props: {
           id="content-box-title"
           placeholder="Title value must be unique"
           onKeyDown={handleTitleChange}
-          onBlur={(e) =>
-            props.setSectionTitle && props.setSectionTitle(e.target.value)
-          }
+          onBlur={() => updateTitle()}
         />
       )}
       <Box
@@ -115,12 +116,6 @@ const ContentBox = (props: {
           flexDirection: "column",
         }}
       >
-        {/* <Typography
-          sx={{ marginBottom: '2em' }}
-          variant='h6'
-        >
-          ^ Press 'enter' to submit title change
-        </Typography> */}
         {props.children}
       </Box>
     </Box>

@@ -152,7 +152,6 @@ export const fetchTutorial = async (
       }
     );
     setTutorial(res.data);
-    console.log(res.data);
   } catch (error) {
     console.log(error);
   }
@@ -222,6 +221,7 @@ export const fetchContent = async (
         headers: { Authorization: `Bearer ${token}` },
       }
     );
+
     setContent(formatContent(res.data));
   } catch (error) {
     console.log(error);
