@@ -1,4 +1,4 @@
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, make_response
 from flask_cors import CORS
 from pymongo import MongoClient
 from dotenv import load_dotenv
@@ -543,6 +543,7 @@ def delete_classroom(classroom_id):
 def insert_response(tutorial_id, content_id):
     db = get_db()
     response_data = request.json or {}  # Use empty dict if no data
+    next_id = None
 
     # Extract token from Authorization Header
     auth_header = request.headers.get('Authorization')
@@ -578,6 +579,7 @@ def insert_response(tutorial_id, content_id):
         }), 201
 
 
+
     # For question sections, process response data normally
     if not response_data:
         return jsonify({"error": "response data is missing"}), 400
@@ -587,14 +589,15 @@ def insert_response(tutorial_id, content_id):
     # check what type of question it is 
     if content.get("type") == "multiple choice":
         is_correct = response_data.get("response") == content.get("correct_answer")
-
+    if content.get("type") == "hotspot":
+        is_correct = response_data.get("correct")
     # TODO: Determine for hot spot and drag and drop questions as well 
 
     # Get pathway and determine next question
     path = content.get("adaptive_pathway")
-    is_max_attempt = response_data.get("attempt") == path.get("max_attempts")
+    is_max_attempt = response_data.get("attempt") >= (path.get("max_attempts") or 1)
     
-    if path.get("type") == "right or wrong":
+    if path.get("type") == "correct and incorrect":
         if is_correct:
             next_id = path.get("on_correct")
         elif not is_correct and not is_max_attempt:
@@ -605,7 +608,7 @@ def insert_response(tutorial_id, content_id):
         next_id = path.get("pathways").get(response_data.get("response"))
         if not is_correct and not is_max_attempt:
             next_id = content_id
-    elif path.get("type") is None:
+    elif path.get("type") == "none":
         next_id = path.get("on_next") if is_correct or is_max_attempt else content_id
 
     # Insert or update response in DB
@@ -629,7 +632,12 @@ def insert_response(tutorial_id, content_id):
 
 @app.route('/api/classrooms/<classroom_id>/tutorials', methods=['POST'])
 def create_tutorial(classroom_id):
-    """
+    """    if request.method == 'OPTIONS':
+        response = make_response()
+        response.headers["Access-Control-Allow-Origin"] = "http://localhost:3000"  # Update as needed
+        response.headers["Access-Control-Allow-Methods"] = "POST, OPTIONS"
+        response.headers["Access-Control-Allow-Headers"] = "Authorization, Content-Type"
+        return response, 200
     Creates a new tutorial within a classroom if the user is an educator
     
     Input:

@@ -35,7 +35,7 @@ const TextEditor: React.FC<{
     content: isDefault(sectionContent.content)
       ? ``
       : generateHTML(sectionContent.content, extensions),
-    onUpdate: ({ editor }) => {
+    onBlur: ({ editor }) => {
       const json = editor.getJSON();
       setSectionContent({ content: json });
     },
