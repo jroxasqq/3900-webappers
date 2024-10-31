@@ -6,21 +6,27 @@ import Underline from "@tiptap/extension-underline";
 import ImageResize from "tiptap-extension-resize-image";
 import { generateHTML } from "@tiptap/core";
 import { Box } from "@mui/material";
-// import { TutorialContent } from "@/types";
+import { Content } from "@/types";
 
-export const StudentContentDisplay: React.FC<{ sectionContent: object }> = ({ sectionContent }) => {
+export const StudentContentDisplay: React.FC<{
+  sectionContent: Content;
+  setResponseData: (responseData: object) => void;
+}> = ({ sectionContent, setResponseData }) => {
   const extensions = [StarterKit, Youtube, Underline, ImageResize];
 
   const editor = useEditor({
     extensions,
+    immediatelyRender: false,
     content: generateHTML(sectionContent, extensions),
     editable: false, // Ensures read-only mode
   });
 
   useEffect(() => {
     if (editor) {
+      console.log(sectionContent);
       editor.commands.setContent(generateHTML(sectionContent, extensions));
     }
+    setResponseData({});
   }, [editor, sectionContent]);
 
   return editor ? (
