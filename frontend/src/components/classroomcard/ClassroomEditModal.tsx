@@ -4,6 +4,7 @@ import { MuiColorInput } from 'mui-color-input'
 import { ClassroomSummary } from '@/types'
 import RegexTextField from '../RegexTextField';
 import { editClassroom } from '@/src/fetchHelpers';
+import { useAppContext } from '@/src/context';
 
 const style = {
   position: 'absolute' as 'absolute',
@@ -22,6 +23,7 @@ const ClassroomEditModal: React.FC<{
   open: boolean,
   closeModal: () => void,
 }> = ({ classroom, open, closeModal }) => {
+  const { classrooms, setClassrooms } = useAppContext();
   const [courseCode, setCourseCode] = useState(classroom.code);
   const [courseCodeError, setCourseCodeError] = useState(false);
 
@@ -41,7 +43,7 @@ const ClassroomEditModal: React.FC<{
       name,
       term,
       colour
-    }, classroom);
+    }, classroom, classrooms, setClassrooms);
 
     closeModal();
   }

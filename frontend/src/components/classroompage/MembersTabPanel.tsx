@@ -51,15 +51,13 @@ const MembersTabPanel: React.FC<{
     try {
       const token = localStorage.getItem("token");
 
-      const res = await axios.delete(
+      await axios.delete(
         `${config.BASE_URL}/api/classrooms/remove_users/${classroom._id}`,
         {
           headers: { Authorization: `Bearer ${token}` },
           data: { user_ids: [userId] },
         }
       );
-
-      console.log(res);
 
       // Update members state.
       setInstructors(instructors.filter((x) => x._id !== userId));
