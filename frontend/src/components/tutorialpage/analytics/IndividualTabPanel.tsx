@@ -48,11 +48,6 @@ const IndividualTabPanel: React.FC<{
 
   return (
     <Box sx={{ display: "flex", flexDirection: 'column', alignItems: "center" }}>
-      <Paper sx={style}>
-        <Typography variant="h5">
-          Individual
-        </Typography>
-      </Paper>
         { selectedId ?
           <IndividualSubmission
             student={rows.find(s => s.id === selectedId) as UserStats}
