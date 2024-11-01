@@ -16,6 +16,7 @@ import { TutorialSummary } from "@/types";
 import { fetchRole } from "@/src/fetchHelpers";
 import { formatDate, formatTime } from "@/src/dateHelpers";
 import { usePathname, useRouter } from "next/navigation";
+import TutorialDeleteModal from "./TutorialDeleteModal";
 
 // A component that displays information for a tutorial
 const TutorialCard: React.FC<{
@@ -24,6 +25,7 @@ const TutorialCard: React.FC<{
 }> = ({ tutorial, totalStudents }) => {
   const [menu, setMenu] = useState<null | HTMLElement>(null);
   const [role, setRole] = useState("");
+  const [deleteOpen, setDeleteOpen] = useState(false);
 
   useEffect(() => {
     const fetchUserRole = async () => {
@@ -39,14 +41,11 @@ const TutorialCard: React.FC<{
 
   const open = Boolean(menu);
   const openMenu = (event: React.MouseEvent<HTMLElement>) => {
+    event.stopPropagation();
     setMenu(event.currentTarget);
   };
   const closeMenu = () => {
     setMenu(null);
-  };
-
-  const deleteTutorial = () => {
-    // TODO: make api call
   };
 
   // Routing
@@ -56,9 +55,13 @@ const TutorialCard: React.FC<{
   return (
     <Box>
       <Card
-        onClick={() =>
-          router.push(`${pathname}/tutorial/${tutorial.tutorial_id}/create`)
-        }
+        onClick={() => {
+          if (role === "educator") {
+            router.push(`${pathname}/tutorial/${tutorial.tutorial_id}/create`);
+          } else {
+            router.push(`${pathname}/tutorial/${tutorial.tutorial_id}`);
+          }
+        }}
         sx={{ marginLeft: 1, marginBottom: 1, width: "23vw" }}
       >
         <CardHeader
@@ -81,22 +84,18 @@ const TutorialCard: React.FC<{
             <Typography variant="subtitle2" component="div">
               {tutorial.status}
             </Typography>
-            {role === "student" && (
-              <>
-                <Typography variant="subtitle2" component="div">
-                  Due: {formatDate(tutorial.deadline)},{" "}
-                  {formatTime(tutorial.deadline)}
-                </Typography>
-              </>
-            )}
-            {role === "educator" && (
-              <>
-                <Typography variant="subtitle2" component="div">
-                  # submitted (not implemented yet)
-                  {/* {tutorial.submissions.length}/{totalStudents} submitted */}
-                </Typography>
-              </>
-            )}
+            {role === "student" &&
+              <Typography variant="subtitle2" component="div">
+                Due: {formatDate(tutorial.deadline)},{" "}
+                {formatTime(tutorial.deadline)}
+              </Typography>
+            }
+            {role === "educator" &&
+              <Typography variant="subtitle2" component="div">
+                # submitted (not implemented yet)
+                {/* {tutorial.submissions.length}/{totalStudents} submitted */}
+              </Typography>
+            }
           </CardContent>
         </CardActionArea>
       </Card>
@@ -115,15 +114,15 @@ const TutorialCard: React.FC<{
           horizontal: "left",
         }}
       >
-        {role === "student" ? (
-          <>
-            <MenuItem onClick={deleteTutorial}>Review</MenuItem>
-          </>
-        ) : (
-          <>
-            <MenuItem onClick={deleteTutorial}>Delete</MenuItem>
-          </>
-        )}
+        {role === "student"
+          ? <MenuItem onClick={() => console.log('clicked review button')}>Review</MenuItem>
+          : <MenuItem onClick={() => setDeleteOpen(true)}>Delete</MenuItem>
+        }
+        <TutorialDeleteModal
+          tutorial={tutorial}
+          open={deleteOpen}
+          closeModal={() => setDeleteOpen(false)}
+        />
       </Menu>
     </Box>
   );

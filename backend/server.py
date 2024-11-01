@@ -1,4 +1,4 @@
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, make_response
 from flask_cors import CORS
 from pymongo import MongoClient
 from dotenv import load_dotenv
@@ -542,11 +542,8 @@ def delete_classroom(classroom_id):
 @app.route('/api/tutorial/<tutorial_id>/content/<content_id>/response', methods=['POST'])
 def insert_response(tutorial_id, content_id):
     db = get_db()
-    response_data = request.json
-
-    # Check response data is valid
-    if not response_data:
-        return jsonify({"error": "response data is missing"}), 400
+    response_data = request.json or {}  # Use empty dict if no data
+    next_id = None
 
     # Extract token from Authorization Header
     auth_header = request.headers.get('Authorization')
@@ -560,70 +557,98 @@ def insert_response(tutorial_id, content_id):
     if payload is None:
         return jsonify({"error": "invalid token"}), 401
 
-    # check if token is blacklisted
+    # Check if token is blacklisted
     if blacklist.find_one({"token": token}) is not None:
         return jsonify({"error": "invalid token"}), 401
 
-    # check if valid tutorial
+    # Check if tutorial and content are valid
     tutorial = db.tutorials.find_one({"_id": ObjectId(tutorial_id)})
-    if not tutorial: return jsonify({"error": "tutorial does not exist"}), 404
+    if not tutorial:
+        return jsonify({"error": "tutorial does not exist"}), 404
 
-    # check if valid content
     content = db.content.find_one({"_id": ObjectId(content_id)})
-    if not content: return jsonify({"error": "content does not exist"}), 404
+    if not content:
+        return jsonify({"error": "content does not exist"}), 404
 
-    # get pathway for the next question
+    # Determine if section type is "content" and skip response data handling if so
+    if content.get("type") == "content":
+        next_id = content.get("adaptive_pathway", {}).get("on_next")
+        return jsonify({
+            "next_id": next_id,
+            "message": "Content-only section, no answer required"
+        }), 201
+
+
+
+    # For question sections, process response data normally
+    if not response_data:
+        return jsonify({"error": "response data is missing"}), 400
+    
+    is_correct = True
+
+    # check what type of question it is 
+    if content.get("type") == "multiple choice":
+        is_correct = response_data.get("response") == content.get("correct_answer")
+    if content.get("type") == "hotspot":
+        is_correct = response_data.get("correct")
+    # TODO: Determine for hot spot and drag and drop questions as well 
+
+    # Get pathway and determine next question
     path = content.get("adaptive_pathway")
-
-    # get number of attempts made on the question
-    is_max_attempt = True if response_data.get("attempt") == path.get("max_attempts") else False
-
-    # determine the next question based on the adpative pathway
-    if path.get("type") == "right or wrong":
-        if response_data.get("is_correct"):
+    is_max_attempt = response_data.get("attempt") >= (path.get("max_attempts") or 1)
+    
+    if path.get("type") == "correct and incorrect":
+        if is_correct:
             next_id = path.get("on_correct")
-        elif not response_data.get("is_correct") and not is_max_attempt:
+        elif not is_correct and not is_max_attempt:
             next_id = content_id
         else:
             next_id = path.get("on_incorrect")
     elif path.get("type") == "individual answers":
-        if response_data.get("is_correct"):
-            next_id = path.get("pathways").get(response_data.get("response"))
-        elif not is_max_attempt:
+        next_id = path.get("pathways").get(response_data.get("response"))
+        if not is_correct and not is_max_attempt:
             next_id = content_id
-        else:
-            next_id = path.get("pathways").get(response_data.get("response"))
-    elif path.get("type") is None:
-        if response_data.get("is_correct"):
-            next_id = path.get("on_next")
-        elif not is_max_attempt:
-            next_id = content_id
-        else:
-            next_id = path.get("on_next")
+    elif path.get("type") == "none":
+        next_id = path.get("on_next") if is_correct or is_max_attempt else content_id
 
-    # generate response object and insert into db
+    # Insert or update response in DB
     response_data["tutorial_id"] = tutorial_id
     response_data["content_id"] = content_id
     response_data["user_id"] = payload.get("user_id")
+    response_data["is_correct"] = is_correct
 
     # Upsert the response (update if exists, insert if not)
     db.responses.update_one(
-        {
-            "tutorial_id": tutorial_id,
-            "content_id": content_id,
-            "user_id": payload.get("user_id")
-        },
+        {"tutorial_id": tutorial_id, "content_id": content_id, "user_id": payload.get("user_id")},
         {"$set": response_data},
         upsert=True
     )
 
     return jsonify({
         "next_id": next_id,
+        "is_correct": is_correct,
         "message": "Response created successfully"
     }), 201
 
 @app.route('/api/classrooms/<classroom_id>/tutorials', methods=['POST'])
 def create_tutorial(classroom_id):
+    """    if request.method == 'OPTIONS':
+        response = make_response()
+        response.headers["Access-Control-Allow-Origin"] = "http://localhost:3000"  # Update as needed
+        response.headers["Access-Control-Allow-Methods"] = "POST, OPTIONS"
+        response.headers["Access-Control-Allow-Headers"] = "Authorization, Content-Type"
+        return response, 200
+    Creates a new tutorial within a classroom if the user is an educator
+    
+    Input:
+        - classroom_id (str): ID of the classroom
+        - Request body including tutorial details
+    
+    Output:
+        - Successful: 201 with a success message
+        - Unsuccessful: 400,401,404
+    """
+
     db = get_db()
     auth_header = request.headers.get('Authorization')
     if auth_header:
@@ -693,6 +718,17 @@ def create_tutorial(classroom_id):
 
 @app.route('/api/classrooms/<classroom_id>/tutorials', methods=['GET'])
 def get_classroom_tutorials(classroom_id):
+    """
+    Retrieves data from all tutorials within a classroom
+    
+    Input:
+        - classroom_id (str): ID of the classroom
+    
+    Output:
+        - Successful: 200 with a list of tutorials
+        - Unsuccessful: 400, 401, 404
+    """
+
     db = get_db()
     auth_header = request.headers.get('Authorization')
     if auth_header:
@@ -727,7 +763,7 @@ def get_classroom_tutorials(classroom_id):
         })
 
         status = "not_started"
-        current_content = None
+        current_content = tutorial.get("order")[0] if tutorial.get("order") else None
 
         if progress_document:
             status = progress_document["status"]
@@ -753,6 +789,19 @@ def get_classroom_tutorials(classroom_id):
 
 @app.route('/api/tutorial/<tutorial_id>/content', methods=['POST'])
 def add_content(tutorial_id):
+    """
+    Adds content to a tutorial
+
+    Input:
+        - tutorial_id (str): ID of the tutorial
+        - Request body with content details
+        - Query param 'section' showing where to insert the content
+
+    Output:
+        - Successful: 201 with content ID and success message
+        - Unsuccessful: 400, 401, 404
+    """
+
     db = get_db()
     content_data = request.json
 
@@ -785,23 +834,23 @@ def add_content(tutorial_id):
     # add new fields
     content_data["tutorial_id"] = tutorial_id
 
-    # Get the section query parameter
-    section = request.args.get('section', type=int)
-    if section is None:
-        return jsonify({"error": "section parameter is required and must be an integer"}), 400
+    # # Get the section query parameter
+    # section = request.args.get('section', type=int)
+    # if section is None:
+    #     return jsonify({"error": "section parameter is required and must be an integer"}), 400
 
     # retrieve current "order" of tutorial
     content_order = found_tutorial.get("order", [])
 
-    # Ensure section index is within bounds
-    if section < 0 or section > len(content_order):
-        return jsonify({"error": "section index out of range"}), 400
+    # # Ensure section index is within bounds
+    # if section < 0 or section > len(content_order):
+    #     return jsonify({"error": "section index out of range"}), 400
 
-    # Insert new content into databse
+    # Insert new content into database
     new_id = db.content.insert_one(content_data).inserted_id
 
     # insert content ID into order array
-    content_order.insert(section, str(new_id))
+    content_order.append(str(new_id))
 
     # Update order in database
     db.tutorials.update_one(
@@ -818,6 +867,17 @@ def add_content(tutorial_id):
 
 @app.route('/api/tutorial/<tutorial_id>/content', methods=['GET'])
 def get_content(tutorial_id):
+    """
+    Retrieves all content for a tutorial, sorted based on ID
+
+    Input:
+        - tutorial_id (str): ID of the tutorial
+
+    Output:
+        - Successful: 200 with a list of sorted content
+        - Unsuccessful: 400, 401, 404
+    """
+
     db = get_db()
 
     # Extract token
@@ -865,6 +925,17 @@ def get_content(tutorial_id):
 
 @app.route('/api/tutorials/<tutorial_id>', methods=['GET'])
 def get_tutorial(tutorial_id):
+    """
+    Retrieves details of a tutorial by its ID
+    
+    Input:
+        - tutorial_id (str): ID of the tutorial
+    
+    Output:
+        - Successful: 200 with tutorial details
+        - Unsuccessful: 400, 401, 404
+    """
+
     db = get_db()
 
     # Extract token and verify
@@ -895,6 +966,18 @@ def get_tutorial(tutorial_id):
 
 @app.route('/api/tutorials/<tutorial_id>', methods=['PUT'])
 def update_tutorial(tutorial_id):
+    """
+    Updates details of a tutorial by its ID.
+    
+    Input:
+        - tutorial_id (str): ID of the tutorial
+        - Request body with fields to update
+    
+    Output:
+        - Successful: 200 with a success message
+        - Unsuccessful: 400, 401, 404
+    """
+
     db = get_db()
 
     # Extract token and verify
@@ -1006,6 +1089,17 @@ def get_response(tutorial_id):
 
 @app.route('/api/tutorials/<tutorial_id>', methods=['DELETE'])
 def delete_tutorial(tutorial_id):
+    """
+    Deletes a tutorial and its associated content by its ID
+    
+    Input:
+        - tutorial_id (str): ID of the tutorial
+    
+    Output:
+        - Successful: 200 with a success message
+        - Unsuccessful: 400, 401, 404, 500
+    """
+
     db = get_db()
 
     # Extract token and verify
@@ -1041,6 +1135,19 @@ def delete_tutorial(tutorial_id):
 
 @app.route('/api/tutorial/<tutorial_id>/content/<content_id>', methods=['PUT'])
 def update_content(tutorial_id, content_id):
+    """
+    Updates details of a content section within a tutorial
+
+    Input:
+        - tutorial_id (str): ID of the tutorial
+        - content_id (str): ID of the content item
+        - Request body with updated content details
+
+    Output:
+        - Successful: 200 with a success message
+        - Unsuccessful: 400, 401, 404
+    """
+
     db = get_db()
     content_data = request.json
 
@@ -1084,6 +1191,18 @@ def update_content(tutorial_id, content_id):
 
 @app.route('/api/tutorial/<tutorial_id>/content/<content_id>', methods=['DELETE'])
 def delete_content(tutorial_id, content_id):
+    """
+    Deletes a content item from a tutorial
+
+    Input:
+        - tutorial_id (str): ID of the tutorial
+        - content_id (str): ID of the content item
+
+    Output:
+        - Successful: 200 with a success message
+        - Unsuccessful: 400, 401, 404, 500
+    """
+
     db = get_db()
 
     # Extract token
@@ -1196,6 +1315,58 @@ def save_progresss(tutorial_id, content_id):
 
     return jsonify({"message": "progress updated successfully"}), 201
 
+
+@app.route('/api/tutorial/<tutorial_id>/content/<content_id>', methods=['GET'])
+def get_tutorial_content(tutorial_id, content_id):
+    """
+    Retrieves a content item within a tutorial by its ID
+
+    Input:
+        - tutorial_id (str): ID of the tutorial
+        - content_id (str): ID of the content item
+
+    Output:
+        - Successful: 200 with content details
+        - Unsuccessful: 400, 401, 404
+    """
+
+    db = get_db()
+
+    auth_header = request.headers.get('Authorization')
+    if auth_header:
+        token = auth_header.split(" ")[1]
+    else:
+        return jsonify({"error": "token is missing"}), 401
+
+    payload = verify_token(token, SECRET_KEY)
+    if payload is None:
+        return jsonify({"error": "invalid token"}), 401
+
+    if blacklist.find_one({"token": token}) is not None:
+        return jsonify({"error": "invalid token"}), 401
+
+    try:
+        obj_tutorial_id = ObjectId(tutorial_id)
+    except Exception:
+        return jsonify({"error": "invalid tutorial id format"}), 400
+
+    try:
+        obj_content_id = ObjectId(content_id)
+    except Exception:
+        return jsonify({"error": "invalid content id format"}), 400
+
+    tutorial = db.tutorials.find_one({"_id": obj_tutorial_id})
+    if not tutorial:
+        return jsonify({"error": "Tutorial not found"}), 404
+
+    content = db.content.find_one({"_id": obj_content_id, "tutorial_id": tutorial_id})
+    if not content:
+        return jsonify({"error": "Content not found in tutorial"}), 404
+
+    content["_id"] = str(content["_id"])
+    content["tutorial_id"] = str(content["tutorial_id"])
+
+    return jsonify(content), 200
 
 if __name__ == "__main__":
     app.run(port=4000, debug=True)

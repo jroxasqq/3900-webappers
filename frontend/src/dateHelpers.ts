@@ -1,22 +1,17 @@
-export const formatDate = (rawDate: Date | null): string => {
-  if (rawDate === null) {
+import dayjs, { Dayjs } from "dayjs";
+
+export const formatDate = (rawDate: Dayjs | null): string => {
+  if (!dayjs.isDayjs(rawDate)) {
     return "";
   } else {
-    return rawDate.toLocaleDateString();
+    return rawDate.format("MM/DD/YYYY");
   }
 };
 
-export const formatTime = (rawDate: Date | null): string => {
-  if (rawDate === null) {
-    return ";";
+export const formatTime = (rawDate: Dayjs | null): string => {
+  if (!dayjs.isDayjs(rawDate)) {
+    return "";
   } else {
-    const hours = rawDate.getHours();
-    const minutes = rawDate.getMinutes();
-    const ampm = hours >= 12 ? "pm" : "am";
-
-    const formattedHours = hours % 12 || 12;
-    const formattedMinutes = minutes < 10 ? `0${minutes}` : minutes;
-
-    return `${formattedHours}:${formattedMinutes} ${ampm}`;
+    return rawDate.format("h:mm a");
   }
 };

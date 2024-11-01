@@ -15,6 +15,7 @@
     "@mui/material": "^6.1.1",
     "@mui/x-charts": "^7.22.0",
     "@mui/x-date-pickers": "^7.21.0",
+    "@tiptap/core": "^2.9.1",
     "@tiptap/extension-dropcursor": "^2.9.1",
     "@tiptap/extension-heading": "^2.9.1",
     "@tiptap/extension-image": "^2.9.1",
@@ -32,6 +33,7 @@
     "nodemailer": "^6.9.15",
     "react": "^18",
     "react-dom": "^18",
+    "react-img-mapper": "^1.5.1",
     "tiptap-extension-resize-image": "^1.1.9"
   },
   "devDependencies": {

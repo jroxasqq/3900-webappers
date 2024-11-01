@@ -8,14 +8,10 @@ import { fetchContent } from "@/src/fetchHelpers";
 const AddSidebarItem = ({
   tutorialId,
   titles,
-  setTitles,
-  sectionsData,
   setSectionsData
 }: {
   tutorialId: string,
   titles: string[],
-  setTitles: Function,
-  sectionsData: SectionsData,
   setSectionsData: Function
 }) => {
   const handleClick = async () => {
@@ -46,7 +42,7 @@ const AddSidebarItem = ({
       };
 
       // Add new content to the backend.
-      await axios.post(`${config.BASE_URL}/api/tutorial/${tutorialId}/content?section=${titles.length}`, body, auth);
+      await axios.post(`${config.BASE_URL}/api/tutorial/${tutorialId}/content`, body, auth);
 
       fetchContent(tutorialId, setSectionsData);
     } catch (error) {

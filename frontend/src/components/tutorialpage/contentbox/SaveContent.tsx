@@ -13,7 +13,6 @@ const SaveContent = ({
   sectionType,
   sectionContent,
   adaptiveData,
-  sectionsData,
   setSectionsData
 }: {
   tutorialId: string,
@@ -22,7 +21,6 @@ const SaveContent = ({
   sectionType: string,
   sectionContent: Object,
   adaptiveData: AdaptiveData,
-  sectionsData: SectionsData,
   setSectionsData: Function
 }) => {
   const [savedMessage, setSavedMessage] = useState("");
@@ -37,6 +35,8 @@ const SaveContent = ({
         ...sectionContent,
         adaptive_pathway: adaptiveData
       };
+
+      console.log(body);
 
       // Update content data in the backend.
       await axios.put(`${config.BASE_URL}/api/tutorial/${tutorialId}/content/${selected}`, body, auth);

@@ -1,4 +1,5 @@
 import { Dayjs } from "dayjs";
+import { Map } from 'react-img-mapper';
 
 export type ClassroomSummary = {
   classroom_id: string;
@@ -23,13 +24,9 @@ export type Classroom = {
   archived: boolean;
 };
 
-export type Question = {
-  type: "multiple choice" | "drag and drop" | "hotspot";
-};
+export type Question = "multiple choice" | "drag and drop" | "hotspot";
 
-export type Order = {
-  contentType: Question | "content";
-};
+export type Order = Question | "content" | "End";
 
 export type TutorialSummary = {
   tutorial_id: string;
@@ -85,12 +82,16 @@ export type SectionMultipleChoice = {
 };
 
 export type SectionContent = {
-  content: Object[]
-}
+  content: Object[];
+};
 
-export type SectionDragAndDrop = {} // NOT IMPLEMENTED.
+export type SectionDragAndDrop = {}; // NOT IMPLEMENTED.
 
-export type SectionHotspot = {} // NOT IMPLEMENTED.
+export type SectionHotspot = {
+  question: string,
+  image_url: string,
+  map: Map
+} 
 
 export type SectionContentTypes =
   | SectionMultipleChoice
@@ -99,15 +100,15 @@ export type SectionContentTypes =
   | SectionHotspot;
 
 export type AdaptiveDataNone = {
-  type: string,
-  on_next: string
+  type: string;
+  on_next: string;
 };
 
 export type AdaptiveDataCorrectIncorrect = {
-  type: string,
-  on_correct: string,
-  on_incorrect: string,
-  attempts: number
+  type: string;
+  on_correct: string;
+  on_incorrect: string;
+  attempts: number;
 };
 
 export type AdaptiveDataIndividualAnswers = {
@@ -115,7 +116,7 @@ export type AdaptiveDataIndividualAnswers = {
   pathways: {
     [option: string]: string;
   };
-  attempts: number
+  attempts: number;
 };
 
 export type AdaptiveData =
@@ -124,24 +125,75 @@ export type AdaptiveData =
   | AdaptiveDataIndividualAnswers;
 
 export type SectionsData = {
-  [contentId: string]: sectionData
+  [contentId: string]: sectionData;
 };
 
 export type sectionData = {
-  sectionTitle: string,
+  sectionTitle: string;
   sectionType: string;
   sectionContent: SectionContentTypes;
   adaptiveData: AdaptiveData;
-}
+};
 
 export type TutorialContent = {
   _id: string,
   tutorial_id: string,
   type: string,
   title: string,
-  question?: string, // multiple choice section
+  question?: string, // question sections
   options?: string[], // multiple choice section
   correct_answer?: string, // multiple choice section
   content?: Object[], // content section
+  map?: Object,
+  image_url?: string,
   adaptive_pathway: AdaptiveData,
 }
+
+export type SectionType = Content | MCQ;
+
+export type Content = {
+  _id: string;
+  tutorial_id: string;
+  type: string;
+  title: string;
+  content: object[];
+  adaptive_pathway: AdaptiveData;
+};
+
+export type MCQ = {
+  _id: string;
+  tutorial_id: string;
+  type: string;
+  title: string;
+  question: string;
+  options: string[];
+  correct_answer: string;
+  adaptive_pathway: AdaptiveData;
+};
+
+export type Hotspot = {
+  _id: string;
+  tutorial_id: string;
+  type: string;
+  title: string;
+  question: string,
+  image_url: string,
+  map: Map
+  adaptive_pathway: AdaptiveData;
+};
+
+export type AnswerRequestType = ContentRequest | MCQRequest;
+
+export type ContentRequest = object;
+
+export type MCQRequest = {
+  time_taken: number;
+  response: string;
+  attempt: number;
+};
+
+export type HotspotRequest = {
+  time_taken: number;
+  correct: boolean;
+  attempt: number;
+};
