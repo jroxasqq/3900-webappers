@@ -1,8 +1,10 @@
-import { TutorialSummary } from '@/types';
-import { Box, Button, Modal, Typography } from '@mui/material';
+import { ClassroomSummary, TutorialSummary } from '@/types';
+import { Box, Button, FormControl, InputLabel, MenuItem, Modal, Select, Typography } from '@mui/material';
 import axios from 'axios';
 
 import config from '@/src/config.json';
+import { useEffect, useState } from 'react';
+import { fetchUnarchivedClassrooms } from '@/src/fetchHelpers';
 
 const style = {
   position: 'absolute',
@@ -13,6 +15,9 @@ const style = {
   bgcolor: 'background.paper',
   boxShadow: 24,
   p: 4,
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 2,
 };
 
 const TutorialDuplicateModal = ({
@@ -24,15 +29,17 @@ const TutorialDuplicateModal = ({
   open: boolean,
   closeModal: () => void
 }) => {
-  // have a list of classroom ids to duplicate into
-  // can duplicate each tutorial into multiple classrooms
-  const deleteTutorial = async (e: React.MouseEvent<HTMLElement>) => {
-    e.stopPropagation();
+  const [targetClassroom, setTargetClassroom] = useState<string>("");
+  const [userClassrooms, setUserClassrooms] = useState<ClassroomSummary[]>([]);
 
+  useEffect(() => {
+    fetchUnarchivedClassrooms(setUserClassrooms);
+  }, []);
+
+  const duplicateTutorial = async (e: React.MouseEvent<HTMLElement>) => {
+    e.stopPropagation();
     try {
-      const auth = { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } };
-      await axios.delete(`${config.BASE_URL}/api/tutorials/${tutorial.tutorial_id}`, auth);
-      closeModal();
+      // TODO: add API call for duplicating classroom
 
       // Reload the page.
       window.location.reload();
@@ -49,22 +56,29 @@ const TutorialDuplicateModal = ({
       aria-describedby="modal-modal-description"
     >
       <Box sx={style}>
-        <Typography variant="h5">
-          Delete this tutorial?
+        <Typography variant="h6">
+          Copy {tutorial.title} into
         </Typography>
-        <br />
-        <Typography variant="subtitle1">
-          Are you sure you want to delete
-          <br />
-          {tutorial.title}
-        </Typography>
-        <br />
-        <Typography variant="subtitle1">
-          This action cannot be undone.
-        </Typography>
-        <br />
+        <FormControl fullWidth>
+          <InputLabel>Classroom</InputLabel>
+          <Select
+            labelId="demo-simple-select-label"
+            id="demo-simple-select"
+            value={targetClassroom}
+            label="Classroom"
+            onChange={(e) => setTargetClassroom(e.target.value)}
+          >
+            { userClassrooms.map(c =>
+                <MenuItem key={c.classroom_id} value={c.classroom_id}>
+                  {c.code} {c.name} {c.term}
+                </MenuItem>
+              )
+            }
+          </Select>
+        </FormControl>
         <Box
           sx={{
+            paddingTop: 3,
             display: 'flex',
             justifyContent: 'end',
             gap: 2
@@ -73,10 +87,9 @@ const TutorialDuplicateModal = ({
           <Button variant="outlined" onClick={closeModal}>Cancel</Button>
           <Button
             variant="contained"
-            onClick={deleteTutorial}
-            color="error"
+            onClick={duplicateTutorial}
           >
-            Delete
+            Duplicate
           </Button>
         </Box>
       </Box>

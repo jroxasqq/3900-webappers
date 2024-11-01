@@ -49,7 +49,7 @@ const TutorialCard: React.FC<{
     setMenu(null);
   };
 
-  console.log(tutorial, totalStudents);
+  // console.log(tutorial, totalStudents);
   // if status == "open" "Opened, no deadline"
   // if status == "schedule" and open, "Opened, due _"
   // if status == "schedule" and closed, "Closed, due _"
