@@ -1,8 +1,6 @@
-import { BarChart, BarPlot } from '@mui/x-charts/BarChart';
-import { Box, Paper, Tab, Tabs, Typography } from "@mui/material"
-import { ResponsiveChartContainer } from '@mui/x-charts/ResponsiveChartContainer';
-import { useState } from "react";
-import { ChartsXAxis, ChartsYAxis } from '@mui/x-charts';
+import { Box, Paper, Typography } from "@mui/material"
+import ReactEcharts from "echarts-for-react"; 
+import { graphic } from 'echarts';
 
 const style = {
   width: "80vw",
@@ -10,72 +8,80 @@ const style = {
   padding: 4,
   display: "flex",
   flexDirection: "column",
-  gap: 3,
 };
 
 const SummaryTabPanel = () => {
-  const stats = [
-    {
-      title: "Percentage of students answering questions correctly",
-      dataset: [
-        {
-          percentage: 25,
-          question: "Question 1"
-        },
-        {
-          percentage: 15,
-          question: "Question 2"
-        },
-        {
-          percentage: 30,
-          question: "Question 3"
-        },
-        {
-          percentage: 10,
-          question: "Question 4"
-        },
-        {
-          percentage: 53,
-          question: "Question 5"
-        },        {
-          percentage: 32,
-          question: "Question 6"
+  const option = {
+    color: new graphic.LinearGradient(0, 0, 1, 0, [
+      {
+        offset: 0,
+        color: '#3235FF'
+      },
+      {
+        offset: 1,
+        color: '#8D5DD7'
+      }
+    ]),
+    tooltip: {
+      trigger: 'axis',
+      axisPointer: {
+        type: 'shadow'
+      },
+      formatter(params: ({ value: number })[]) {
+        return `${params[0].value}%`;
+      }
+    },
+    grid: {
+      left: '3%',
+      right: '4%',
+      bottom: '3%',
+      containLabel: true
+    },
+    xAxis: {
+      type: 'value',
+      boundaryGap: [0, 0.01],
+      min: 0,
+      max: 100,
+    },
+    yAxis: {
+      type: 'category',
+      data: ['1.1 Elements', '1.2 Atomic Structure', '1.3 Isotopes', '1.4 Compounds', '1.5 Chemical Reactions', '1.6 Measurement'],
+      inverse: true,
+    },
+    series: [
+      {
+        type: 'bar',
+        data: [32, 53, 10, 30, 15, 25],
+        label: {
+          show: true,
+          position: 'right',
+          formatter(params: { data: number }) {
+            return `${params.data}%`;
+          }
         }
-      ]
-    }
-  ]
-
-  function valueFormatter(value: number | null) {
-    return `${value}%`;
-  }
+      },
+    ]
+  };
 
   return (
-    <Box sx={{ display: "flex", justifyContent: "center" }}>
+    <Box sx={{ display: "flex", flexDirection: 'column', alignItems: "center" }}>
       <Paper sx={style}>
-        <>
-          <Typography variant="h5">
-            {/* TO DO: add number of responses */}
-            {stats[0].title}
-          </Typography>
-          <ResponsiveChartContainer
-            dataset={stats[0].dataset}
-            series={[
-              {
-                type: "bar",
-                dataKey: "percentage",
-                valueFormatter,
-                layout: "horizontal"
-              },
-            ]}
-            yAxis={[{ scaleType: 'band', dataKey: 'question' }]}
-            height={300}
-            xAxis={[{ label: 'Students answering correctly(%)', position: 'bottom', data: Array.from(Array(100).keys()) }]}
-          >
-            <BarPlot />
-            <ChartsYAxis />
-            <ChartsXAxis label="Students answering correctly(%)" position="bottom" />
-          </ResponsiveChartContainer>
-        </>
+        <Typography variant="h5">
+          Percentage of students answering questions correctly
+        </Typography>
+        <ReactEcharts option={option} />
+      </Paper>
+      <Paper sx={style}>
+        <Typography variant="h5">
+          Percentage of students answering questions correctly
+        </Typography>
+        <ReactEcharts option={option} />
+      </Paper>
+      <Paper sx={style}>
+        <Typography variant="h5">
+          Percentage of students answering questions correctly
+        </Typography>
+        <ReactEcharts option={option} />
       </Paper>
     </Box>
   )
