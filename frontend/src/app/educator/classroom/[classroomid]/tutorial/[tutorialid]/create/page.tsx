@@ -48,7 +48,7 @@ const CreateTutorial = ({ params }: { params: { tutorialid: string } }) => {
       ) : (tab == "Settings") ? (
         <SettingsTabPanel tutorial={tutorial} setTutorial={setTutorial} />
       ) : (
-        <AnalyticsTabPanel />
+        <AnalyticsTabPanel tutorialId={params.tutorialid}/>
       )}
     </Box>
   )

@@ -4,6 +4,15 @@ import { ResponsiveChartContainer } from '@mui/x-charts/ResponsiveChartContainer
 import { useState } from "react";
 import { ChartsXAxis, ChartsYAxis } from '@mui/x-charts';
 
+const style = {
+  width: "80vw",
+  marginTop: 1,
+  padding: 4,
+  display: "flex",
+  flexDirection: "column",
+  gap: 3,
+};
+
 const SummaryTabPanel = () => {
   const stats = [
     {
@@ -42,16 +51,7 @@ const SummaryTabPanel = () => {
 
   return (
     <Box sx={{ display: "flex", justifyContent: "center" }}>
-      <Paper
-        sx={{
-          width: "80vw",
-          marginTop: 1,
-          padding: 4,
-          display: "flex",
-          flexDirection: "column",
-          gap: 3,
-        }}
-      >
+      <Paper sx={style}>
         <>
           <Typography variant="h5">
             {/* TO DO: add number of responses */}
