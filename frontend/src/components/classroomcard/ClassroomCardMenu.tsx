@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { Menu, MenuItem } from "@mui/material";
+import { Box, Menu, MenuItem } from "@mui/material";
 import { ClassroomSummary } from "@/types";
 import ClassroomEditModal from "./ClassroomEditModal";
 import ClassroomDeleteModal from "./ClassroomDeleteModal";
 import ClassroomArchiveModal from "./ClassroomArchiveModal";
 import { fetchRole, leaveClassroom } from "@/src/fetchHelpers";
+import { useAppContext } from "@/src/context";
 
 // A menu component for classrooms
 const ClassroomCardMenu: React.FC<{
@@ -13,6 +14,7 @@ const ClassroomCardMenu: React.FC<{
   open: boolean;
   closeMenu: () => void;
 }> = ({ classroom, menu, open, closeMenu }) => {
+  const { classrooms, setClassrooms } = useAppContext();
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [archiveOpen, setArchiveOpen] = useState(false);
@@ -24,7 +26,7 @@ const ClassroomCardMenu: React.FC<{
 
   const handleLeave = () => {
     const userId = localStorage.getItem("userId") || "";
-    leaveClassroom(classroom.classroom_id, userId)
+    leaveClassroom(classroom.classroom_id, userId, classrooms, setClassrooms);
   }
 
   return (
@@ -44,7 +46,7 @@ const ClassroomCardMenu: React.FC<{
       }}
     >
       {role === "educator" && (
-        <>
+        <Box>
           <MenuItem onClick={() => setEditOpen(true)}>Edit</MenuItem>
           <ClassroomEditModal
             classroom={classroom}
@@ -63,7 +65,7 @@ const ClassroomCardMenu: React.FC<{
             open={deleteOpen}
             closeModal={() => setDeleteOpen(false)}
           />
-        </>
+        </Box>
       )}
       <MenuItem onClick={handleLeave}>Leave</MenuItem>
     </Menu>

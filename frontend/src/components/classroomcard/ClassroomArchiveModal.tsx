@@ -1,6 +1,7 @@
 import { ClassroomSummary } from "@/types";
 import { Box, Button, Modal, Typography } from "@mui/material";
 import { editClassroom } from "@/src/fetchHelpers";
+import { useAppContext } from "@/src/context";
 
 const style = {
   position: 'absolute' as 'absolute',
@@ -19,8 +20,9 @@ const ClassroomArchiveModal: React.FC<{
   open: boolean,
   closeModal: () => void,
 }> = ({ classroom, open, closeModal }) => {
+  const { classrooms, setClassrooms } = useAppContext();
   const archiveClassroom = async () => {
-    editClassroom(classroom.classroom_id, { archived: true }, classroom);
+    editClassroom(classroom.classroom_id, { archived: true }, classroom, classrooms, setClassrooms);
     closeModal();
   }
 
@@ -66,4 +68,4 @@ const ClassroomArchiveModal: React.FC<{
   )
 }
 
-export default ClassroomArchiveModal
+export default ClassroomArchiveModal;

@@ -20,6 +20,7 @@ const NavbarLogo: React.FC<{
       >
         <Image
           src={Icon}
+          priority
           width={50}
           height={50}
           alt="Catalyst logo"

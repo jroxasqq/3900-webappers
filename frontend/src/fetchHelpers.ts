@@ -35,6 +35,21 @@ export const fetchClassroom = async (
   }
 };
 
+export const fetchUnarchivedClassrooms = async (
+  setClassrooms: (_: ClassroomSummary[]) => void
+) => {
+  try {
+    const userId = localStorage.getItem("userId");
+
+    const res = await axios.get(
+      `${config.BASE_URL}/api/users/${userId}/classrooms`
+    );
+    setClassrooms(res.data.filter((c: ClassroomSummary) => !c.archived));
+  } catch (error) {
+    console.log(error);
+  }
+};
+
 export const fetchClassrooms = async (
   setClassrooms: (_: ClassroomSummary[]) => void
 ) => {
@@ -81,9 +96,10 @@ export const fetchRole = async (setRole: (_: string) => void) => {
 export const editClassroom = async (
   classroomId: string,
   body: Partial<ClassroomSummary>,
-  classroom: ClassroomSummary
+  classroom: ClassroomSummary,
+  classrooms: ClassroomSummary[],
+  setClassrooms: (_: ClassroomSummary[]) => void
 ) => {
-  const { classrooms, setClassrooms } = useAppContext();
   try {
     const token = localStorage.getItem("token");
 
@@ -99,8 +115,12 @@ export const editClassroom = async (
   }
 };
 
-export const leaveClassroom = async (classroomId: string, userId: string) => {
-  const { classrooms, setClassrooms } = useAppContext();
+export const leaveClassroom = async (
+  classroomId: string,
+  userId: string,
+  classrooms: ClassroomSummary[],
+  setClassrooms: (_: ClassroomSummary[]) => void
+) => {
   try {
     const token = localStorage.getItem("token");
 
