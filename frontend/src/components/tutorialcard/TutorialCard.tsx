@@ -17,6 +17,7 @@ import { fetchRole } from "@/src/fetchHelpers";
 import { formatDate, formatTime } from "@/src/dateHelpers";
 import { usePathname, useRouter } from "next/navigation";
 import TutorialDeleteModal from "./TutorialDeleteModal";
+import TutorialCardMenu from "./TutorialCardMenu";
 
 // A component that displays information for a tutorial
 const TutorialCard: React.FC<{
@@ -25,7 +26,7 @@ const TutorialCard: React.FC<{
 }> = ({ tutorial, totalStudents }) => {
   const [menu, setMenu] = useState<null | HTMLElement>(null);
   const [role, setRole] = useState("");
-  const [deleteOpen, setDeleteOpen] = useState(false);
+
 
   useEffect(() => {
     const fetchUserRole = async () => {
@@ -47,6 +48,13 @@ const TutorialCard: React.FC<{
   const closeMenu = () => {
     setMenu(null);
   };
+
+  console.log(tutorial, totalStudents);
+  // if status == "open" "Opened, no deadline"
+  // if status == "schedule" and open, "Opened, due _"
+  // if status == "schedule" and closed, "Closed, due _"
+  // if status == "closed",  "Opened, no release date/deadline"
+  // num completed
 
   // Routing
   const router = useRouter();
@@ -99,31 +107,13 @@ const TutorialCard: React.FC<{
           </CardContent>
         </CardActionArea>
       </Card>
-      <Menu
-        id="demo-positioned-menu"
-        aria-labelledby="demo-positioned-button"
-        anchorEl={menu}
+      <TutorialCardMenu
+        role={role}
+        tutorial={tutorial}
+        menu={menu}
         open={open}
-        onClose={closeMenu}
-        anchorOrigin={{
-          vertical: "top",
-          horizontal: "left",
-        }}
-        transformOrigin={{
-          vertical: "top",
-          horizontal: "left",
-        }}
-      >
-        {role === "student"
-          ? <MenuItem onClick={() => console.log('clicked review button')}>Review</MenuItem>
-          : <MenuItem onClick={() => setDeleteOpen(true)}>Delete</MenuItem>
-        }
-        <TutorialDeleteModal
-          tutorial={tutorial}
-          open={deleteOpen}
-          closeModal={() => setDeleteOpen(false)}
-        />
-      </Menu>
+        closeMenu={closeMenu}
+      />
     </Box>
   );
 };
