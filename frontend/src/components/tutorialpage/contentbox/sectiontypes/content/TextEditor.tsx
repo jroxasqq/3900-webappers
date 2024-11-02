@@ -6,7 +6,7 @@ import Youtube from "@tiptap/extension-youtube";
 import StarterKit from "@tiptap/starter-kit";
 import Underline from "@tiptap/extension-underline";
 import ImageResize from "tiptap-extension-resize-image";
-import { generateHTML, generateJSON } from "@tiptap/core";
+import { generateHTML } from "@tiptap/core";
 
 import MenuBar from "./MenuBar";
 
@@ -15,7 +15,12 @@ const TextEditor: React.FC<{
   sectionContent: any;
   setSectionContent: Function;
 }> = ({ editable, sectionContent, setSectionContent }) => {
-  const extensions = [StarterKit, Youtube, Underline, ImageResize];
+  const extensions = [
+    StarterKit,
+    Youtube,
+    Underline,
+    ImageResize.configure({ inline: true, allowBase64: true }),
+  ];
 
   const isDefault = (obj: Object) => {
     const defaultContent: Object = {
