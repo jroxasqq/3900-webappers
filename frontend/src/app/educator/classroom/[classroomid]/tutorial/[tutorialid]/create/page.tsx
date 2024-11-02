@@ -6,7 +6,7 @@ import { Box, Tab, Tabs } from '@mui/material';
 import Navbar from '@/src/components/navbar/Navbar';
 import CreateContentTabPanel from '@/src/components/tutorialpage/CreateContentTabPanel';
 import SettingsTabPanel from '@/src/components/tutorialpage/SettingsTabPanel';
-import AnalyticsTabPanel from '@/src/components/tutorialpage/AnalyticsTabPanel';
+import AnalyticsTabPanel from '@/src/components/tutorialpage/analytics/AnalyticsTabPanel';
 import { Tutorial } from '@/types';
 import { useEffect } from 'react';
 import { fetchTutorial } from '@/src/fetchHelpers';
@@ -48,7 +48,7 @@ const CreateTutorial = ({ params }: { params: { tutorialid: string } }) => {
       ) : (tab == "Settings") ? (
         <SettingsTabPanel tutorial={tutorial} setTutorial={setTutorial} />
       ) : (
-        <AnalyticsTabPanel />
+        <AnalyticsTabPanel tutorialId={params.tutorialid}/>
       )}
     </Box>
   )
