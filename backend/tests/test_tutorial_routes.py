@@ -133,7 +133,7 @@ classroom_data2 = {
 tutorial_data = {
     "title": "Chemistry labs",
     "description": "Tutorial to get you familiar with the chemistry lab environment",
-    "deadline": future_time,
+    "deadline": deadline_upcoming,
     "release_date": current_time,
     "status": "open",
     "visibility": "all"
