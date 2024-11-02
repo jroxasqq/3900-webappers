@@ -1368,5 +1368,106 @@ def get_tutorial_content(tutorial_id, content_id):
 
     return jsonify(content), 200
 
+@app.route('/api/tutorial/<tutorial_id>/duplicate', methods=['POST'])
+def duplicate_tutorial(classroom_id, tutorial_id):
+    db = get_db()
+    classroom_id = request.json.get("classroom_id")
+
+    # Extract and verify the authorization token
+    auth_header = request.headers.get('Authorization')
+    if auth_header:
+        token = auth_header.split(" ")[1]
+    else:
+        return jsonify({"error": "token is missing"}), 401
+
+    payload = verify_token(token, SECRET_KEY)
+    if payload is None:
+        return jsonify({"error": "invalid token"}), 401
+
+    if blacklist.find_one({"token": token}) is not None:
+        return jsonify({"error": "invalid token"}), 401
+    
+    # Fetch the tutorial and classroom
+    tutorial = db.tutorials.find_one({"_id": ObjectId(tutorial_id)})
+    if not tutorial:
+        return jsonify({"error": "Tutorial not found"}), 404
+
+    classroom = db.classrooms.find_one({"_id": ObjectId(classroom_id)})
+    if not classroom:
+        return jsonify({"error": "Classroom not found"}), 404
+    
+    # Modify new tutorial object
+    tutorial.pop("_id", None)
+    tutorial["status"] = "closed"
+    tutorial["has_opened"] = "1970-01-01T00:00:00.000Z"
+    tutorial["deadline"] = "1970-01-01T00:00:00.000Z"
+    tutorial["release_date"] = "1970-01-01T00:00:00.000Z"
+    tutorial["visibility"] = "only educators"
+    tutorial["creator_id"] = payload.get("user_id")
+    tutorial["classroom_id"] = classroom_id
+    tutorial["order"] = []
+
+    # insert new tutorial object 
+    new_tutorial_id = db.tutorials.insert_one(tutorial).inserted_id
+
+    # get content order
+    original_content_order = tutorial.get("order", [])
+    new_content_order = []
+
+    # iterate through content and make duplicate objects 
+    for content_id in original_content_order:
+        content_object = db.content.find_one({"id_": ObjectId(content_id)})
+        content_object.pop("_id", None)
+        content_object["tutorial_id"] = new_tutorial_id
+
+        new_content_id = db.content.insert_one(content_object).inserted_id
+        new_content_order.append(new_content_id)
+
+
+    # update the order of content in new tutorial
+    db.tutorials.update_one(
+        {"_id": ObjectId(new_tutorial_id)}, 
+        {"$set": {"order": new_content_order}}
+    )
+
+    # iterate through new content objects and update their pathways with new ids
+    for content_id in new_content_order:
+        content  = db.content.find_one({"_id": ObjectId(content_id)})
+        adaptive_type = content["adaptive_pathway"]["type"]
+
+        if adaptive_type == "none":
+            on_next_id = content["adaptive_pathway"]["on_next"]
+            if on_next_id == "End": continue
+
+            index = original_content_order.index(on_next_id)
+            update = {"$set": {"adpative_pathway.on_next": new_content_order[index]}}
+            db.content.update_one({"_id": ObjectId(content_id)}, update)
+
+        elif adaptive_type == "correct and incorrect":
+            on_incorrect_id = content["adaptive_pathway"]["on_incorrect"]
+            on_correct_id = content["adaptive_pathway"]["on_correct"]
+            if on_correct_id != "End":
+                index = original_content_order.index(on_correct_id)
+                update_correct = {"$set": {"adpative_pathway.on_correct": new_content_order[index]}}
+                db.content.update_one({"_id": ObjectId(content_id)}, update_correct)
+            if on_incorrect_id != "End":
+                index = original_content_order.index(on_incorrect_id)
+                update_incorrect = {"$set": {"adaptive_pathway.on_incorrect": new_content_order[index]}}
+                db.content.update_one({"_id": ObjectId(content_id)}, update_incorrect)
+
+        elif adaptive_type == "individual answers":
+            pathways = content["adaptive_pathway"]["pathways"]
+            for option, next_content_id in pathways.items():
+                if next_content_id is not None and next_content_id != "End":
+                    index = original_content_order.index(next_content_id)
+                    update_pathway = {"$set": {f"adaptive_pathway.pathways.{option}": new_content_order[index]}}
+                    db.content.update_one({"_id": ObjectId(content_id)}, update_pathway)
+    
+
+    return jsonify({
+        "tutorial_id": str(new_tutorial_id),
+        "message": "tutorial copied successfully"
+    }), 200
+
 if __name__ == "__main__":
     app.run(port=4000, debug=True)
