@@ -1369,7 +1369,7 @@ def get_tutorial_content(tutorial_id, content_id):
     return jsonify(content), 200
 
 @app.route('/api/tutorial/<tutorial_id>/duplicate', methods=['POST'])
-def duplicate_tutorial(classroom_id, tutorial_id):
+def duplicate_tutorial(tutorial_id):
     db = get_db()
     classroom_id = request.json.get("classroom_id")
 
@@ -1396,33 +1396,34 @@ def duplicate_tutorial(classroom_id, tutorial_id):
     if not classroom:
         return jsonify({"error": "Classroom not found"}), 404
     
+    # get content order
+    original_content_order = tutorial.get("order", [])
+    new_content_order = []
+    
     # Modify new tutorial object
     tutorial.pop("_id", None)
-    tutorial["status"] = "closed"
-    tutorial["has_opened"] = "1970-01-01T00:00:00.000Z"
-    tutorial["deadline"] = "1970-01-01T00:00:00.000Z"
-    tutorial["release_date"] = "1970-01-01T00:00:00.000Z"
-    tutorial["visibility"] = "only educators"
-    tutorial["creator_id"] = payload.get("user_id")
-    tutorial["classroom_id"] = classroom_id
-    tutorial["order"] = []
+    tutorial.update({
+        "status": "closed",
+        "has_opened": "1970-01-01T00:00:00.000Z",
+        "deadline": "1970-01-01T00:00:00.000Z",
+        "release_date": "1970-01-01T00:00:00.000Z",
+        "visibility": "only educators",
+        "creator_id": payload.get("user_id"),
+        "classroom_id": classroom_id,
+        "order": []
+    })
 
     # insert new tutorial object 
     new_tutorial_id = db.tutorials.insert_one(tutorial).inserted_id
 
-    # get content order
-    original_content_order = tutorial.get("order", [])
-    new_content_order = []
-
     # iterate through content and make duplicate objects 
     for content_id in original_content_order:
-        content_object = db.content.find_one({"id_": ObjectId(content_id)})
+        content_object = db.content.find_one({"_id": ObjectId(content_id)})
         content_object.pop("_id", None)
-        content_object["tutorial_id"] = new_tutorial_id
+        content_object["tutorial_id"] = str(new_tutorial_id)
 
         new_content_id = db.content.insert_one(content_object).inserted_id
-        new_content_order.append(new_content_id)
-
+        new_content_order.append(str(new_content_id))
 
     # update the order of content in new tutorial
     db.tutorials.update_one(
@@ -1440,7 +1441,7 @@ def duplicate_tutorial(classroom_id, tutorial_id):
             if on_next_id == "End": continue
 
             index = original_content_order.index(on_next_id)
-            update = {"$set": {"adpative_pathway.on_next": new_content_order[index]}}
+            update = {"$set": {"adaptive_pathway.on_next": new_content_order[index]}}
             db.content.update_one({"_id": ObjectId(content_id)}, update)
 
         elif adaptive_type == "correct and incorrect":
@@ -1448,7 +1449,7 @@ def duplicate_tutorial(classroom_id, tutorial_id):
             on_correct_id = content["adaptive_pathway"]["on_correct"]
             if on_correct_id != "End":
                 index = original_content_order.index(on_correct_id)
-                update_correct = {"$set": {"adpative_pathway.on_correct": new_content_order[index]}}
+                update_correct = {"$set": {"adaptive_pathway.on_correct": new_content_order[index]}}
                 db.content.update_one({"_id": ObjectId(content_id)}, update_correct)
             if on_incorrect_id != "End":
                 index = original_content_order.index(on_incorrect_id)
@@ -1458,7 +1459,7 @@ def duplicate_tutorial(classroom_id, tutorial_id):
         elif adaptive_type == "individual answers":
             pathways = content["adaptive_pathway"]["pathways"]
             for option, next_content_id in pathways.items():
-                if next_content_id is not None and next_content_id != "End":
+                if next_content_id != "End":
                     index = original_content_order.index(next_content_id)
                     update_pathway = {"$set": {f"adaptive_pathway.pathways.{option}": new_content_order[index]}}
                     db.content.update_one({"_id": ObjectId(content_id)}, update_pathway)
@@ -1467,7 +1468,7 @@ def duplicate_tutorial(classroom_id, tutorial_id):
     return jsonify({
         "tutorial_id": str(new_tutorial_id),
         "message": "tutorial copied successfully"
-    }), 200
+    }), 201
 
 if __name__ == "__main__":
     app.run(port=4000, debug=True)
