@@ -754,7 +754,7 @@ def get_classroom_tutorials(classroom_id):
         return jsonify({"error": "Classroom not found"}), 404
 
     is_educator = payload.get("user_id") in classroom.get("educators")
-    current_time = datetime.now(timezone.utc)
+    current_time = datetime.now(timezone.utc).replace(tzinfo=timezone.utc)
     tutorials = db.tutorials.find({"classroom_id": classroom_id})
     tutorial_list = []
 
@@ -780,8 +780,8 @@ def get_classroom_tutorials(classroom_id):
         # determine status of tutorial 
         status = "closed"
         if tutorial.get("status") == "scheduled":
-            release_date = datetime.fromisoformat(tutorial.get("release_date").replace("Z", "+00:00"))
-            deadline = datetime.fromisoformat(tutorial.get("deadline").replace("Z", "+00:00"))
+            release_date = datetime.strptime(tutorial.get("release_date"), "%a, %d %b %Y %H:%M:%S %Z").replace(tzinfo=timezone.utc)
+            deadline = datetime.strptime(tutorial.get("deadline"), "%a, %d %b %Y %H:%M:%S %Z").replace(tzinfo=timezone.utc)
             if release_date <= current_time < deadline:
                 status = "open"
         else:
@@ -795,9 +795,11 @@ def get_classroom_tutorials(classroom_id):
 
 
         progress_state = progress_document["state"] if progress_document else "not_started"
-        current_content = progress_document["content_id"] if progress_state == "in_progress" else tutorial.get("order", [None])[0]
 
-
+        if progress_state == "in_progress":
+             current_content = progress_document["content_id"]
+        else:
+            current_content = tutorial.get("order")[0] if tutorial.get("order") else None
 
         tutorial_list.append({
             "tutorial_id": str(tutorial['_id']),
