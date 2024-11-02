@@ -1,10 +1,9 @@
 import { SectionHotspot } from "@/types";
-import { Box, Button, Input, TextField, Typography } from "@mui/material"
-import React, { createRef, useEffect, useRef } from "react";
+import { Box, Button, Input, Typography } from "@mui/material"
+import React, { useEffect, useRef } from "react";
 import { useState } from "react";
-import ImageMapper, { CustomArea, Map, MapAreas } from 'react-img-mapper';
-
-const markerWidth = 10;
+import ImageMapper, { Map } from 'react-img-mapper';
+import { v4 as uuidv4 } from 'uuid';
 
 const HotSpotSection: React.FC<{
   sectionContent: SectionHotspot,
@@ -19,7 +18,7 @@ const HotSpotSection: React.FC<{
       areas:
       [
         {
-          "id": "answer",
+          "id": uuidv4(),
           "shape": "poly",
           "preFillColor": "#ea0b3ccc",
           "strokeColor": "#ea0b3c",
@@ -77,67 +76,98 @@ const HotSpotSection: React.FC<{
     };
   }, [containerRef, width, height, img.src, imageURL]);
 
-  // add a point to the answer area
+  const [selected, setSelected] = useState<string|null>(null);
+
+  const getSelected = () => {
+    return map.areas.find(a => a.id === selected);
+  }
+
+  const addRegion = () => {
+    const newRegion = {
+      "id": uuidv4(),
+      "shape": "poly",
+      "preFillColor": "#ea0b3ccc",
+      "strokeColor": "#ea0b3c",
+      "coords": [],
+    }
+    map.areas.push(newRegion);
+    setMap({...map});
+    setSelected(newRegion.id);
+  }
+
+  // add a point to the selected region
   const addCoord = (e: React.MouseEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-      map.areas[0].coords = map.areas[0].coords.concat([
+    const region = getSelected();
+    if (region) {
+      region.coords = region.coords.concat([
         (e.clientX - rect.left)/rect.width * img.width,
         (e.clientY - rect.top)/rect.height * img.height
       ]);
       setMap({...map});
+    }
   }
 
-  // clear answer area
-  const clearArea = () => {
-    if (map) {
-      map.areas[0].coords = [];
+  // delete region
+  const deleteRegion = () => {
+    const region = getSelected();
+    if (map && region) {
+      region.coords = [];
       setMap({...map});
     }
   }
 
-    return (
-      <>
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-          <Input
-            sx={{
-              width: '100%',
-              fontSize: '1em',
-            }}
-            placeholder='Type the question here'
-            value={question}
-            onChange={(e) => setQuestion(e.target.value)}
-          />
-          <Input
-            sx={{
-              width: '100%',
-              fontSize: '1em',
-            }}
-            placeholder="ImageURL"
-            value={imageURL}
-            onChange={(e) => setImageURL(e.target.value)}
-          />
+
+
+
+  function setAnswer(event: React.MouseEvent<HTMLButtonElement>): void {
+    throw new Error("Function not implemented.");
+  }
+
+  return (
+    <>
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+        <Input
+          sx={{
+            width: '100%',
+            fontSize: '1em',
+          }}
+          placeholder='Type the question here'
+          value={question}
+          onChange={(e) => setQuestion(e.target.value)}
+        />
+        <Input
+          sx={{
+            width: '100%',
+            fontSize: '1em',
+          }}
+          placeholder="ImageURL"
+          value={imageURL}
+          onChange={(e) => setImageURL(e.target.value)}
+        />
+        </Box>
+      {imageError && <Typography color='error'>Please enter a valid image address</Typography>}
+      {(imageURL && !imageError) &&
+        <>
+          <Typography variant="h6">Click to add points to the answer area.</Typography>
+          <Button onClick={addRegion}>Add Region</Button>
+          <Button onClick={setAnswer}>Set as answer</Button>
+          <Button onClick={deleteRegion}>Delete Region</Button>
+          <Box ref={containerRef} style={{ width: '100%', minWidth: 500, height: height, maxHeight: '60vh' }}>
+            <ImageMapper
+              src={imageURL}
+              map={map}
+              responsive={true}
+              parentWidth={width}
+              rerenderProps={['map']}
+              onImageClick={addCoord}
+              onClick={(a) => setSelected(a.id ?? null)}
+              active={false}
+            />
           </Box>
-        {imageError && <Typography color='error'>Please enter a valid image address</Typography>}
-        {(imageURL && !imageError) &&
-          <>
-            <Button onClick={clearArea}>Clear Area</Button>
-            <Typography variant="h6">Click to add points to the answer area.</Typography>
-            <Box ref={containerRef} style={{ width: '100%', minWidth: 500, height: height, maxHeight: '60vh' }}>
-              <ImageMapper
-                src={imageURL}
-                map={map}
-                responsive={true}
-                parentWidth={width}
-                rerenderProps={['map']}
-                onImageClick={addCoord}
-                active={false}
-              />
-            </Box>
-          </>
-        }
-      </>
-        
-      // </>
+        </>
+      }
+    </>
     )
   }
 
