@@ -75,6 +75,15 @@ export type User = {
   _id: string;
 };
 
+export type UserStats = {
+  name: string;
+  zid: string;
+  id: string;
+  progress_status: string;
+  score: string;
+  time: string;
+};
+
 export type SectionMultipleChoice = {
   question: string;
   options: string[];
