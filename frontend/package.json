@@ -33,7 +33,8 @@
     "react": "^18",
     "react-dom": "^18",
     "react-img-mapper": "^1.5.1",
-    "tiptap-extension-resize-image": "^1.1.9"
+    "tiptap-extension-resize-image": "^1.1.9",
+    "uuid": "^11.0.2"
   },
   "devDependencies": {
     "@types/node": "^20",
