@@ -1,42 +1,208 @@
-
-
+import { Dayjs } from "dayjs";
+import { Map } from "react-img-mapper";
 
 export type ClassroomSummary = {
-    classroom_id: string,
-    code: string,
-    name: string,
-    term: string,
-    colour: string,
-    archived: boolean,
-}
+  classroom_id: string;
+  code: string;
+  name: string;
+  term: string;
+  colour: string;
+  archived: boolean;
+};
 
 export type Classroom = {
-    _id: string,
-    educators: string[],
-    course_code: string,
-    name: string,
-    term: string,
-    instructor_code: string,
-    join_code: string,
-    tutorials: string[],
-    students: string[],
-    colour: string,
-    archived: boolean,
-}
+  _id: string;
+  educators: string[];
+  course_code: string;
+  name: string;
+  term: string;
+  instructor_code: string;
+  join_code: string;
+  tutorials: string[];
+  students: string[];
+  colour: string;
+  archived: boolean;
+};
+
+export type Question = "multiple choice" | "drag and drop" | "hotspot";
+
+export type Order = Question | "content" | "End";
 
 export type TutorialSummary = {
-    //TODO: edit to add deadline and schedule date
-    _id: string,
-    name: string,
-    status: string,
-    submissions: number[],
-    colour: string,
-}
+  tutorial_id: string;
+  title: string;
+  status: string;
+  submissions: number[];
+  colour: string;
+  deadline: Dayjs;
+  release_date: Dayjs;
+  visibility: string;
+  has_opened: Dayjs;
+};
+
+export type TutorialRequest = {
+  title: string;
+  description: string;
+  deadline: Dayjs;
+  release_date: Dayjs;
+  status: string;
+  colour: string;
+  visibility: string;
+  order: string[];
+  has_opened: Dayjs;
+};
+
+export type Tutorial = {
+  _id: string;
+  title: string;
+  description: string;
+  deadline: Dayjs;
+  release_date: Dayjs;
+  status: string;
+  colour: string;
+  visibility: string;
+  creator_id: string;
+  classroom_id: string;
+  order: Order[];
+  has_opened: Dayjs;
+};
 
 export type User = {
-    email: string,
-    name: string,
-    role: string,
-    z_id: string,
-    _id: string,
-}
+  email: string;
+  name: string;
+  role: string;
+  z_id: string;
+  _id: string;
+};
+
+export type UserStats = {
+  name: string;
+  zid: string;
+  id: string;
+  progress_status: string;
+  score: string;
+  time: string;
+};
+
+export type SectionMultipleChoice = {
+  question: string;
+  options: string[];
+  correct_answer: string;
+};
+
+export type SectionContent = {
+  content: Object[];
+};
+
+export type SectionDragAndDrop = {}; // NOT IMPLEMENTED.
+
+export type SectionHotspot = {
+  question: string;
+  image_url: string;
+  map: Map;
+};
+
+export type SectionContentTypes =
+  | SectionMultipleChoice
+  | SectionContent
+  | SectionDragAndDrop
+  | SectionHotspot;
+
+export type AdaptiveDataNone = {
+  type: string;
+  on_next: string;
+};
+
+export type AdaptiveDataCorrectIncorrect = {
+  type: string;
+  on_correct: string;
+  on_incorrect: string;
+  attempts: number;
+};
+
+export type AdaptiveDataIndividualAnswers = {
+  type: string;
+  pathways: {
+    [option: string]: string;
+  };
+  attempts: number;
+};
+
+export type AdaptiveData =
+  | AdaptiveDataNone
+  | AdaptiveDataCorrectIncorrect
+  | AdaptiveDataIndividualAnswers;
+
+export type SectionsData = {
+  [contentId: string]: sectionData;
+};
+
+export type sectionData = {
+  sectionTitle: string;
+  sectionType: string;
+  sectionContent: SectionContentTypes;
+  adaptiveData: AdaptiveData;
+};
+
+export type TutorialContent = {
+  _id: string;
+  tutorial_id: string;
+  type: string;
+  title: string;
+  question?: string; // question sections
+  options?: string[]; // multiple choice section
+  correct_answer?: string; // multiple choice section
+  content?: Object[]; // content section
+  map?: Object;
+  image_url?: string;
+  adaptive_pathway: AdaptiveData;
+};
+
+export type SectionType = Content | MCQ;
+
+export type Content = {
+  _id: string;
+  tutorial_id: string;
+  type: string;
+  title: string;
+  content: object[];
+  adaptive_pathway: AdaptiveData;
+};
+
+export type MCQ = {
+  _id: string;
+  tutorial_id: string;
+  type: string;
+  title: string;
+  question: string;
+  options: string[];
+  correct_answer: string;
+  adaptive_pathway: AdaptiveData;
+};
+
+export type Hotspot = {
+  _id: string;
+  tutorial_id: string;
+  type: string;
+  title: string;
+  question: string;
+  image_url: string;
+  map: Map;
+  adaptive_pathway: AdaptiveData;
+};
+
+export type AnswerRequestType = ContentRequest | MCQRequest;
+
+export type ContentRequest = object;
+
+export type MCQRequest = {
+  time_taken: number;
+  response: string;
+  attempt: number;
+};
+
+export type HotspotRequest = {
+  time_taken: number;
+  correct: boolean;
+  attempt: number;
+};

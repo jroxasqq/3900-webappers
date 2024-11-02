@@ -1,8 +1,7 @@
-import { useAppContext } from "@/src/context";
 import { ClassroomSummary } from "@/types";
 import { Box, Button, Modal, Typography } from "@mui/material";
-import axios from "axios";
-import config from '@/src/config.json';
+import { editClassroom } from "@/src/fetchHelpers";
+import { useAppContext } from "@/src/context";
 
 const style = {
   position: 'absolute' as 'absolute',
@@ -22,24 +21,8 @@ const ClassroomArchiveModal: React.FC<{
   closeModal: () => void,
 }> = ({ classroom, open, closeModal }) => {
   const { classrooms, setClassrooms } = useAppContext();
-
   const archiveClassroom = async () => {
-    try {
-      const token = localStorage.getItem('token');
-
-      await axios.put(`${config.BASE_URL}/api/classroom/${classroom.classroom_id}`, {
-        archived: true,
-      }, {
-        headers: { Authorization: `Bearer ${token}`}
-      });
-
-      // Update classroom context.
-      classroom.archived = true;
-      setClassrooms([...classrooms]);
-
-    } catch (error) {
-      console.log(error);
-    }
+    editClassroom(classroom.classroom_id, { archived: true }, classroom, classrooms, setClassrooms);
     closeModal();
   }
 
@@ -85,4 +68,4 @@ const ClassroomArchiveModal: React.FC<{
   )
 }
 
-export default ClassroomArchiveModal
+export default ClassroomArchiveModal;

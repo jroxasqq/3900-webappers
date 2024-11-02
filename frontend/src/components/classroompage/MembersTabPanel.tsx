@@ -7,6 +7,7 @@ import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import config from "@/src/config.json";
+import { fetchRole } from "@/src/fetchHelpers";
 
 // A tab panel that displays classroom join codes and members
 const MembersTabPanel: React.FC<{
@@ -18,20 +19,7 @@ const MembersTabPanel: React.FC<{
   const [showInstructorCode, setShowInstructorCode] = useState<boolean>(false);
 
   useEffect(() => {
-    const fetchRole = async () => {
-      try {
-        const token = localStorage.getItem("token");
-        const userId = localStorage.getItem("userId");
-
-        const res = await axios.get(`${config.BASE_URL}/api/user/${userId}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        setRole(res.data.role);
-      } catch (error) {
-        console.log(error);
-      }
-    };
-    fetchRole();
+    fetchRole(setRole);
   }, []);
 
   const fetchUser = (userId: string) => {
@@ -63,15 +51,13 @@ const MembersTabPanel: React.FC<{
     try {
       const token = localStorage.getItem("token");
 
-      const res = await axios.delete(
+      await axios.delete(
         `${config.BASE_URL}/api/classrooms/remove_users/${classroom._id}`,
         {
           headers: { Authorization: `Bearer ${token}` },
           data: { user_ids: [userId] },
         }
       );
-
-      console.log(res);
 
       // Update members state.
       setInstructors(instructors.filter((x) => x._id !== userId));

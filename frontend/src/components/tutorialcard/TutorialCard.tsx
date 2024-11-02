@@ -1,80 +1,121 @@
-import React, { useState } from 'react'
-import { Box, Card, CardActionArea, CardContent, CardHeader, IconButton, Menu, MenuItem, Typography } from '@mui/material'
-import MoreVertIcon from '@mui/icons-material/MoreVert'
+import React, { useEffect, useState } from "react";
+import {
+  Box,
+  Card,
+  CardActionArea,
+  CardContent,
+  CardHeader,
+  IconButton,
+  Menu,
+  MenuItem,
+  Typography,
+} from "@mui/material";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
 
-import { TutorialSummary } from '@/types'
+import { TutorialSummary } from "@/types";
+import { fetchRole } from "@/src/fetchHelpers";
+import { formatDate, formatTime } from "@/src/dateHelpers";
+import { usePathname, useRouter } from "next/navigation";
+import TutorialDeleteModal from "./TutorialDeleteModal";
+import TutorialCardMenu from "./TutorialCardMenu";
 
 // A component that displays information for a tutorial
-const TutorialCard : React.FC<{
-    tutorial: TutorialSummary;
-    totalStudents: number,
+const TutorialCard: React.FC<{
+  tutorial: TutorialSummary;
+  totalStudents: number;
 }> = ({ tutorial, totalStudents }) => {
   const [menu, setMenu] = useState<null | HTMLElement>(null);
+  const [role, setRole] = useState("");
+
+
+  useEffect(() => {
+    const fetchUserRole = async () => {
+      try {
+        await fetchRole(setRole);
+      } catch (error) {
+        console.error("Error fetching role:", error);
+      }
+    };
+
+    fetchUserRole();
+  }, []);
+
   const open = Boolean(menu);
   const openMenu = (event: React.MouseEvent<HTMLElement>) => {
+    event.stopPropagation();
     setMenu(event.currentTarget);
   };
   const closeMenu = () => {
     setMenu(null);
   };
 
-  const deleteTutorial = () => {
-    // TODO: make api call
-  }
+  // console.log(tutorial, totalStudents);
+  // if status == "open" "Opened, no deadline"
+  // if status == "schedule" and open, "Opened, due _"
+  // if status == "schedule" and closed, "Closed, due _"
+  // if status == "closed",  "Opened, no release date/deadline"
+  // num completed
 
-  // TODO: get user from local storage to see if they are a student, if they are, change menu accordingly
+  // Routing
+  const router = useRouter();
+  const pathname = usePathname();
 
   return (
     <Box>
       <Card
-        sx={{ marginLeft: 1, marginBottom: 1, width: '23vw' }}
+        onClick={() => {
+          if (role === "educator") {
+            router.push(`${pathname}/tutorial/${tutorial.tutorial_id}/create`);
+          } else {
+            router.push(`${pathname}/tutorial/${tutorial.tutorial_id}`);
+          }
+        }}
+        sx={{ marginLeft: 1, marginBottom: 1, width: "23vw" }}
       >
         <CardHeader
           action={
-          <IconButton aria-label="settings" onClick={openMenu}>
-              <MoreVertIcon style={{ color: 'white' }}/>
-          </IconButton>
+            <IconButton aria-label="settings" onClick={openMenu}>
+              <MoreVertIcon style={{ color: "white" }} />
+            </IconButton>
           }
           sx={{
-              backgroundColor: `${tutorial.colour}`,
-              height: 120
+            backgroundColor: `${tutorial.colour}`,
+            height: 120,
           }}
         />
         <CardActionArea>
-          <Box sx={{ width: '40vw', height: '130'}}>
-          </Box>
+          <Box sx={{ width: "40vw", height: "130" }}></Box>
           <CardContent>
-            <Typography variant='subtitle1' component='div'>
-              {tutorial.name}
+            <Typography variant="subtitle1" component="div">
+              {tutorial.title}
             </Typography>
-            <Typography variant='subtitle2' component='div'>
+            <Typography variant="subtitle2" component="div">
               {tutorial.status}
             </Typography>
-            <Typography variant='subtitle2' component='div'>
-              {tutorial.submissions.length}/{totalStudents} submitted
-            </Typography>
+            {role === "student" &&
+              <Typography variant="subtitle2" component="div">
+                Due: {formatDate(tutorial.deadline)},{" "}
+                {formatTime(tutorial.deadline)}
+              </Typography>
+            }
+            {role === "educator" &&
+              <Typography variant="subtitle2" component="div">
+                # submitted (not implemented yet)
+                {/* {tutorial.submissions.length}/{totalStudents} submitted */}
+              </Typography>
+            }
           </CardContent>
         </CardActionArea>
       </Card>
-      <Menu
-        id="demo-positioned-menu"
-        aria-labelledby="demo-positioned-button"
-        anchorEl={menu}
+      <TutorialCardMenu
+        role={role}
+        tutorial={tutorial}
+        menu={menu}
         open={open}
-        onClose={closeMenu}
-        anchorOrigin={{
-          vertical: 'top',
-          horizontal: 'left',
-        }}
-        transformOrigin={{
-          vertical: 'top',
-          horizontal: 'left',
-        }}
-      >
-        <MenuItem onClick={deleteTutorial}>Delete</MenuItem>
-      </Menu>
+        closeMenu={closeMenu}
+      />
     </Box>
-  )
-}
+  );
+};
 
-export default TutorialCard
+export default TutorialCard;

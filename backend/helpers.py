@@ -54,3 +54,20 @@ def verify_token(token, secret_key):
 def generate_join_code():
     characters = string.ascii_uppercase + string.digits
     return ''.join(random.choices(characters, k=6))
+
+def replace_id(obj, target_id):
+    if obj.get("type") == "individual answers":
+        for key, value in obj.get("pathways").items():
+            if value == target_id:
+                obj["pathways"][key] = None
+    elif obj.get("type") == "right and wrong":
+        if obj.get("on_incorrect") == target_id:
+            obj["on_incorrect"] = None
+        elif obj.get("on_correct") == target_id:
+            obj["on_correct"] = None
+    elif obj.get("type") is None:
+        if obj.get("on_next") == target_id:
+            obj["on_next"] = None
+
+
+        

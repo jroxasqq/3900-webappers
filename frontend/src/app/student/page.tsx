@@ -13,29 +13,22 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 
 import React, { useEffect, useState } from "react";
 import ClassroomAddModal from "@/src/components/classroompage/ClassroomAddModal";
-import axios from "axios";
 import { useAppContext } from "@/src/context";
 
-import config from "@/src/config.json";
 import { ClassroomSummary } from "@/types";
+import { fetchClassrooms } from "@/src/fetchHelpers";
 
+/**
+ * Student Dashboard
+ * - displays the different classes a student is enrolled in.
+ * @returns
+ */
 export default function StudentDashboard() {
   const { classrooms, setClassrooms } = useAppContext();
 
+  // Fetch accessible classrooms for display
   useEffect(() => {
-    const fetchClassrooms = async () => {
-      try {
-        const userId = localStorage.getItem("userId");
-
-        const res = await axios.get(
-          `${config.BASE_URL}/api/users/${userId}/classrooms`
-        );
-        setClassrooms(res.data);
-      } catch (error) {
-        console.log(error);
-      }
-    };
-    fetchClassrooms();
+    fetchClassrooms(setClassrooms);
   }, [setClassrooms]);
 
   useEffect(() => {

@@ -5,10 +5,14 @@ import TutorialsTabPanel from "@/src/components/classroompage/TutorialsTabPanel"
 import Navbar from "@/src/components/navbar/Navbar";
 import { Classroom } from "@/types";
 import { Box, Tab, Tabs } from "@mui/material";
-import axios from "axios";
-import config from "@/src/config.json";
 import React, { useEffect, useState } from "react";
+import { fetchClassroom } from "@/src/fetchHelpers";
 
+/**
+ * Student Classroom Page
+ * - Page for specific classroom
+ * - Used to access tutorials created by educators
+ */
 export default function Page({ params }: { params: { classroomid: string } }) {
   const [classroom, setClassroom] = useState<Classroom>({
     _id: "",
@@ -24,23 +28,9 @@ export default function Page({ params }: { params: { classroomid: string } }) {
     archived: false,
   });
 
+  // Fetch classroom obj for classroom specific information rendering
   useEffect(() => {
-    const fetchClassroom = async () => {
-      try {
-        const token = localStorage.getItem("token");
-
-        const res = await axios.get(
-          `${config.BASE_URL}/api/classroom/${params.classroomid}`,
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          }
-        );
-        setClassroom(res.data);
-      } catch (error) {
-        console.log(error);
-      }
-    };
-    fetchClassroom();
+    fetchClassroom(params.classroomid, setClassroom);
   }, [params.classroomid]);
 
   const [tab, setTab] = useState("Tutorials");
