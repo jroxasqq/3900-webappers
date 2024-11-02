@@ -1,5 +1,5 @@
 import { Dayjs } from "dayjs";
-import { Map } from 'react-img-mapper';
+import { Map } from "react-img-mapper";
 
 export type ClassroomSummary = {
   classroom_id: string;
@@ -88,10 +88,11 @@ export type SectionContent = {
 export type SectionDragAndDrop = {}; // NOT IMPLEMENTED.
 
 export type SectionHotspot = {
-  question: string,
-  image_url: string,
-  map: Map
-} 
+  question: string;
+  image_url: string;
+  map: Map;
+  answer_region: string;
+};
 
 export type SectionContentTypes =
   | SectionMultipleChoice
@@ -136,18 +137,19 @@ export type sectionData = {
 };
 
 export type TutorialContent = {
-  _id: string,
-  tutorial_id: string,
-  type: string,
-  title: string,
-  question?: string, // question sections
-  options?: string[], // multiple choice section
-  correct_answer?: string, // multiple choice section
-  content?: Object[], // content section
-  map?: Object,
-  image_url?: string,
-  adaptive_pathway: AdaptiveData,
-}
+  _id: string;
+  tutorial_id: string;
+  type: string;
+  title: string;
+  question?: string; // question sections
+  options?: string[]; // multiple choice section
+  correct_answer?: string; // multiple choice section
+  content?: Object[]; // content section
+  map?: Object;
+  image_url?: string;
+  answer_region?: string;
+  adaptive_pathway: AdaptiveData;
+};
 
 export type SectionType = Content | MCQ;
 
@@ -176,9 +178,9 @@ export type Hotspot = {
   tutorial_id: string;
   type: string;
   title: string;
-  question: string,
-  image_url: string,
-  map: Map
+  question: string;
+  image_url: string;
+  map: Map;
   adaptive_pathway: AdaptiveData;
 };
 
@@ -194,6 +196,6 @@ export type MCQRequest = {
 
 export type HotspotRequest = {
   time_taken: number;
-  correct: boolean;
+  answer: string;
   attempt: number;
 };

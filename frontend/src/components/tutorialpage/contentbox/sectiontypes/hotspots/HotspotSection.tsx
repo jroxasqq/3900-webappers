@@ -1,6 +1,6 @@
 import { SectionHotspot } from "@/types";
 import { Box, Button, Input, Typography } from "@mui/material"
-import React, { useEffect, useRef } from "react";
+import React, { use, useEffect, useRef } from "react";
 import { useState } from "react";
 import ImageMapper, { Map } from 'react-img-mapper';
 import { v4 as uuidv4 } from 'uuid';
@@ -20,7 +20,7 @@ const HotSpotSection: React.FC<{
         {
           "id": uuidv4(),
           "shape": "poly",
-          "preFillColor": "#ea0b3ccc",
+          "preFillColor": "#ea0b3c8c",
           "strokeColor": "#ea0b3c",
           "coords": [],
         },
@@ -29,6 +29,7 @@ const HotSpotSection: React.FC<{
   );
   const [question, setQuestion] = useState(sectionContent.question ?? "");
   const [imageURL, setImageURL] = useState(sectionContent.image_url ?? "");
+  const [answerRegion, setAnswerRegion] = useState(sectionContent.answer_region ?? "");
 
   // load in existing map if it exists
   useEffect(() => {
@@ -40,8 +41,8 @@ const HotSpotSection: React.FC<{
   }, [sectionContent]);
 
   useEffect(() => {
-    setSectionContent({ question, image_url: imageURL, map: {...map} })
-  }, [map, imageURL, question]);
+    setSectionContent({ question, image_url: imageURL, map: {...map}, answer_region: answerRegion})
+  }, [map, imageURL, question, answerRegion]);
 
   // responsive rendering of image mapper
   const containerRef = useRef(null);
@@ -86,7 +87,7 @@ const HotSpotSection: React.FC<{
     const newRegion = {
       "id": uuidv4(),
       "shape": "poly",
-      "preFillColor": "#ea0b3ccc",
+      "preFillColor": "#ea0b3c8c",
       "strokeColor": "#ea0b3c",
       "coords": [],
     }
@@ -94,6 +95,20 @@ const HotSpotSection: React.FC<{
     setMap({...map});
     setSelected(newRegion.id);
   }
+
+  // add black outline to selected region
+  useEffect(() => {
+    for (const area of map.areas) {
+      area.strokeColor = area.preFillColor?.slice(0, -2);
+    }
+    const region = getSelected();
+    if (region) {
+      console.log(map);
+      region.strokeColor = "#000000";
+    }
+
+    setMap({...map})
+  }, [selected]);
 
   // add a point to the selected region
   const addCoord = (e: React.MouseEvent<HTMLElement>) => {
@@ -105,24 +120,33 @@ const HotSpotSection: React.FC<{
         (e.clientY - rect.top)/rect.height * img.height
       ]);
       setMap({...map});
+    } else {
+      setSelected(null);
     }
   }
 
   // delete region
   const deleteRegion = () => {
-    const region = getSelected();
-    if (map && region) {
-      region.coords = [];
+    if (map) {
+      map.areas = map.areas.filter(a => a.id != selected);
       setMap({...map});
+      setSelected(null);
     }
   }
 
-
-
-
-  function setAnswer(event: React.MouseEvent<HTMLButtonElement>): void {
-    throw new Error("Function not implemented.");
-  }
+  // set answer region
+  useEffect(() => {
+    for (const area of map.areas) {
+      area.preFillColor = "#ea0b3c8c";
+      area.strokeColor = "#ea0b3c";
+    }
+    const region = getSelected();
+    if (region) {
+      region.preFillColor = "#56bf768c";
+      region.strokeColor = "#000000";
+    }
+    setMap({...map})
+  }, [answerRegion]);
 
   return (
     <>
@@ -149,10 +173,14 @@ const HotSpotSection: React.FC<{
       {imageError && <Typography color='error'>Please enter a valid image address</Typography>}
       {(imageURL && !imageError) &&
         <>
-          <Typography variant="h6">Click to add points to the answer area.</Typography>
+          <Typography variant="h6">Click to add points to region. The green region is the selected answer.</Typography>
           <Button onClick={addRegion}>Add Region</Button>
-          <Button onClick={setAnswer}>Set as answer</Button>
-          <Button onClick={deleteRegion}>Delete Region</Button>
+          {selected &&
+            <>
+              <Button onClick={() => setAnswerRegion(selected)}>Set as answer</Button>
+              <Button onClick={deleteRegion}>Delete Region</Button>
+            </>
+          }
           <Box ref={containerRef} style={{ width: '100%', minWidth: 500, height: height, maxHeight: '60vh' }}>
             <ImageMapper
               src={imageURL}

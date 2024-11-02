@@ -590,7 +590,7 @@ def insert_response(tutorial_id, content_id):
     if content.get("type") == "multiple choice":
         is_correct = response_data.get("response") == content.get("correct_answer")
     if content.get("type") == "hotspot":
-        is_correct = response_data.get("correct")
+        is_correct = response_data.get("answer") == content.get("answer_region")
     # TODO: Determine for hot spot and drag and drop questions as well 
 
     # Get pathway and determine next question

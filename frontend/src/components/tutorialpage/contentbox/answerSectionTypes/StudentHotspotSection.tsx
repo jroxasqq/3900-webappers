@@ -44,46 +44,46 @@ export const StudentHotspotSection: React.FC<StudentHotspotSectionProps> = ({
     }
   }, [containerRef.current, questionMap, width, height, img.src]);
 
+  console.log(currSection);
   // make answer area transparent
   useEffect(() => {
-    currSection.map.areas[0].preFillColor = "#00000000";
-    currSection.map.areas[0].strokeColor = "#00000000";
+    for (const area of currSection.map.areas) {
+      area.preFillColor = "#00000000";
+      area.strokeColor = "#00000000";
+    }
     setQuestionMap(currSection.map);
   }, []);
 
-  const [markerX, setMarkerX] = useState<number|null>(null);
-  const [markerY, setMarkerY] = useState<number|null>(null);
-  const [correct, setCorrect] = useState<boolean>(false);
-
-  const addMarker = (e: React.MouseEvent<HTMLElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    setMarkerX((e.clientX - rect.left - (MARKER_WIDTH / 2)));
-    setMarkerY((e.clientY - rect.top - (MARKER_WIDTH / 2)));
-  }
-
-  const markIncorrect = (e: React.MouseEvent<HTMLElement>) => {
-    setCorrect(false);
-    addMarker(e);
-  }
+  const [hover, setHover] = useState<string>("");
+  const [answer, setAnswer] = useState<string>("");
 
   // check if the clicked area is th answer area
   const checkAnswer = (area: CustomArea, _: number, e: React.MouseEvent<HTMLElement>) => {
-    if (area.id === currSection.map.areas[0].id) {
-      setCorrect(true);
-    } else {
-      setCorrect(false);
-    }
-    addMarker(e);
+
   }
+
+  useEffect(() => {
+    console.log(hover);
+    for (const area of currSection.map.areas) {
+      area.preFillColor = "#00000000";
+      area.strokeColor = "#00000000";
+    }
+    const answerRegion = currSection.map.areas.find(a => a.id === answer);
+    if (answerRegion) {
+      answerRegion.preFillColor = "#8d5dd78c";
+      answerRegion.strokeColor = "#8d5dd7"
+    }
+    setQuestionMap(currSection.map);
+  }, [answer])
 
   useEffect(() => {
     const responseData: HotspotRequest = {
       time_taken: 0, // TODO: fix
-      correct,
+      answer,
       attempt: 1, // TODO: fix
     };
     setResponseData(responseData);
-  }, [markerX, markerY])
+  }, [answer]);
 
   return (
     <>
@@ -97,18 +97,13 @@ export const StudentHotspotSection: React.FC<StudentHotspotSectionProps> = ({
       {/* Hotspot Image */}
       { questionMap &&
         <Box ref={containerRef} style={{ width: '100%', minWidth: 500, height: height, maxHeight: '60vh', position: 'relative' }}>
-          {(markerX && markerY) &&
-            <Box style={{ width: MARKER_WIDTH, height: MARKER_WIDTH, borderRadius: '50%', backgroundColor: 'red', position: 'absolute', top: markerY, left: markerX, zIndex: 10000}} />
-          }
           <ImageMapper
             src={currSection.image_url}
             map={questionMap}
             responsive={true}
             parentWidth={width}
             rerenderProps={['map']}
-            onImageClick={markIncorrect}
-            onClick={checkAnswer}
-            active={false}
+            onClick={(area) => setAnswer(area.id ?? "")}
           />
         </Box>
       }

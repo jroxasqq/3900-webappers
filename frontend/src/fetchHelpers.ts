@@ -207,6 +207,7 @@ const getSectionContent = (section: TutorialContent) => {
         question: section.question,
         image_url: section.image_url,
         map: section.map,
+        answer_region: section.answer_region,
       };
     case "content":
       return {
