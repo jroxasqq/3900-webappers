@@ -1176,10 +1176,10 @@ class TestSaveProgress():
 
 
         # update progress of each tutorial
-        tute1_progress = {"status": "in_progress"}
+        tute1_progress = {"state": "in_progress"}
         res1 = client.post(f'/api/tutorial/{tute_id1}/content/{tute1_content2}', headers={'Authorization': f'Bearer {token}'},json=tute1_progress)
 
-        tute2_progress = {"status": "complete"}
+        tute2_progress = {"state": "complete"}
         res2 = client.post(f'/api/tutorial/{tute_id2}/content/{tute2_content2}', headers={'Authorization': f'Bearer {token}'},json=tute2_progress)
 
         # test that progress is saved successfully in DB
@@ -1191,13 +1191,13 @@ class TestSaveProgress():
 
         for tute in tutorial_list:
             if tute["tutorial_id"] == tute_id1:
-                assert tute["status"] == "in_progress"
+                assert tute["progress_state"] == "in_progress"
                 assert tute["current_content"] == tute1_content2
             elif tute["tutorial_id"] == tute_id2:
-                assert tute["status"] == "complete"
+                assert tute["progress_state"] == "complete"
                 assert tute["current_content"] == tute2_content1
             elif tute["tutorial_id"] == tute_id3:
-                assert tute["status"] == "not_started"
+                assert tute["progress_state"] == "not_started"
                 assert tute["current_content"] == tute3_content1
 
 

@@ -100,6 +100,7 @@ export type SectionHotspot = {
   question: string;
   image_url: string;
   map: Map;
+  answer_region: string;
 };
 
 export type SectionContentTypes =
@@ -155,6 +156,7 @@ export type TutorialContent = {
   content?: Object[]; // content section
   map?: Object;
   image_url?: string;
+  answer_region?: string;
   adaptive_pathway: AdaptiveData;
 };
 
@@ -203,6 +205,6 @@ export type MCQRequest = {
 
 export type HotspotRequest = {
   time_taken: number;
-  correct: boolean;
+  answer: string;
   attempt: number;
 };

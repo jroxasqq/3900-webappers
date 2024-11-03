@@ -50,10 +50,8 @@ const TutorialCard: React.FC<{
   };
 
   // console.log(tutorial, totalStudents);
-  // if status == "open" "Opened, no deadline"
-  // if status == "schedule" and open, "Opened, due _"
-  // if status == "schedule" and closed, "Closed, due _"
-  // if status == "closed",  "Opened, no release date/deadline"
+  // if status == "open" "Opened, no deadline" or "Opened, due _"
+  // if status == "closed", "Closed, releasing _", "Closed, due _", "Opened, no release date/deadline"
   // num completed
 
   // Routing
