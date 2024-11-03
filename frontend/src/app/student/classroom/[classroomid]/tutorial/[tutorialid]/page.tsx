@@ -7,6 +7,7 @@ import {
   fetchClassroom,
   fetchQuestionContent,
   fetchTutorial,
+  saveProgress,
 } from "@/src/fetchHelpers";
 import { useRouter } from "next/navigation";
 import { Classroom, Order, Tutorial, TutorialContent } from "@/types";
@@ -77,6 +78,14 @@ export default function Page({
 
   useEffect(() => {
     console.log("the order has changed");
+    console.log(order[order.length - 1]);
+    if (order.length !== 0) {
+      saveProgress(
+        params.tutorialid,
+        order[order.length - 1]._id,
+        "in_progress"
+      );
+    }
   }, [order]);
 
   return (

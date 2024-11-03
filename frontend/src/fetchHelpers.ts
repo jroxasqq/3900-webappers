@@ -363,15 +363,16 @@ export const saveProgress = async (
   state: string
 ) => {
   try {
+    const reqBody = { state: state };
     const token = localStorage.getItem("token");
     const res = await axios.post(
-      `${config.BASE_URL}/api/tutorial/${tutorialId}/content/${contentId}}`,
-      state,
+      `${config.BASE_URL}/api/tutorial/${tutorialId}/content/${contentId}`,
+      reqBody,
       {
         headers: { Authorization: `Bearer ${token}` },
       }
     );
-    return res.data;
+    console.log(res.data.message);
   } catch (error) {
     console.log("Error saving progress:", error);
     throw error;
