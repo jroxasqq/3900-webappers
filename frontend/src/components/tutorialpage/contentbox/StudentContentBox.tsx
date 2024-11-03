@@ -1,4 +1,4 @@
-import { Order, TutorialContent } from "@/types";
+import { Content, Hotspot, MCQ, Order, TutorialContent } from "@/types";
 import { Box, Typography } from "@mui/material";
 import React, { useState } from "react";
 import { StudentContentDisplay } from "./StudentContentDisplay";
@@ -76,19 +76,19 @@ const StudentContentBox: React.FC<StudentContentBoxProps> = ({
       >
         {currSection.type === "content" && (
           <StudentContentDisplay
-            sectionContent={currSection.content}
+            sectionContent={currSection.content as Object[]}
             setResponseData={setResponseData}
           />
         )}
         {currSection.type === "multiple choice" && (
           <StudentMCQSection
-            currSection={currSection}
+            currSection={currSection as MCQ}
             setResponseData={setResponseData}
           />
         )}
         {currSection.type === "hotspot" && (
           <StudentHotspotSection
-            currSection={currSection}
+            currSection={currSection as Hotspot}
             setResponseData={setResponseData}
           />
         )}

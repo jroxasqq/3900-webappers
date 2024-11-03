@@ -9,7 +9,7 @@ import { Box } from "@mui/material";
 import { Content } from "@/types";
 
 export const StudentContentDisplay: React.FC<{
-  sectionContent: Content;
+  sectionContent: Object[];
   setResponseData: (responseData: object) => void;
 }> = ({ sectionContent, setResponseData }) => {
   const extensions = [StarterKit, Youtube, Underline, ImageResize];
