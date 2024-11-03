@@ -668,7 +668,7 @@ class TestGetResponse():
             "correct_answer": "A",
             "adaptive_pathway": {
                 "type": None,
-                "max_attempts": 1,
+                "max_attempts": 2,
                 "on_next": None
             }
         }  

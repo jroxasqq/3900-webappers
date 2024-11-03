@@ -614,6 +614,12 @@ def insert_response(tutorial_id, content_id):
     response_data["content_id"] = content_id
     response_data["user_id"] = payload.get("user_id")
     response_data["is_correct"] = is_correct
+    
+    # FOR if we want to increment time taken instead of updating it 
+    # update_query = {
+    #     "$set": {key: response_data[key] for key in response_data if key != "time_taken"},  # Set other fields except time_taken
+    #     "$inc": {"time_taken": response_data.get("time_taken", 0)}  # Increment time_taken
+    # }
 
     # Upsert the response (update if exists, insert if not)
     db.responses.update_one(
@@ -1072,7 +1078,7 @@ def get_response(tutorial_id):
         response = db.responses.find_one({
             "user_id": str(user_id),
             "tutorial_id": str(tutorial_id),
-            "content_id": content_id
+            "content_id": str(content_id)
         })
 
         if response:
@@ -1474,7 +1480,7 @@ def duplicate_tutorial(tutorial_id):
         "message": "tutorial copied successfully"
     }), 201
 
-@app.route('/api/tutorials/<tutorial_id>/responses', methods=['GET'])
+@app.route('/api/data/tutorial/<tutorial_id>/', methods=['GET'])
 def get_tutorial_responses(tutorial_id):
     db = get_db()
     view = request.args.get("view")
@@ -1509,23 +1515,91 @@ def get_tutorial_responses(tutorial_id):
     # Generate aggregate pipeline to query the database
     if view == "summary":
         pipeline = [
-            {"$match": {"tutorial_id": tutorial_id}},
+            {"$match": {"tutorial_id": str(tutorial_id)}},
 
-            {"$group": {
-                "_id": "$content_id",
-                "total_responses": {"$sum": 1},
-                "correct_responses": {"$sum": {"$cond": ["$is_correct", 1, 0]}},
-                "average_time_taken": {"$avg": "$time_taken"}
+            {"$set": {
+                "_id": {"$toString": "$_id"},
             }},
 
+            # Perform a left join with the responses collection to get response details, if available
             {"$lookup": {
-                "from": "content",
-                "localField": "_id",
-                "foreignField": "_id",
-                "as": "content_details"
+                "from": "responses",
+                "localField": "_id",            # content's _id
+                "foreignField": "content_id",    # responses content_id
+                "as": "response_data"
             }},
 
-            {"$unwind": "$content_details"},
+            # Unwind response data, allowing nulls for content without responses
+            {"$unwind": {"path": "$response_data", "preserveNullAndEmptyArrays": True}},
+
+            # Grouping response data
+            {"$group": {
+                "_id": "$_id",
+                "title": {"$first": "$title"},
+                "total_responses": {"$sum": {"$cond": [{"$ifNull": ["$response_data", False]}, 1, 0]}},
+                "correct_responses": {"$sum": {"$cond": [{"$and": ["$response_data.is_correct", {"$ifNull": ["$response_data", False]}]}, 1, 0]}},
+                "average_time_taken": {"$avg": "$response_data.time_taken"}
+            }},
+
+            # Handle missing values for fields when there are no responses
+            {"$set": {
+                "total_responses": {"$ifNull": ["$total_responses", 0]},
+                "correct_responses": {"$ifNull": ["$correct_responses", 0]},
+                "average_time_taken": {"$ifNull": ["$average_time_taken", 0]}
+            }},
+
+            # Calculate percentage of correct responses
+            {"$addFields": {
+                "percentage": {
+                    "$cond": {
+                        "if": {"$eq": ["$total_responses", 0]},
+                        "then": 0,
+                        "else": {"$round": [{"$multiply": [{"$divide": ["$correct_responses", "$total_responses"]}, 100]}, 0]}
+                    }
+                }
+            }},
+
+            # # group by content
+            # {"$group": {
+            #     "_id": "$content_id",
+            #     "total_responses": {"$sum": 1},
+            #     "correct_responses": {"$sum": {"$cond": ["$is_correct", 1, 0]}},
+            #     "average_time_taken": {"$avg": "$time_taken"}
+            # }},
+
+            # Convert _id and tutorial_id to ObjectId types
+            # {"$set": {
+            #     "_id": {"$toObjectId": "$_id"},
+            #     "tutorial_id": {"$toObjectId": "$tutorial_id"}
+            # }},
+
+            # # look up content details
+            # {"$lookup": {
+            #     "from": "content",
+            #     "localField": "_id",
+            #     "foreignField": "_id",
+            #     "as": "content_details"
+            # }},
+
+            # {"$unwind": "$content_details"},
+
+            # lookup the tutorial to get the order array
+            {"$lookup": {
+                "from": "tutorials",
+                "let": {"tutorial_id": {"$toObjectId": tutorial_id}},
+                "pipeline": [
+                    {"$match": {"$expr": {"$eq": ["$_id", "$$tutorial_id"]}}}
+                ],
+                "as": "tutorial_details"
+            }},
+
+            # unwind the tutorial details to access the order field
+            {"$unwind": {"path": "$tutorial_details", "preserveNullAndEmptyArrays": True}},
+
+            # create a field for the index of content_id in the order array
+            {"$addFields": {
+                "order": {"$indexOfArray": ["$tutorial_details.order", {"$toString": "$_id"}]}
+            }},
 
             {"$project": {
                 "_id": 0,
@@ -1533,16 +1607,18 @@ def get_tutorial_responses(tutorial_id):
                 "total_responses": 1,
                 "correct_responses": 1,
                 "average_time_taken": 1,
-                "content_details.name": 1,
-                "content_details.page_order": 1,
-                "content_details.has_adaptive": 1
+                "percentage": 1,
+                "title": 1,
+                "order": 1,                
             }}, 
 
-            {"$sort": {"content_details.page_order": 1}}
+            # sort by order_index
+            {"$sort": {"order": 1}},
         ]
+        res = list(db.content.aggregate(pipeline))
     elif view == "individual":
         pipeline = [
-            {"$match": {"tutorial_id": tutorial_id}},
+            {"$match": {"tutorial_id": str(tutorial_id)}},
 
             {"$group": {
                 "_id": "$user_id",
@@ -1551,6 +1627,12 @@ def get_tutorial_responses(tutorial_id):
                 "total_time_taken": {"$sum": "$time_taken"}
             }},
 
+            # turn user_id int objectId
+            {"$set": {
+                "_id": {"$toObjectId": "$_id"}
+            }},
+
+            # look up user details
             {"$lookup": {
                 "from": "users",
                 "localField": "_id",
@@ -1560,22 +1642,43 @@ def get_tutorial_responses(tutorial_id):
 
             {"$unwind": "$user_details"},
 
+            # Lookup in tutorial_progress to get the "status" field
+            {"$lookup": {
+                "from": "tutorial_progress",
+                "let": {
+                    "user_id": {"$toString": "$_id"}, 
+                    "tutorial_id": str(tutorial_id)
+                },
+                "pipeline": [
+                    {"$match": {"$expr": {"$and": [
+                        {"$eq": ["$user_id", "$$user_id"]},
+                        {"$eq": ["$tutorial_id", "$$tutorial_id"]}
+                    ]}}},
+                    {"$project": {"status": 1, "_id": 0}}
+                ],
+                "as": "tutorial_progress"
+            }},
+
+            {"$unwind": {"path": "$tutorial_progress", "preserveNullAndEmptyArrays": True}},
+
             {"$project": {
                 "_id": 0,
-                "user_id": {"$toString": "_id"},
+                "user_id": {"$toString": "$_id"},
                 "total_responses": 1,
                 "correct_responses": 1,
                 "total_time_taken": 1,
-                "user_details.name": 1,
-                "user_details.z_id": 1,
+                "score": {"$round": [{"$multiply": [{"$divide": ["$correct_responses", "$total_responses"]}, 100]}, 0]}, 
+                "name": "$user_details.name",
+                "z_id": "$user_details.z_id",
+                "status": "$tutorial_progress.status"
             }}, 
 
-            {"$sort": {"user_details.z_id": 1}}
+            {"$sort": {"z_id": 1}}
         ]
+        res = list(db.responses.aggregate(pipeline))
     else:
         return jsonify({"error": "Invalid view parameter"}), 400
 
-    res = list(db.responses.aggregate(pipeline))
     return jsonify(res), 200
 
 if __name__ == "__main__":
