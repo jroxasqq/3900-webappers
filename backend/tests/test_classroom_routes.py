@@ -527,7 +527,6 @@ def test_update_classroom_no_data(client):
     updated_data = {}
     # Put request
     put_response = client.put(f'/api/classroom/{classroom_id}', headers={'Authorization': f'Bearer {token}'},json=updated_data)
-    print(put_response.get_json())
     assert put_response.status_code == 400
     assert put_response.get_json()["error"] == "no data provided"
 

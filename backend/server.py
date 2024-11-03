@@ -1472,7 +1472,6 @@ def duplicate_tutorial(tutorial_id):
             index = original_content_order.index(on_next_id)
             update = {"$set": {"adaptive_pathway.on_next": new_content_order[index]}}
             db.content.update_one({"_id": ObjectId(content_id)}, update)
-
         elif adaptive_type == "correct and incorrect":
             on_incorrect_id = content["adaptive_pathway"]["on_incorrect"]
             on_correct_id = content["adaptive_pathway"]["on_correct"]
