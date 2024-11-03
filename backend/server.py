@@ -6,6 +6,7 @@ from helpers import hash_password, verify_password, generate_secret_key, create_
 from bson import ObjectId
 from collections import defaultdict
 from pprint import pp
+from datetime import datetime, timezone
 import os
 
 
@@ -752,25 +753,53 @@ def get_classroom_tutorials(classroom_id):
     if not classroom:
         return jsonify({"error": "Classroom not found"}), 404
 
+    is_educator = payload.get("user_id") in classroom.get("educators")
+    current_time = datetime.now(timezone.utc).replace(tzinfo=timezone.utc)
     tutorials = db.tutorials.find({"classroom_id": classroom_id})
     tutorial_list = []
-    for tutorial in tutorials:
 
-        # find the progress of the tutorials
+    # iterate over tutorials and add them into list
+    for tutorial in tutorials:
+        # skip non-educators for unopened tutorials
+        has_opened = tutorial.get("has_opened") != "1970-01-01T00:00:00.000Z"
+        if not has_opened and not is_educator:
+            continue
+        
+        
+        # if has_opened == False:
+        #     if tutorial["visibility"] == "only me":
+        #         if tutorial["creator_id"] == user_id:
+        #             tutorial_list.append(tutorial)
+        #     elif tutorial["visibility"] == "only educators":
+        #         if user_id in classroom.get("educators"):
+        #             tutorial_list.append(tutorial)
+        #     elif tutorial["visibility"] == "all class members":
+        #         tutorial_list.append(tutorial)
+
+            
+        # determine status of tutorial 
+        status = "closed"
+        if tutorial.get("status") == "scheduled":
+            release_date = datetime.strptime(tutorial.get("release_date"), "%a, %d %b %Y %H:%M:%S %Z").replace(tzinfo=timezone.utc)
+            deadline = datetime.strptime(tutorial.get("deadline"), "%a, %d %b %Y %H:%M:%S %Z").replace(tzinfo=timezone.utc)
+            if release_date <= current_time < deadline:
+                status = "open"
+        else:
+            status = tutorial.get("status")
+
+        # Determine progress and current content of tutorial
         progress_document = db.tutorial_progress.find_one({
             "user_id": payload.get("user_id"),
             "tutorial_id": str(tutorial['_id'])
         })
 
-        status = "not_started"
-        current_content = tutorial.get("order")[0] if tutorial.get("order") else None
 
-        if progress_document:
-            status = progress_document["status"]
-            if status == "in_progress":
-                current_content = progress_document["content_id"]
+        progress_state = progress_document["state"] if progress_document else "not_started"
 
-
+        if progress_state == "in_progress":
+             current_content = progress_document["content_id"]
+        else:
+            current_content = tutorial.get("order")[0] if tutorial.get("order") else None
 
         tutorial_list.append({
             "tutorial_id": str(tutorial['_id']),
@@ -778,10 +807,10 @@ def get_classroom_tutorials(classroom_id):
             "description": tutorial['description'],
             "deadline": tutorial['deadline'],
             "release_date": tutorial['release_date'],
-            "status": tutorial.get('status'),
+            "status": status,
             "visibility": tutorial.get('visibility'),
             "colour": tutorial.get('colour'),
-            "status": status,
+            "progress_state": progress_state,
             "current_content": current_content
         })
 
@@ -1294,11 +1323,11 @@ def save_progresss(tutorial_id, content_id):
     content = db.content.find_one({"_id": content_id})
     if not content: return jsonify({"error": "Content not valid"}), 404
 
-    # Ensure valid status value
-    valid_statuses = {"in_progress", "complete"}
-    status = progress_data.get("status")
-    if status not in valid_statuses:
-        return jsonify({"error": "Invalid status"}), 400
+    # Ensure valid state value
+    valid_states = {"in_progress", "complete"}
+    state = progress_data.get("state")
+    if state not in valid_states:
+        return jsonify({"error": "Invalid state"}), 400
 
     # insert into database or update if already exists
     db.tutorial_progress.update_one(
@@ -1308,7 +1337,7 @@ def save_progresss(tutorial_id, content_id):
             "content_id": str(content_id)
         },
         {
-            "$set": {"status": status}
+            "$set": {"state": state}
         },
         upsert=True
     )
