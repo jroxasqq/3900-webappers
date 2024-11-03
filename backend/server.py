@@ -776,14 +776,17 @@ def get_classroom_tutorials(classroom_id):
         #     elif tutorial["visibility"] == "all class members":
         #         tutorial_list.append(tutorial)
 
-            
+        print(tutorial)
         # determine status of tutorial 
         status = "closed"
-        if tutorial.get("status") == "scheduled":
-            release_date = datetime.strptime(tutorial.get("release_date"), "%a, %d %b %Y %H:%M:%S %Z").replace(tzinfo=timezone.utc)
-            deadline = datetime.strptime(tutorial.get("deadline"), "%a, %d %b %Y %H:%M:%S %Z").replace(tzinfo=timezone.utc)
-            if release_date <= current_time < deadline:
-                status = "open"
+        if tutorial.get("status") == "scheduled" or tutorial.get("status") == "schedule":
+            release_date = datetime.strptime(tutorial.get("release_date"), "%Y-%m-%dT%H:%M:%S.%fZ").replace(tzinfo=timezone.utc)
+            deadline = datetime.strptime(tutorial.get("deadline"), "%Y-%m-%dT%H:%M:%S.%fZ") .replace(tzinfo=timezone.utc)
+            if release_date <= current_time:
+                # Update the classroom in the database
+                db.tutorials.update_one({"_id": tutorial.get("_id")}, {"$set": { "has_opened": tutorial.get("release_date") }})
+                if current_time < deadline:
+                    status = "open"
         else:
             status = tutorial.get("status")
 

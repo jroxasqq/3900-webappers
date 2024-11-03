@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import {
+  Avatar,
   Box,
   Card,
   CardActionArea,
@@ -18,6 +19,8 @@ import { formatDate, formatTime } from "@/src/dateHelpers";
 import { usePathname, useRouter } from "next/navigation";
 import TutorialDeleteModal from "./TutorialDeleteModal";
 import TutorialCardMenu from "./TutorialCardMenu";
+import dayjs from "dayjs";
+import ProgressStatusIcon from "./ProgressStatusIcon";
 
 // A component that displays information for a tutorial
 const TutorialCard: React.FC<{
@@ -26,7 +29,6 @@ const TutorialCard: React.FC<{
 }> = ({ tutorial, totalStudents }) => {
   const [menu, setMenu] = useState<null | HTMLElement>(null);
   const [role, setRole] = useState("");
-
 
   useEffect(() => {
     const fetchUserRole = async () => {
@@ -49,10 +51,43 @@ const TutorialCard: React.FC<{
     setMenu(null);
   };
 
-  // console.log(tutorial, totalStudents);
-  // if status == "open" "Opened, no deadline" or "Opened, due _"
-  // if status == "closed", "Closed, releasing _", "Closed, due _", "Opened, no release date/deadline"
-  // num completed
+  const capitalise = (str: string) => {
+    return String(str).charAt(0).toUpperCase() + String(str).slice(1);
+  }
+
+  console.log(tutorial);
+
+  // format progress status
+  const formatProgress= (progressString: string) => {
+    // turns underscore to space
+    const str = progressString.split('_').join(' ');
+    // capitalise first letter
+    return capitalise(str);
+  }
+
+  // format tutorial status
+  const formatStatus= () => {
+    let statusString = capitalise(tutorial.status) + ", ";
+    const release = dayjs(tutorial.release_date);
+    const deadline = dayjs(tutorial.deadline);
+
+    if (tutorial.status === "open") {
+      if (deadline.isSame(dayjs(0))) {
+        statusString += "no deadline";
+      } else {
+        statusString += `due ${formatDate(deadline)} ${formatTime(deadline)}`;
+      }
+    } else if (tutorial.status === "closed") {
+      if (deadline.isSame(dayjs(0))) {
+        statusString += "no release date or deadline";
+      } else if (release.isAfter(dayjs())) {
+        statusString += `releasing ${formatDate(release)} ${formatTime(release)}`;
+      } else {
+        statusString += `due ${formatDate(deadline)} ${formatTime(deadline)}`;
+      }
+    }
+    return statusString;
+  }
 
   // Routing
   const router = useRouter();
@@ -65,13 +100,20 @@ const TutorialCard: React.FC<{
           if (role === "educator") {
             router.push(`${pathname}/tutorial/${tutorial.tutorial_id}/create`);
           } else {
+            if (tutorial.status === "closed" || tutorial.progress_state === "complete") {
+              // TO DO: add push to review route
+            }
             router.push(`${pathname}/tutorial/${tutorial.tutorial_id}`);
           }
         }}
-        sx={{ marginLeft: 1, marginBottom: 1, width: "23vw" }}
+        sx={{ marginLeft: 1, marginBottom: 1, width: "23vw", position: 'relative' }}
+        className="card"
       >
+        { role === "student" &&
+          <ProgressStatusIcon progressStatus={tutorial.progress_state} />
+        }
         <CardHeader
-          action={
+          action={ role === 'educator' &&
             <IconButton aria-label="settings" onClick={openMenu}>
               <MoreVertIcon style={{ color: "white" }} />
             </IconButton>
@@ -88,20 +130,15 @@ const TutorialCard: React.FC<{
               {tutorial.title}
             </Typography>
             <Typography variant="subtitle2" component="div">
-              {tutorial.status}
+              {role === 'educator'
+                // TO DO: ass number completed
+                ? `/${totalStudents} completed`
+                : formatProgress(tutorial.progress_state)
+              }
             </Typography>
-            {role === "student" &&
-              <Typography variant="subtitle2" component="div">
-                Due: {formatDate(tutorial.deadline)},{" "}
-                {formatTime(tutorial.deadline)}
-              </Typography>
-            }
-            {role === "educator" &&
-              <Typography variant="subtitle2" component="div">
-                # submitted (not implemented yet)
-                {/* {tutorial.submissions.length}/{totalStudents} submitted */}
-              </Typography>
-            }
+            <Typography variant="subtitle2" component="div">
+              {formatStatus()}
+            </Typography>
           </CardContent>
         </CardActionArea>
       </Card>
