@@ -28,6 +28,7 @@ export default function Page({
   const [tutorial, setTutorial] = useState<Tutorial | null>(null);
   const [classroom, setClassroom] = useState<Classroom | null>(null);
   const [order, setOrder] = useState<TutorialContent[]>([]);
+  const [nextContentId, setNextContentId] = useState<string>("");
 
   useEffect(() => {
     fetchClassroom(params.classroomid, setClassroom);
@@ -63,6 +64,12 @@ export default function Page({
   const fetchAndAppendNextSection = async (nextContentId: Order) => {
     try {
       if (!nextContentId || nextContentId === "End") {
+        console.log("doing this");
+        saveProgress(
+          params.tutorialid,
+          order[order.length - 1]._id,
+          "complete"
+        );
         router.push(`/student/classroom/${params.classroomid}/`);
         return;
       }
@@ -71,20 +78,29 @@ export default function Page({
         nextContentId
       );
       setOrder((prevOrder) => [...prevOrder, nextContent]);
+      setNextContentId(nextContent.nextContentId);
     } catch (error) {
       console.error("Error fetching next section content:", error);
     }
   };
 
   useEffect(() => {
-    console.log("the order has changed");
-    console.log(order[order.length - 1]);
     if (order.length !== 0) {
-      saveProgress(
-        params.tutorialid,
-        order[order.length - 1]._id,
-        "in_progress"
-      );
+      console.log("the order has changed");
+      console.log(order[order.length - 1]);
+      if (nextContentId !== "End") {
+        saveProgress(
+          params.tutorialid,
+          order[order.length - 1]._id,
+          "in_progress"
+        );
+      } else {
+        saveProgress(
+          params.tutorialid,
+          order[order.length - 1]._id,
+          "complete"
+        );
+      }
     }
   }, [order]);
 
