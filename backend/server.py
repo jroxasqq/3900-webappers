@@ -1665,7 +1665,7 @@ def get_tutorial_responses(tutorial_id):
                         {"$eq": ["$user_id", "$$user_id"]},
                         {"$eq": ["$tutorial_id", "$$tutorial_id"]}
                     ]}}},
-                    {"$project": {"status": 1, "_id": 0}}
+                    {"$project": {"state": 1, "_id": 0}}
                 ],
                 "as": "tutorial_progress"
             }},
@@ -1681,7 +1681,7 @@ def get_tutorial_responses(tutorial_id):
                 "score": {"$round": [{"$multiply": [{"$divide": ["$correct_responses", "$total_responses"]}, 100]}, 0]}, 
                 "name": "$user_details.name",
                 "z_id": "$user_details.z_id",
-                "status": "$tutorial_progress.status"
+                "state": "$tutorial_progress.state"
             }}, 
 
             {"$sort": {"z_id": 1}}

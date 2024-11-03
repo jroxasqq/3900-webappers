@@ -340,16 +340,16 @@ class TestDataRoutes():
         next_id = client.post(f'/api/tutorial/{tute_id}/content/{q1_id}/response', headers={'Authorization': f'Bearer {student1_token}'},json=student1_first).get_json()["next_id"]
         next_id = client.post(f'/api/tutorial/{tute_id}/content/{next_id}/response', headers={'Authorization': f'Bearer {student1_token}'},json=student1_second).get_json()["next_id"]
         next_id = client.post(f'/api/tutorial/{tute_id}/content/{next_id}/response', headers={'Authorization': f'Bearer {student1_token}'},json=student1_third).get_json()["next_id"]
-        client.post(f'/api/tutorial/{tute_id}/content/{q4_id}', headers={'Authorization': f'Bearer {student1_token}'}, json={"status": "complete"})
+        client.post(f'/api/tutorial/{tute_id}/content/{q4_id}', headers={'Authorization': f'Bearer {student1_token}'}, json={"state": "complete"})
 
         next_id = client.post(f'/api/tutorial/{tute_id}/content/{q1_id}/response', headers={'Authorization': f'Bearer {student2_token}'},json=student2_first).get_json()["next_id"]
         next_id = client.post(f'/api/tutorial/{tute_id}/content/{next_id}/response', headers={'Authorization': f'Bearer {student2_token}'},json=student2_second).get_json()["next_id"]
         next_id = client.post(f'/api/tutorial/{tute_id}/content/{next_id}/response', headers={'Authorization': f'Bearer {student2_token}'},json=student2_third).get_json()["next_id"]
-        client.post(f'/api/tutorial/{tute_id}/content/{q5_id}', headers={'Authorization': f'Bearer {student2_token}'}, json={"status": "complete"})
+        client.post(f'/api/tutorial/{tute_id}/content/{q5_id}', headers={'Authorization': f'Bearer {student2_token}'}, json={"state": "complete"})
 
         next_id = client.post(f'/api/tutorial/{tute_id}/content/{q1_id}/response', headers={'Authorization': f'Bearer {student3_token}'},json=student3_first).get_json()["next_id"]
         next_id = client.post(f'/api/tutorial/{tute_id}/content/{next_id}/response', headers={'Authorization': f'Bearer {student3_token}'},json=student3_second).get_json()["next_id"]        
-        client.post(f'/api/tutorial/{tute_id}/content/{q6_id}', headers={'Authorization': f'Bearer {student3_token}'}, json={"status": "in_progress"})
+        res = client.post(f'/api/tutorial/{tute_id}/content/{q6_id}', headers={'Authorization': f'Bearer {student3_token}'}, json={"state": "in_progress"})
 
         
         # testing INDIVIDUAL data
@@ -365,7 +365,7 @@ class TestDataRoutes():
         assert data[0]["score"] == 100
         assert data[0]["name"] == "John Doe"
         assert data[0]["z_id"] == 1111111
-        assert data[0]["status"] == "complete"
+        assert data[0]["state"] == "complete"
 
         assert data[1]["total_responses"] == 3
         assert data[1]["correct_responses"] == 0
@@ -373,7 +373,7 @@ class TestDataRoutes():
         assert data[1]["score"] == 0
         assert data[1]["name"] == "Adam Tom"
         assert data[1]["z_id"] == 2222222
-        assert data[1]["status"] == "complete"
+        assert data[1]["state"] == "complete"
 
         assert data[2]["total_responses"] == 2
         assert data[2]["correct_responses"] == 1
@@ -381,7 +381,7 @@ class TestDataRoutes():
         assert data[2]["score"] == 50
         assert data[2]["name"] == "Ben Hunt"
         assert data[2]["z_id"] == 3333333
-        assert data[2]["status"] == "in_progress"
+        assert data[2]["state"] == "in_progress"
 
         # testing SUMMARY data
         result = client.get(f'/api/data/tutorial/{tute_id}/?view=summary', headers={'Authorization': f'Bearer {educator_token}'})
