@@ -1,8 +1,10 @@
 import { Box, Paper, Tab, Tabs, Typography } from "@mui/material"
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import SummaryTabPanel from "./SummaryTabPanel";
 import IndividualTabPanel from "./IndividualTabPanel";
-import { Tutorial } from "@/types";
+import axios from "axios";
+import config from "@/src/config.json";
+import { fetchNumSubmissions } from "@/src/fetchHelpers";
 
 const style = {
   width: "80vw",
@@ -17,6 +19,11 @@ const AnalyticsTabPanel: React.FC<{
   tutorialId: string,
 }> = ({ tutorialId }) => {
   const [tab, setTab] = useState("Summary");
+  const [submissions, setSubmissions] = useState<number>();
+
+  useEffect(() => {
+    fetchNumSubmissions(setSubmissions, tutorialId);
+  }, []);
 
   const handleChangeTab = (_: React.SyntheticEvent, newValue: string) => {
     setTab(newValue);
@@ -26,8 +33,9 @@ const AnalyticsTabPanel: React.FC<{
     <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
       <Paper sx={style}>
         <Typography variant="h5">
-          {/* TO DO: add number of responses */}
-          194 submissions
+          {submissions &&
+            `${submissions} ${submissions === 1 ? "submission" : "submissions"}`
+          }
         </Typography>
         <Tabs value={tab} onChange={handleChangeTab} centered>
           <Tab label="Summary" value="Summary" />

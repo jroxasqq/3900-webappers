@@ -11,7 +11,7 @@ import {
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 
 import { TutorialSummary } from "@/types";
-import { fetchRole } from "@/src/fetchHelpers";
+import { fetchNumSubmissions, fetchRole } from "@/src/fetchHelpers";
 import { formatDate, formatTime } from "@/src/dateHelpers";
 import { usePathname, useRouter } from "next/navigation";
 import TutorialCardMenu from "./TutorialCardMenu";
@@ -26,9 +26,11 @@ const TutorialCard: React.FC<{
 }> = ({ tutorial, totalStudents }) => {
   const [menu, setMenu] = useState<null | HTMLElement>(null);
   const { role, setRole } = useAppContext();
+  const [submissions, setSubmissions] = useState<number>();
 
   useEffect(() => {
     if (!role) fetchRole(setRole);
+    fetchNumSubmissions(setSubmissions, tutorial.tutorial_id);
   }, []);
 
   const open = Boolean(menu);
@@ -43,8 +45,6 @@ const TutorialCard: React.FC<{
   const capitalise = (str: string) => {
     return String(str).charAt(0).toUpperCase() + String(str).slice(1);
   }
-
-  console.log(tutorial);
 
   // format progress status
   const formatProgress= (progressString: string) => {
@@ -120,8 +120,7 @@ const TutorialCard: React.FC<{
             </Typography>
             <Typography variant="subtitle2" component="div">
               {role === 'educator'
-                // TO DO: add number completed
-                ? `/${totalStudents} completed`
+                ? `${submissions}/${totalStudents} completed`
                 : formatProgress(tutorial.progress_state)
               }
             </Typography>

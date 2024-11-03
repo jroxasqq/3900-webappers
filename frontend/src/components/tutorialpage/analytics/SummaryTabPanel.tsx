@@ -1,7 +1,7 @@
 import { Box, Paper, Typography } from "@mui/material"
 import ReactEcharts from "echarts-for-react"; 
 import { graphic } from 'echarts';
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import axios from "axios";
 import config from "@/src/config.json";
 
@@ -18,15 +18,49 @@ const SummaryTabPanel: React.FC<{
 }> = ({
   tutorialId
 }) => {
+  const percentageFormatter = (value: number) => {
+    return `${value}%`;
+  }
+  
+  const timeFormatter = (value: number) => {
+    const minutes = Math.floor(value / 60).toString().padStart(2, '0');
+    const seconds = (value % 60).toString().padStart(2, '0');
+    return `${minutes}:${seconds}`;
+  }
+
+  const graphTitles = [
+    "Percentage of students answering question correctly",
+    "Average time taken per question",
+    "Percentage of students receiving each question"
+  ];
+  const formatters = [
+    percentageFormatter,
+    timeFormatter,
+    percentageFormatter,
+  ]
+  const [questionTitles, setQuestionTitles] = useState<string[]>([]);
+  const [data, setData] = useState<number[][]>([[],[],[]]);
+  const [graphOptions, setGraphOptions] = useState<object[]>([]);
+  
   useEffect(() => {
     const fetchData = async () => {
       try {
         const token = localStorage.getItem("token");
     
         const res = await axios.get(`${config.BASE_URL}/api/data/tutorial/${tutorialId}/`, {
+          params: { view: "summary" },
           headers: { Authorization: `Bearer ${token}` },
         });
-        console.log(res.data);
+        const fetchedQuestionTitles = [];
+        const fetchedData: number[][] = [[],[],[]];
+        for (const questionData of res.data) {
+          fetchedQuestionTitles.push(questionData.title);
+          fetchedData[0].push(questionData.percentage);
+          fetchedData[1].push(questionData.average_time_taken);
+          fetchedData[2].push(questionData.total_responses);
+        }
+        setData([...fetchedData]);
+        setQuestionTitles([...fetchedQuestionTitles]);
       } catch (error) {
         console.log(error);
       }
@@ -34,78 +68,73 @@ const SummaryTabPanel: React.FC<{
     fetchData();
   }, []);
 
-  const option = {
-    color: new graphic.LinearGradient(0, 0, 1, 0, [
-      {
-        offset: 0,
-        color: '#3235FF'
-      },
-      {
-        offset: 1,
-        color: '#8D5DD7'
-      }
-    ]),
-    tooltip: {
-      trigger: 'axis',
-      axisPointer: {
-        type: 'shadow'
-      },
-      formatter(params: ({ value: number })[]) {
-        return `${params[0].value}%`;
-      }
-    },
-    grid: {
-      left: '3%',
-      right: '4%',
-      bottom: '3%',
-      containLabel: true
-    },
-    xAxis: {
-      type: 'value',
-      boundaryGap: [0, 0.01],
-      min: 0,
-      max: 100,
-    },
-    yAxis: {
-      type: 'category',
-      data: ['1.1 Elements', '1.2 Atomic Structure', '1.3 Isotopes', '1.4 Compounds', '1.5 Chemical Reactions', '1.6 Measurement'],
-      inverse: true,
-    },
-    series: [
-      {
-        type: 'bar',
-        data: [32, 53, 10, 30, 15, 25],
-        label: {
-          show: true,
-          position: 'right',
-          formatter(params: { data: number }) {
-            return `${params.data}%`;
-          }
+  useEffect(() => {
+    setGraphOptions(graphTitles.map((_, index) => {
+      return {
+      color: new graphic.LinearGradient(0, 0, 1, 0, [
+        {
+          offset: 0,
+          color: '#3235FF'
+        },
+        {
+          offset: 1,
+          color: '#8D5DD7'
+        }
+      ]),
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: {
+          type: 'shadow'
+        },
+        formatter(params: ({ value: number })[]) {
+          return formatters[index](params[0].value);
         }
       },
-    ]
-  };
+      grid: {
+        left: '3%',
+        right: '4%',
+        bottom: '3%',
+        containLabel: true
+      },
+      xAxis: {
+        type: 'value',
+        boundaryGap: [0, 0.01],
+        min: 0,
+        max: 100,
+      },
+      yAxis: {
+        type: 'category',
+        data: questionTitles,
+        inverse: true,
+      },
+      series: [
+        {
+          type: 'bar',
+          data: data[index],
+          label: {
+            show: true,
+            position: 'right',
+            formatter(params: { data: number }) {
+              return formatters[index](params.data);
+            }
+          }
+        },
+      ]
+    }
+  }))
+  }, [questionTitles, data]);
 
   return (
     <Box sx={{ display: "flex", flexDirection: 'column', alignItems: "center" }}>
-      <Paper sx={style}>
-        <Typography variant="h5">
-          Percentage of students answering questions correctly
-        </Typography>
-        <ReactEcharts option={option} />
-      </Paper>
-      <Paper sx={style}>
-        <Typography variant="h5">
-          Percentage of students answering questions correctly
-        </Typography>
-        <ReactEcharts option={option} />
-      </Paper>
-      <Paper sx={style}>
-        <Typography variant="h5">
-          Percentage of students answering questions correctly
-        </Typography>
-        <ReactEcharts option={option} />
-      </Paper>
+      { graphTitles.length === graphOptions.length  &&
+        graphTitles.map((title, index) =>
+        <Paper key={index} sx={style}>
+          <Typography variant="h5">
+            {title}
+          </Typography>
+          <ReactEcharts option={graphOptions[index]} />
+        </Paper>
+      )}
     </Box>
   )
 }
