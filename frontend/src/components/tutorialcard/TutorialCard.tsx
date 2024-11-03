@@ -120,7 +120,7 @@ const TutorialCard: React.FC<{
             </Typography>
             <Typography variant="subtitle2" component="div">
               {role === 'educator'
-                // TO DO: ass number completed
+                // TO DO: add number completed
                 ? `/${totalStudents} completed`
                 : formatProgress(tutorial.progress_state)
               }

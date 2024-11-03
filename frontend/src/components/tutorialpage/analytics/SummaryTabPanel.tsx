@@ -1,6 +1,9 @@
 import { Box, Paper, Typography } from "@mui/material"
 import ReactEcharts from "echarts-for-react"; 
 import { graphic } from 'echarts';
+import { useEffect } from "react";
+import axios from "axios";
+import config from "@/src/config.json";
 
 const style = {
   width: "80vw",
@@ -10,7 +13,27 @@ const style = {
   flexDirection: "column",
 };
 
-const SummaryTabPanel = () => {
+const SummaryTabPanel: React.FC<{
+  tutorialId: string,
+}> = ({
+  tutorialId
+}) => {
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const token = localStorage.getItem("token");
+    
+        const res = await axios.get(`${config.BASE_URL}/api/data/tutorial/${tutorialId}/`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        console.log(res.data);
+      } catch (error) {
+        console.log(error);
+      }
+    }
+    fetchData();
+  }, []);
+
   const option = {
     color: new graphic.LinearGradient(0, 0, 1, 0, [
       {

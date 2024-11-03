@@ -21,6 +21,7 @@ const AnalyticsTabPanel: React.FC<{
   const handleChangeTab = (_: React.SyntheticEvent, newValue: string) => {
     setTab(newValue);
   };
+
   return (
     <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
       <Paper sx={style}>
@@ -34,7 +35,7 @@ const AnalyticsTabPanel: React.FC<{
         </Tabs>
       </Paper>
       {tab == "Summary" ?
-        <SummaryTabPanel />
+        <SummaryTabPanel tutorialId={tutorialId} />
       :
         <IndividualTabPanel tutorialId={tutorialId} />
       }
