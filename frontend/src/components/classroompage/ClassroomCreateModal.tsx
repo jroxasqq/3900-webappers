@@ -61,7 +61,7 @@ const ClassroomCreateModal: React.FC<{
 
       const newClassroom: ClassroomSummary = {
         classroom_id: res.data.classroom_id,
-        course_code: courseCode,
+        code: courseCode,
         name,
         term,
         colour,
