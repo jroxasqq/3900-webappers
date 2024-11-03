@@ -48,5 +48,9 @@ div[data-youtube-video] {
   }
 }
 
+.card {
+  cursor: pointer;
+}
+
 
 

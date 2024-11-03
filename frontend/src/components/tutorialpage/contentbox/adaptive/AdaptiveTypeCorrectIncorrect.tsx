@@ -27,8 +27,8 @@ const AdaptiveTypeCorrectIncorrect = ({
   useEffect(() => {
     const selectedAdaptiveData = (sectionsData[selected].adaptiveData as AdaptiveDataCorrectIncorrect);
     setNextQuestions({
-      correct: selectedAdaptiveData.on_correct,
-      incorrect: selectedAdaptiveData.on_incorrect
+      correct: selectedAdaptiveData.on_correct || 'End',
+      incorrect: selectedAdaptiveData.on_incorrect || 'End',
     });
   }, [selected]);
 

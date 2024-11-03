@@ -32,27 +32,18 @@ const TutorialCardMenu: React.FC<{
         horizontal: "left",
       }}
     >
-      {role === "educator" ? (
-        <Box>
-          <MenuItem onClick={() => setDuplicateOpen(true)}>Duplicate</MenuItem>
-          <TutorialDuplicateModal
-            tutorial={tutorial}
-            open={duplicateOpen}
-            closeModal={() => setDuplicateOpen(false)}
-          />
-          <MenuItem onClick={() => setDeleteOpen(true)}>Delete</MenuItem>
-          <TutorialDeleteModal
-            tutorial={tutorial}
-            open={deleteOpen}
-            closeModal={() => setDeleteOpen(false)}
-            />
-        </Box>
-      ) :
-      // TO DO: handle review
-      <Box>
-        <MenuItem>Review</MenuItem>
-      </Box>
-    }
+      <MenuItem onClick={() => setDuplicateOpen(true)}>Duplicate</MenuItem>
+      <TutorialDuplicateModal
+        tutorial={tutorial}
+        open={duplicateOpen}
+        closeModal={() => setDuplicateOpen(false)}
+      />
+      <MenuItem onClick={() => setDeleteOpen(true)}>Delete</MenuItem>
+      <TutorialDeleteModal
+        tutorial={tutorial}
+        open={deleteOpen}
+        closeModal={() => setDeleteOpen(false)}
+        />
     </Menu>
   );
 };

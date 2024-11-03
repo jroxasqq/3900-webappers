@@ -33,6 +33,7 @@ export type TutorialSummary = {
   title: string;
   status: string;
   submissions: number[];
+  progress_state: string;
   colour: string;
   deadline: Dayjs;
   release_date: Dayjs;
@@ -167,7 +168,7 @@ export type Content = {
   tutorial_id: string;
   type: string;
   title: string;
-  content: object[];
+  content: Object[];
   adaptive_pathway: AdaptiveData;
 };
 

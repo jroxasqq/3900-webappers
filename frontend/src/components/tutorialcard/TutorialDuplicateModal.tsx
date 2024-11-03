@@ -38,8 +38,15 @@ const TutorialDuplicateModal = ({
 
   const duplicateTutorial = async (e: React.MouseEvent<HTMLElement>) => {
     e.stopPropagation();
+    if (targetClassroom === "") return;
     try {
       // TODO: add API call for duplicating classroom
+      const auth = { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } };
+      const body = {
+        classroom_id: targetClassroom
+      };
+
+      await axios.post(`${config.BASE_URL}/api/tutorial/${tutorial.tutorial_id}/duplicate`, body, auth);
 
       // Reload the page.
       window.location.reload();

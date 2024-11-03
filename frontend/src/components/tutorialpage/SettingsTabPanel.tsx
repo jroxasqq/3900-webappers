@@ -27,33 +27,7 @@ const SettingsTabPanel: React.FC<{
   const [status, setStatus] = useState(tutorial.status);
   const [release, setRelease] = useState<null|Dayjs>(!releaseDayjs.isSame(dayjs(0)) ? releaseDayjs : null);
   const [deadline, setDeadline] = useState<null|Dayjs>(!deadlineDayjs.isSame(dayjs(0)) ? deadlineDayjs: null);
-  const [visibility, setVisibility] = useState<string>(tutorial.visibility);
   const [hasOpened, setHasOpened] = useState(hasOpenedDayjs)
-  const [isOpen, setIsOpen] = useState(false);
-
-  const getIsOpen = () => {
-    const now = dayjs();
-    return (
-      status === 'open'
-      || (status === 'schedule'
-        && now.isBefore(deadline)
-        && now.isAfter(release)
-      )
-    );
-  };
-
-  useEffect(() => {
-    if (getIsOpen()) {
-      setIsOpen(true);
-      setVisibility('all classroom members');
-    } else {
-      setIsOpen(false);
-      if (visibility === 'all classroom members' && hasOpened.isSame(dayjs(0))) {
-        console.log("hello");
-        setVisibility('only me')
-      };
-    };
-  }, [status]); 
 
   // error states for input
   const [titleError, setTitleError] = useState(false);
@@ -102,7 +76,6 @@ const SettingsTabPanel: React.FC<{
       deadline: deadline ?? dayjs(0),
       release_date: release ?? dayjs(0),
       status,
-      visibility,
       colour,
     }
     if (has_opened) {
@@ -204,20 +177,6 @@ const SettingsTabPanel: React.FC<{
                 }
               </RadioGroup>
             </Box>
-            {(!isOpen && hasOpened.isSame(dayjs(0))) &&
-              <Box>
-                <FormLabel>Visibility</FormLabel>
-                <RadioGroup
-                  aria-labelledby="demo-radio-buttons-group-label"
-                  name="radio-buttons-group"
-                  value={visibility}
-                  onChange={(e) => setVisibility(e.target.value)}
-                >
-                  <FormControlLabel value="only me" control={<Radio />} label="Only me" />
-                  <FormControlLabel value="only instructors" control={<Radio />} label="Only instructors" />
-                </RadioGroup>
-              </Box>
-            }
             <Box sx={{ display: "flex", flexDirection: "column", maxWidth: 300, gap: 1 }}>
               <FormLabel>Card Colour</FormLabel>
               <MuiColorInput format="hex" value={colour} onChange={(hex) => setColour(hex)} />
