@@ -579,8 +579,6 @@ def insert_response(tutorial_id, content_id):
             "message": "Content-only section, no answer required"
         }), 201
 
-
-
     # For question sections, process response data normally
     if not response_data:
         return jsonify({"error": "response data is missing"}), 400
@@ -617,6 +615,12 @@ def insert_response(tutorial_id, content_id):
     response_data["content_id"] = content_id
     response_data["user_id"] = payload.get("user_id")
     response_data["is_correct"] = is_correct
+    
+    # FOR if we want to increment time taken instead of updating it 
+    # update_query = {
+    #     "$set": {key: response_data[key] for key in response_data if key != "time_taken"},  # Set other fields except time_taken
+    #     "$inc": {"time_taken": response_data.get("time_taken", 0)}  # Increment time_taken
+    # }
 
     # Upsert the response (update if exists, insert if not)
     db.responses.update_one(
@@ -651,16 +655,22 @@ def create_tutorial(classroom_id):
     """
 
     db = get_db()
+    response_data = request.json or {}  # Use empty dict if no data
+    next_id = None
+
+    # Extract token from Authorization Header
     auth_header = request.headers.get('Authorization')
     if auth_header:
         token = auth_header.split(" ")[1]
     else:
         return jsonify({"error": "token is missing"}), 401
 
+    # Verify token
     payload = verify_token(token, SECRET_KEY)
     if payload is None:
         return jsonify({"error": "invalid token"}), 401
 
+    # Check if token is blacklisted
     if blacklist.find_one({"token": token}) is not None:
         return jsonify({"error": "invalid token"}), 401
 
@@ -1099,7 +1109,7 @@ def get_response(tutorial_id):
         response = db.responses.find_one({
             "user_id": str(user_id),
             "tutorial_id": str(tutorial_id),
-            "content_id": content_id
+            "content_id": str(content_id)
         })
 
         if response:
@@ -1499,6 +1509,189 @@ def duplicate_tutorial(tutorial_id):
         "tutorial_id": str(new_tutorial_id),
         "message": "tutorial copied successfully"
     }), 201
+
+@app.route('/api/data/tutorial/<tutorial_id>/', methods=['GET'])
+def get_tutorial_responses(tutorial_id):
+    db = get_db()
+    view = request.args.get("view")
+
+    # Grab token from authorisation header
+    auth_header = request.headers.get('Authorization')
+    if auth_header:
+        token = auth_header.split(" ")[1]
+    else:
+        return jsonify({"error": "token is missing"}), 401
+
+    # verify token
+    payload = verify_token(token, SECRET_KEY)
+    if payload is None:
+        return jsonify({"error": "invalid token"}), 401
+
+    # check if token is blacklisted
+    if blacklist.find_one({"token": token}) is not None:
+        return jsonify({"error": "invalid token"}), 401
+    
+    # validate tutorial_id format
+    try:
+        tutorial_id = ObjectId(tutorial_id)
+    except Exception:
+        return jsonify({"error": "Invalid tutorial ID format"}), 400
+
+    # Check if the tutorial exists
+    tutorial = db.tutorials.find_one({"_id": tutorial_id})
+    if not tutorial:
+        return jsonify({"error": "Tutorial not found"}), 404
+    
+    # Generate aggregate pipeline to query the database
+    if view == "summary":
+        pipeline = [
+
+            # get all content objects in tutorial
+            {"$match": {"tutorial_id": str(tutorial_id)}},
+
+            # content of type "content" is excluded
+            {"$match": {"type": {"$ne": "content"}}},
+
+
+            {"$set": {
+                "_id": {"$toString": "$_id"},
+            }},
+
+            # Perform a left join with the responses collection to get response details, if available
+            {"$lookup": {
+                "from": "responses",
+                "localField": "_id",          
+                "foreignField": "content_id",    
+                "as": "response_data"
+            }},
+
+            # Unwind response data, allowing nulls for content without responses
+            {"$unwind": {"path": "$response_data", "preserveNullAndEmptyArrays": True}},
+
+            # Grouping response data
+            {"$group": {
+                "_id": "$_id",
+                "title": {"$first": "$title"},
+                "total_responses": {"$sum": {"$cond": [{"$ifNull": ["$response_data", False]}, 1, 0]}},
+                "correct_responses": {"$sum": {"$cond": [{"$and": ["$response_data.is_correct", {"$ifNull": ["$response_data", False]}]}, 1, 0]}},
+                "average_time_taken": {"$avg": "$response_data.time_taken"}
+            }},
+
+            # Handle missing values for fields when there are no responses
+            {"$set": {
+                "total_responses": {"$ifNull": ["$total_responses", 0]},
+                "correct_responses": {"$ifNull": ["$correct_responses", 0]},
+                "average_time_taken": {"$ifNull": ["$average_time_taken", 0]}
+            }},
+
+            # Calculate percentage of correct responses
+            {"$addFields": {
+                "percentage": {
+                    "$cond": {
+                        "if": {"$eq": ["$total_responses", 0]},
+                        "then": 0,
+                        "else": {"$round": [{"$multiply": [{"$divide": ["$correct_responses", "$total_responses"]}, 100]}, 0]}
+                    }
+                }
+            }},
+
+            # lookup the tutorial to get the order array
+            {"$lookup": {
+                "from": "tutorials",
+                "let": {"tutorial_id": {"$toObjectId": tutorial_id}},
+                "pipeline": [
+                    {"$match": {"$expr": {"$eq": ["$_id", "$$tutorial_id"]}}}
+                ],
+                "as": "tutorial_details"
+            }},
+
+            # unwind the tutorial details to access the order field
+            {"$unwind": {"path": "$tutorial_details", "preserveNullAndEmptyArrays": True}},
+
+            # create a field for the index of content_id in the order array
+            {"$addFields": {
+                "order": {"$indexOfArray": ["$tutorial_details.order", {"$toString": "$_id"}]}
+            }},
+
+            {"$project": {
+                "_id": 0,
+                "content_id": {"$toString": "$_id"},
+                "total_responses": 1,
+                "correct_responses": 1,
+                "average_time_taken": 1,
+                "percentage": 1,
+                "title": 1,
+                "order": 1,                
+            }}, 
+
+            # sort by order_index
+            {"$sort": {"order": 1}},
+        ]
+        res = list(db.content.aggregate(pipeline))
+    elif view == "individual":
+        pipeline = [
+            {"$match": {"tutorial_id": str(tutorial_id)}},
+
+            {"$group": {
+                "_id": "$user_id",
+                "total_responses": {"$sum": 1},
+                "correct_responses": {"$sum": {"$cond": ["$is_correct", 1, 0]}},
+                "total_time_taken": {"$sum": "$time_taken"}
+            }},
+
+            # turn user_id int objectId
+            {"$set": {
+                "_id": {"$toObjectId": "$_id"}
+            }},
+
+            # look up user details
+            {"$lookup": {
+                "from": "users",
+                "localField": "_id",
+                "foreignField": "_id",
+                "as": "user_details"
+            }},
+
+            {"$unwind": "$user_details"},
+
+            # Lookup in tutorial_progress to get the "status" field
+            {"$lookup": {
+                "from": "tutorial_progress",
+                "let": {
+                    "user_id": {"$toString": "$_id"}, 
+                    "tutorial_id": str(tutorial_id)
+                },
+                "pipeline": [
+                    {"$match": {"$expr": {"$and": [
+                        {"$eq": ["$user_id", "$$user_id"]},
+                        {"$eq": ["$tutorial_id", "$$tutorial_id"]}
+                    ]}}},
+                    {"$project": {"state": 1, "_id": 0}}
+                ],
+                "as": "tutorial_progress"
+            }},
+
+            {"$unwind": {"path": "$tutorial_progress", "preserveNullAndEmptyArrays": True}},
+
+            {"$project": {
+                "_id": 0,
+                "user_id": {"$toString": "$_id"},
+                "total_responses": 1,
+                "correct_responses": 1,
+                "total_time_taken": 1,
+                "score": {"$round": [{"$multiply": [{"$divide": ["$correct_responses", "$total_responses"]}, 100]}, 0]}, 
+                "name": "$user_details.name",
+                "z_id": "$user_details.z_id",
+                "state": "$tutorial_progress.state"
+            }}, 
+
+            {"$sort": {"z_id": 1}}
+        ]
+        res = list(db.responses.aggregate(pipeline))
+    else:
+        return jsonify({"error": "Invalid view parameter"}), 400
+
+    return jsonify(res), 200
 
 if __name__ == "__main__":
     app.run(port=4000, debug=True)
