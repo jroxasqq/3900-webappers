@@ -776,7 +776,6 @@ def get_classroom_tutorials(classroom_id):
         #     elif tutorial["visibility"] == "all class members":
         #         tutorial_list.append(tutorial)
 
-        print(tutorial)
         # determine status of tutorial 
         status = "closed"
         if tutorial.get("status") == "scheduled" or tutorial.get("status") == "schedule":

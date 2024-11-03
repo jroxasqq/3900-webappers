@@ -7,12 +7,15 @@ const AppContext = createContext<any>(undefined);
 
 export const AppWrapper = ({ children }: { children: React.ReactNode }) => {
   const [classrooms, setClassrooms] = useState<ClassroomSummary[]>([]);
+  const [role, setRole] = useState<string>("");
 
   return (
     <AppContext.Provider
       value={{
         classrooms,
         setClassrooms,
+        role,
+        setRole
       }}
     >
       {children}

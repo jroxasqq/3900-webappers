@@ -1,14 +1,11 @@
 import React, { useEffect, useState } from "react";
 import {
-  Avatar,
   Box,
   Card,
   CardActionArea,
   CardContent,
   CardHeader,
   IconButton,
-  Menu,
-  MenuItem,
   Typography,
 } from "@mui/material";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
@@ -17,10 +14,10 @@ import { TutorialSummary } from "@/types";
 import { fetchRole } from "@/src/fetchHelpers";
 import { formatDate, formatTime } from "@/src/dateHelpers";
 import { usePathname, useRouter } from "next/navigation";
-import TutorialDeleteModal from "./TutorialDeleteModal";
 import TutorialCardMenu from "./TutorialCardMenu";
 import dayjs from "dayjs";
 import ProgressStatusIcon from "./ProgressStatusIcon";
+import { useAppContext } from "@/src/context";
 
 // A component that displays information for a tutorial
 const TutorialCard: React.FC<{
@@ -28,18 +25,10 @@ const TutorialCard: React.FC<{
   totalStudents: number;
 }> = ({ tutorial, totalStudents }) => {
   const [menu, setMenu] = useState<null | HTMLElement>(null);
-  const [role, setRole] = useState("");
+  const { role, setRole } = useAppContext();
 
   useEffect(() => {
-    const fetchUserRole = async () => {
-      try {
-        await fetchRole(setRole);
-      } catch (error) {
-        console.error("Error fetching role:", error);
-      }
-    };
-
-    fetchUserRole();
+    if (!role) fetchRole(setRole);
   }, []);
 
   const open = Boolean(menu);
@@ -143,7 +132,6 @@ const TutorialCard: React.FC<{
         </CardActionArea>
       </Card>
       <TutorialCardMenu
-        role={role}
         tutorial={tutorial}
         menu={menu}
         open={open}
