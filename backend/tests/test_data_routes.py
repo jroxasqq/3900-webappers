@@ -186,9 +186,20 @@ question8 = {
     },
 }
 
+question9 = {
+    "type": "content", 
+    "title": "video",
+    "url": "",
+    "adaptive_pathway": {
+        "type": "none",
+        "max_attempts": 1,
+        "on_next": "End",
+    },
+}
+
 
 class TestDataRoutes():
-    def test_individual_student_view(self, client):
+    def test_data_summary(self, client):
         # register educator
         educator_id = client.post('/api/auth/register', json=educator_data).get_json()["user_id"]  
 
@@ -209,10 +220,10 @@ class TestDataRoutes():
         q3_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {educator_token}'},json=question3).get_json()["content_id"]
         q4_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {educator_token}'},json=question4).get_json()["content_id"]
         q5_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {educator_token}'},json=question5).get_json()["content_id"]
-        q6_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {educator_token}'},json=question5).get_json()["content_id"]
-        q7_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {educator_token}'},json=question5).get_json()["content_id"]
-        q8_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {educator_token}'},json=question5).get_json()["content_id"]
-
+        q6_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {educator_token}'},json=question6).get_json()["content_id"]
+        q7_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {educator_token}'},json=question7).get_json()["content_id"]
+        q8_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {educator_token}'},json=question8).get_json()["content_id"]
+        q9_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {educator_token}'},json=question9).get_json()["content_id"]
         # change adaptive pathways 
         q1_pathway = {
             "adaptive_pathway": {
@@ -337,11 +348,11 @@ class TestDataRoutes():
         client.post(f'/api/tutorial/{tute_id}/content/{q5_id}', headers={'Authorization': f'Bearer {student2_token}'}, json={"status": "complete"})
 
         next_id = client.post(f'/api/tutorial/{tute_id}/content/{q1_id}/response', headers={'Authorization': f'Bearer {student3_token}'},json=student3_first).get_json()["next_id"]
-        next_id = client.post(f'/api/tutorial/{tute_id}/content/{next_id}/response', headers={'Authorization': f'Bearer {student3_token}'},json=student3_second).get_json()["next_id"]
+        next_id = client.post(f'/api/tutorial/{tute_id}/content/{next_id}/response', headers={'Authorization': f'Bearer {student3_token}'},json=student3_second).get_json()["next_id"]        
         client.post(f'/api/tutorial/{tute_id}/content/{q6_id}', headers={'Authorization': f'Bearer {student3_token}'}, json={"status": "in_progress"})
 
         
-        # get individual data 
+        # testing INDIVIDUAL data
         result = client.get(f'/api/data/tutorial/{tute_id}/?view=individual', headers={'Authorization': f'Bearer {educator_token}'})
         data = result.get_json()
 
@@ -372,8 +383,57 @@ class TestDataRoutes():
         assert data[2]["z_id"] == 3333333
         assert data[2]["status"] == "in_progress"
 
-
+        # testing SUMMARY data
         result = client.get(f'/api/data/tutorial/{tute_id}/?view=summary', headers={'Authorization': f'Bearer {educator_token}'})
         data = result.get_json()
-        pp(data)
-        assert 2 == 1
+
+        assert result.status_code == 200
+        assert len(data) == 8
+
+        assert data[0]["correct_responses"] == 1
+        assert data[0]["total_responses"] == 3
+        assert data[0]["percentage"] == 33
+        assert data[0]["average_time_taken"] == 10
+        assert data[0]["title"] == "question 1"
+
+        assert data[1]["correct_responses"] == 1
+        assert data[1]["total_responses"] == 1
+        assert data[1]["percentage"] == 100
+        assert data[1]["average_time_taken"] == 10
+        assert data[1]["title"] == "question 2"
+
+        assert data[2]["correct_responses"] == 1
+        assert data[2]["total_responses"] == 2
+        assert data[2]["percentage"] == 50
+        assert data[2]["average_time_taken"] == 10
+        assert data[2]["title"] == "question 3"
+
+        assert data[3]["correct_responses"] == 1
+        assert data[3]["total_responses"] == 1
+        assert data[3]["percentage"] == 100
+        assert data[3]["average_time_taken"] == 10
+        assert data[3]["title"] == "question 4"
+
+        assert data[4]["correct_responses"] == 0
+        assert data[4]["total_responses"] == 1
+        assert data[4]["percentage"] == 0
+        assert data[4]["average_time_taken"] == 10
+        assert data[4]["title"] == "question 5"
+
+        assert data[5]["correct_responses"] == 0
+        assert data[5]["total_responses"] == 0
+        assert data[5]["percentage"] == 0
+        assert data[5]["average_time_taken"] == 0
+        assert data[5]["title"] == "question 6"
+
+        assert data[6]["correct_responses"] == 0
+        assert data[6]["total_responses"] == 0
+        assert data[6]["percentage"] == 0
+        assert data[6]["average_time_taken"] == 0
+        assert data[6]["title"] == "question 7"
+
+        assert data[7]["correct_responses"] == 0
+        assert data[7]["total_responses"] == 0
+        assert data[7]["percentage"] == 0
+        assert data[7]["average_time_taken"] == 0
+        assert data[7]["title"] == "question 8"

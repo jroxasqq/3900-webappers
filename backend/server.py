@@ -1515,7 +1515,13 @@ def get_tutorial_responses(tutorial_id):
     # Generate aggregate pipeline to query the database
     if view == "summary":
         pipeline = [
+
+            # get all content objects in tutorial
             {"$match": {"tutorial_id": str(tutorial_id)}},
+
+            # content of type "content" is excluded
+            {"$match": {"type": {"$ne": "content"}}},
+
 
             {"$set": {
                 "_id": {"$toString": "$_id"},
@@ -1524,8 +1530,8 @@ def get_tutorial_responses(tutorial_id):
             # Perform a left join with the responses collection to get response details, if available
             {"$lookup": {
                 "from": "responses",
-                "localField": "_id",            # content's _id
-                "foreignField": "content_id",    # responses content_id
+                "localField": "_id",          
+                "foreignField": "content_id",    
                 "as": "response_data"
             }},
 
@@ -1558,30 +1564,6 @@ def get_tutorial_responses(tutorial_id):
                     }
                 }
             }},
-
-            # # group by content
-            # {"$group": {
-            #     "_id": "$content_id",
-            #     "total_responses": {"$sum": 1},
-            #     "correct_responses": {"$sum": {"$cond": ["$is_correct", 1, 0]}},
-            #     "average_time_taken": {"$avg": "$time_taken"}
-            # }},
-
-            # Convert _id and tutorial_id to ObjectId types
-            # {"$set": {
-            #     "_id": {"$toObjectId": "$_id"},
-            #     "tutorial_id": {"$toObjectId": "$tutorial_id"}
-            # }},
-
-            # # look up content details
-            # {"$lookup": {
-            #     "from": "content",
-            #     "localField": "_id",
-            #     "foreignField": "_id",
-            #     "as": "content_details"
-            # }},
-
-            # {"$unwind": "$content_details"},
 
             # lookup the tutorial to get the order array
             {"$lookup": {
