@@ -61,7 +61,7 @@ export default function Page({
 
   const fetchAndAppendNextSection = async (nextContentId: Order) => {
     try {
-      if (!nextContentId || nextContentId === "End" ) {
+      if (!nextContentId || nextContentId === "End") {
         router.push(`/student/classroom/${params.classroomid}/`);
         return;
       }
@@ -74,6 +74,10 @@ export default function Page({
       console.error("Error fetching next section content:", error);
     }
   };
+
+  useEffect(() => {
+    console.log("the order has changed");
+  }, [order]);
 
   return (
     <Box
