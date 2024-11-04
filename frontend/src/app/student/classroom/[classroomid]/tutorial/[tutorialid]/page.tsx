@@ -112,7 +112,7 @@ export default function Page({
         );
       }
     }
-  }, [order]);
+  }, [nextContentId, order, params.tutorialid]);
 
   const handleExitBtn = () => {
     router.push(`/student/classroom/${params.classroomid}/`);

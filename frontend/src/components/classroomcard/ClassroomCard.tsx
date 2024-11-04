@@ -18,7 +18,9 @@ import { useRouter } from "next/navigation";
 import { fetchRole } from "@/src/fetchHelpers";
 import { useAppContext } from "@/src/context";
 
-// A component that displays information for a classroom
+/**
+ * A component that displays information for a classroom
+ */
 const ClassroomCard: React.FC<{
   classroom: ClassroomSummary;
 }> = ({ classroom }) => {
@@ -38,7 +40,7 @@ const ClassroomCard: React.FC<{
 
   useEffect(() => {
     if (!role) fetchRole(setRole);
-  }, []);
+  });
 
   return (
     <Box>
@@ -51,7 +53,7 @@ const ClassroomCard: React.FC<{
       >
         <CardHeader
           action={
-            <IconButton aria-label="settings" onClick={openMenu}>
+            <IconButton onClick={openMenu}>
               <MoreVertIcon style={{ color: "white" }} />
             </IconButton>
           }

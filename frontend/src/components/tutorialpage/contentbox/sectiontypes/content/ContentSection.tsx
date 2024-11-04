@@ -1,10 +1,14 @@
 import { Box, Button } from "@mui/material"
 import TextEditor from "./TextEditor";
 import { useState } from "react";
+import { SectionContent } from "@/types";
 
+/**
+ * A component for editing "content" type section
+ */
 const ContentSection: React.FC<{
-  sectionContent: any,
-  setSectionContent: Function,
+  sectionContent: SectionContent,
+  setSectionContent: (_: SectionContent) => void,
 }> = ({
   sectionContent,
   setSectionContent,

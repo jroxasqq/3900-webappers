@@ -4,7 +4,9 @@ import TutorialCard from "../tutorialcard/TutorialCard";
 import { useEffect, useState } from "react";
 import { fetchTutorials } from "@/src/fetchHelpers";
 
-// A tab panel that displays a classroom's tutorials
+/**
+ * A tab panel that displays a classroom's tutorials
+ */
 const TutorialsTabPanel: React.FC<{
   classroom: Classroom;
 }> = ({ classroom }) => {

@@ -12,9 +12,17 @@ import {
   Tutorial,
   TutorialContent,
   TutorialRequest,
+  TutorialSummary,
   User,
 } from "@/types";
 
+/**
+ * Fetches the classroom with the given id and passes it into the
+ * given setter.
+ *
+ * @param classroomId - The ID of the classroom to be fetched
+ * @param setClassroom - setter to set the new classroom value
+ */
 export const fetchClassroom = async (
   classroomId: string,
   setClassroom: (_: Classroom) => void
@@ -34,6 +42,12 @@ export const fetchClassroom = async (
   }
 };
 
+/**
+ * Fetches the unarchived classrooms of the user and passes it into the
+ * given setter.
+ *
+ * @param setClassrooms - setter to set the new classrooms value
+ */
 export const fetchUnarchivedClassrooms = async (
   setClassrooms: (_: ClassroomSummary[]) => void
 ) => {
@@ -49,6 +63,12 @@ export const fetchUnarchivedClassrooms = async (
   }
 };
 
+/**
+ * Fetches all classrooms of the user and passes it into the
+ * given setter.
+ *
+ * @param setClassrooms - setter to set the new classrooms value
+ */
 export const fetchClassrooms = async (
   setClassrooms: (_: ClassroomSummary[]) => void
 ) => {
@@ -64,6 +84,11 @@ export const fetchClassrooms = async (
   }
 };
 
+/**
+ * Fetches the current user and passes it into the given setter.
+ *
+ * @param setUser - setter to set the new user value
+ */
 export const fetchUser = async (setUser: (_: User) => void) => {
   try {
     const token = localStorage.getItem("token");
@@ -78,6 +103,11 @@ export const fetchUser = async (setUser: (_: User) => void) => {
   }
 };
 
+/**
+ * Fetches the current user's role and passes it into the given setter.
+ *
+ * @param setRole - setter to set the new role value
+ */
 export const fetchRole = async (setRole: (_: string) => void) => {
   try {
     const token = localStorage.getItem("token");
@@ -92,6 +122,15 @@ export const fetchRole = async (setRole: (_: string) => void) => {
   }
 };
 
+/**
+ * Edits a classroom with the given fields
+ *
+ * @param classroomId - the id of the classroom being edited
+ * @param body - updated field values of classroom
+ * @param classroom - the classroom being edited
+ * @param classrooms - current classrooms state
+ * @param setClassrooms - setter to set the new classrooms value
+ */
 export const editClassroom = async (
   classroomId: string,
   body: Partial<ClassroomSummary>,
@@ -114,6 +153,14 @@ export const editClassroom = async (
   }
 };
 
+/**
+ * Removes a given user from a given classroom
+ *
+ * @param classroomId - the id of the classroom being left
+ * @param userId - the id of the user leaving the classroom
+ * @param classrooms - current classrooms state
+ * @param setClassrooms - setter to set the new classrooms value
+ */
 export const leaveClassroom = async (
   classroomId: string,
   userId: string,
@@ -140,9 +187,16 @@ export const leaveClassroom = async (
   }
 };
 
+/**
+ * Fetches all tutorials of a given classroom and passes it into the
+ * given setter.
+ *
+ * @param classroomId - id of the classroom to fetch tutorials from
+ * @param setTutorials - setter to set the new tutorials value
+ */
 export const fetchTutorials = async (
   classroomId: string,
-  setTutorials: Function
+  setTutorials: (_: TutorialSummary[]) => void
 ) => {
   try {
     const auth = {
@@ -158,6 +212,13 @@ export const fetchTutorials = async (
   }
 };
 
+/**
+ * Fetches a given tutorial's details and passes it into the
+ * given setter.
+ *
+ * @param tutorialId - id of the tutorial to fetch details of
+ * @param setTutorials - setter to set the new tutorials value
+ */
 export const fetchTutorial = async (
   tutorialId: string,
   setTutorial: (_: Tutorial) => void
@@ -177,6 +238,12 @@ export const fetchTutorial = async (
   }
 };
 
+/**
+ * Edits a tutorial with the given fields
+ *
+ * @param tutorialId - the id of the tutorial being edited
+ * @param body - updated field values of tutorial
+ */
 export const editTutorial = async (
   tutorialId: string,
   body: Partial<TutorialRequest>
@@ -191,6 +258,13 @@ export const editTutorial = async (
     console.log(error);
   }
 };
+
+/**
+ * Casts a given tutorial section to its type
+ *
+ * @param section - tutorial section to be cast
+ * @returns type-casted tutorial section
+ */
 const getSectionContent = (section: TutorialContent) => {
   switch (section.type) {
     case "multiple choice":
@@ -217,7 +291,12 @@ const getSectionContent = (section: TutorialContent) => {
   }
 };
 
-// Format to be compliant with tutorial create/edit format.
+/**
+ * Format tutorial content to be compliant with tutorial create/edit format.
+ *
+ * @param content - list of tutorial content to be formatted
+ * @returns formatted tutorial content
+ */
 const formatContent = (content: TutorialContent[]) => {
   const formattedContent: SectionsData = {};
 
@@ -233,9 +312,16 @@ const formatContent = (content: TutorialContent[]) => {
   return formattedContent;
 };
 
+/**
+ * Fetches a given tutorial's content and passes it into the
+ * given setter.
+ *
+ * @param tutorialId - id of the tutorial to fetch content of
+ * @param setContent - setter to set the new content value
+ */
 export const fetchContent = async (
   tutorialId: string,
-  setContent: Function
+  setContent: (_: SectionsData) => void
 ) => {
   try {
     const token = localStorage.getItem("token");
@@ -253,10 +339,18 @@ export const fetchContent = async (
   }
 };
 
+/**
+ * Fetches a given tutorial's content titles in the specific order
+ * and passes it into the given setter.
+ *
+ * @param tutorialId - id of the tutorial to fetch content titles of
+ * @param sectionsData - sections data of given tutorial
+ * @param setTitles - setter to set the new content titles value
+ */
 export const setOrderTitles = async (
   tutorialId: string,
   sectionsData: SectionsData,
-  setTitles: Function
+  setTitles: (_: string[]) => void
 ) => {
   const token = localStorage.getItem("token");
   const res = await axios.get(
@@ -270,16 +364,15 @@ export const setOrderTitles = async (
 
 /**
  * Fetches the content of the first question in a tutorial
+ *
  * @param tutorialId - The ID of the tutorial
  * @param questionId - The ID of the question to fetch
- * @param token - The authorization token for the request
  * @returns Promise resolving to question content data or rejecting with an error
  */
 export const fetchQuestionContent = async (
   tutorialId: string,
   questionId: Order
 ) => {
-  console.log(tutorialId, questionId);
   const token = localStorage.getItem("token");
   const auth = {
     headers: { Authorization: `Bearer ${token}` },
@@ -297,6 +390,14 @@ export const fetchQuestionContent = async (
   }
 };
 
+/**
+ * Posts a given response to a question and returns the next section
+ *
+ * @param tutorialId - The ID of the tutorial
+ * @param contentID - The ID of the section being answered
+ * @param responseData - the response data of the answer
+ * @returns Promise resolving to the id of the next content section
+ */
 export const fetchNextSection = async (
   tutorialId: string,
   contentId: string,
@@ -352,9 +453,9 @@ export const fileToDataUrl = (file: Blob) => {
  * Saves the last question accessed in a tutorial to preserve student progress
  * for when the student resumes the tutorial.
  *
- * @param {tutorialId} - id of tutorial
- * @param {contentId} - id of content section
- * @param {state} "in_progress" or "complete"
+ * @param tutorialId - id of tutorial
+ * @param contentId - id of content section
+ * @param state - "in_progress" or "complete"
  */
 export const saveProgress = async (
   tutorialId: string,
@@ -378,6 +479,13 @@ export const saveProgress = async (
   }
 };
 
+/**
+ * Fetches a given tutorial's number of submissions and passes
+ * it into the given setter.
+ *
+ * @param tutorialId - id of the tutorial to fetch submissions of
+ * @param setSubmissions - setter to set the new submission count value
+ */
 export const fetchNumSubmissions = async (
   setSubmissions: (_: number) => void,
   tutorialId: string

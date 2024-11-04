@@ -1,7 +1,6 @@
-import { SectionsData, Tutorial, UserStats } from "@/types";
-import { Box, IconButton, Paper, Tab, Tabs, Typography } from "@mui/material";
+import { SectionsData, UserStats } from "@/types";
+import { Box, IconButton, Paper, Typography } from "@mui/material";
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
-import { DataGrid, GridColDef, GridRowId } from '@mui/x-data-grid';
 import { useEffect, useState } from "react";
 import { fetchContent } from "@/src/fetchHelpers";
 
@@ -13,6 +12,9 @@ const style = {
   gap: 3,
 };
 
+/**
+ * Displays a list of student's responses to a specific tutorial
+ */
 const IndividualSubmission: React.FC<{
     student: UserStats,
     back: () => void,

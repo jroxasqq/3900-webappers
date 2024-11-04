@@ -5,21 +5,11 @@ import axios from 'axios';
 import config from '@/src/config.json';
 import { useEffect, useState } from 'react';
 import { fetchUnarchivedClassrooms } from '@/src/fetchHelpers';
+import { modalStyle } from '@/src/styles';
 
-const style = {
-  position: 'absolute',
-  top: '50%',
-  left: '50%',
-  transform: 'translate(-50%, -50%)',
-  width: 400,
-  bgcolor: 'background.paper',
-  boxShadow: 24,
-  p: 4,
-  display: 'flex',
-  flexDirection: 'column',
-  gap: 2,
-};
-
+/**
+ * A modal for duplicating a tutorial into a chosen classroom
+ */
 const TutorialDuplicateModal = ({
   tutorial,
   open,
@@ -59,18 +49,14 @@ const TutorialDuplicateModal = ({
     <Modal
       open={open}
       onClose={closeModal}
-      aria-labelledby="modal-modal-title"
-      aria-describedby="modal-modal-description"
     >
-      <Box sx={style}>
+      <Box sx={{ ...modalStyle, display: 'flex', flexDirection: 'column', gap: 2 }}>
         <Typography variant="h6">
           Copy {tutorial.title} into
         </Typography>
         <FormControl fullWidth>
           <InputLabel>Classroom</InputLabel>
           <Select
-            labelId="demo-simple-select-label"
-            id="demo-simple-select"
             value={targetClassroom}
             label="Classroom"
             onChange={(e) => setTargetClassroom(e.target.value)}

@@ -2,6 +2,9 @@ import { Box, Button, Menu, MenuItem } from "@mui/material";
 import AddIcon from '@mui/icons-material/Add';
 import { useState } from "react";
 
+/**
+ * A buttons for adding an image or video to the text editor
+ */
 const AddSectionButton = () => {
     const [menu, setMenu] = useState<null | HTMLElement>(null);
     const open = Boolean(menu);
@@ -20,8 +23,6 @@ const AddSectionButton = () => {
             Add Section
           </Button>
           <Menu
-            id="demo-positioned-menu"
-            aria-labelledby="demo-positioned-button"
             anchorEl={menu}
             open={open}
             onClose={closeMenu}

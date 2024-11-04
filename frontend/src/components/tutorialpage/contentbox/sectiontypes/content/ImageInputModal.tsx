@@ -1,12 +1,12 @@
-import ImageUploadButtton from "@/src/components/ImageUploadButton";
-import RegexTextField from "@/src/components/RegexTextField";
+import ImageUploadButtton from "@/src/components/forms/ImageUploadButton";
+import { SectionContent } from "@/types";
 import { Box, Button, Modal, TextField, Typography } from "@mui/material";
 import { Editor } from "@tiptap/react";
-import { SetStateAction, useCallback, useEffect } from "react";
+import { useEffect } from "react";
 import { useState } from "react";
 
 const style = {
-  position: 'absolute' as 'absolute',
+  position: 'absolute',
   top: '50%',
   left: '50%',
   transform: 'translate(-50%, -50%)',
@@ -18,13 +18,15 @@ const style = {
   flexDirection: 'column',
   gap: 3,
 };
-  
 
+/**
+ * A component for adding an image to the text editor
+ */
 const ImageInputModal: React.FC<{
     editor: Editor;
     open: boolean;
     closeModal: () => void;
-    setSectionContent: Function;
+    setSectionContent: (_: SectionContent) => void;
 }> = ({ open, closeModal, setSectionContent, editor }) => {
   const [url, setUrl] = useState("");
   const [error, setError] = useState("");
@@ -58,14 +60,10 @@ const ImageInputModal: React.FC<{
     closeModal();
   }
 
-
-  
   return (
     <Modal
       open={open}
       onClose={closeModal}
-      aria-labelledby="modal-modal-title"
-      aria-describedby="modal-modal-description"
     >
       <Box sx={style}>
         <Box sx={{   display: 'flex', flexDirection: 'column', gap: 1}}>

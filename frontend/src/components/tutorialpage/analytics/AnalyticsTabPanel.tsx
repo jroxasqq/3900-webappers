@@ -2,8 +2,6 @@ import { Box, Paper, Tab, Tabs, Typography } from "@mui/material"
 import { useEffect, useState } from "react";
 import SummaryTabPanel from "./SummaryTabPanel";
 import IndividualTabPanel from "./IndividualTabPanel";
-import axios from "axios";
-import config from "@/src/config.json";
 import { fetchNumSubmissions } from "@/src/fetchHelpers";
 
 const style = {
@@ -16,6 +14,9 @@ const style = {
   gap: 3,
 };
 
+/**
+ * A tab panel for displaying tutorial analytics
+ */
 const AnalyticsTabPanel: React.FC<{
   tutorialId: string,
 }> = ({ tutorialId }) => {
@@ -24,7 +25,7 @@ const AnalyticsTabPanel: React.FC<{
 
   useEffect(() => {
     fetchNumSubmissions(setSubmissions, tutorialId);
-  }, []);
+  }, [tutorialId]);
 
   const handleChangeTab = (_: React.SyntheticEvent, newValue: string) => {
     setTab(newValue);

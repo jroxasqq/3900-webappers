@@ -1,17 +1,13 @@
 import { useState } from "react";
 import TextInput from "./TextInput";
 
-const PasswordInput: React.FC<
-  {
+const PasswordInput: React.FC<{
     setPassword: (password: string) => void,
     placeholder?: string
-  }
-> = (
-  {
-    setPassword,
-    placeholder = 'password'
-  }
-) => {
+}> = ({
+  setPassword,
+  placeholder = 'password'
+}) => {
     const [error, setError] = useState(false);
 
     return (

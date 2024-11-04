@@ -19,9 +19,7 @@ import { ClassroomSummary } from "@/types";
 import { fetchClassrooms } from "@/src/fetchHelpers";
 
 /**
- * Student Dashboard
- * - displays the different classes a student is enrolled in.
- * @returns
+ * A student dashboard that displays a student's classes.
  */
 export default function StudentDashboard() {
   const { classrooms, setClassrooms } = useAppContext();
@@ -51,8 +49,6 @@ export default function StudentDashboard() {
       <Accordion sx={{ marginTop: 5 }}>
         <AccordionSummary
           expandIcon={<ExpandMoreIcon />}
-          aria-controls="panel1-content"
-          id="panel1-header"
           sx={{ backgroundColor: "#F3F5FA" }}
         >
           <Typography variant="h6">Archived Classrooms</Typography>

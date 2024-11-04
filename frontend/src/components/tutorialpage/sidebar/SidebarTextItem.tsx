@@ -7,9 +7,22 @@ import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import { sectionData, SectionsData } from '@/types';
 import ContentDeleteModal from './ContentDeleteModal';
 import { editTutorial } from '@/src/fetchHelpers';
-import { useEffect } from 'react';
 
-const SidebarTextItem = ({
+type SidebarTextItemProps = {
+  tutorialId?: string,
+  sectionId: string,
+  section: sectionData,
+  selected: string,
+  setSelected: (_: string) => void,
+  sectionsData?: SectionsData,
+  setSectionsData?: (_: SectionsData) => void
+  role?: string
+}
+
+/**
+ * A button for adding a section to a tutorial
+ */
+const SidebarTextItem: React.FC<SidebarTextItemProps> = ({
   tutorialId,
   sectionId,
   section,
@@ -18,21 +31,12 @@ const SidebarTextItem = ({
   sectionsData,
   setSectionsData,
   role = 'student'
-}: {
-  tutorialId?: string,
-  sectionId: string,
-  section: sectionData,
-  selected: string,
-  setSelected: (_: string) => void,
-  sectionsData?: SectionsData,
-  setSectionsData?: Function
-  role?: string
 }) => {
   const [openDelete, setOpenDelete] = useState(false);
 
   // reorder sectionsData using array of section Ids
   const reorder = (order: string[]) => {
-    var newSectionsData: SectionsData = {};
+    const newSectionsData: SectionsData = {};
     if (!sectionsData || !setSectionsData || !tutorialId) return;
     for(const id of order) {
         if(sectionsData.hasOwnProperty(id)) {

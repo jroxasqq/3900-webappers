@@ -13,6 +13,9 @@ import { AdaptiveData, SectionsData, Tutorial } from "@/types";
 import SaveContent from "./contentbox/SaveContent";
 import { fetchContent, setOrderTitles } from "@/src/fetchHelpers";
 
+/**
+ * A tab panel for editing and creating tutorial sections
+ */
 const CreateContentTabPanel = ({ tutorial }: { tutorial: Tutorial }) => {
   const [titles, setTitles] = useState<string[]>([]);
   const [selected, setSelected] = useState<string>("");
@@ -23,7 +26,7 @@ const CreateContentTabPanel = ({ tutorial }: { tutorial: Tutorial }) => {
   const [sectionsData, setSectionsData] = useState({} as SectionsData);
   const hasOpened = !dayjs(tutorial.has_opened).isSame(dayjs(0));
 
-  // Retreive the tutorial if it already exists, so we can edit it.
+  // Retrieve the tutorial if it already exists, so we can edit it.
   useEffect(() => {
     fetchContent(tutorial._id, setSectionsData);
   }, []);

@@ -17,6 +17,9 @@ const style = {
   flexDirection: "column",
 };
 
+/**
+ * A tab panel for displaying tutorial analytics for each question
+ */
 const SummaryTabPanel: React.FC<{
   tutorialId: string,
 }> = ({
@@ -75,7 +78,7 @@ const SummaryTabPanel: React.FC<{
       }
     }
     fetchData();
-  }, []);
+  }, [tutorialId]);
 
   useEffect(() => {
     setGraphOptions(graphTitles.map((_, index) => {

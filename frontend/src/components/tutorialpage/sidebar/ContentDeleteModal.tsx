@@ -3,41 +3,32 @@ import { Box, Button, Modal, Typography } from "@mui/material";
 import axios from "axios";
 import config from "@/src/config.json";
 import { fetchContent } from "@/src/fetchHelpers";
+import { modalStyle } from "@/src/styles";
 
-const style = {
-  position: 'absolute',
-  top: '50%',
-  left: '50%',
-  transform: 'translate(-50%, -50%)',
-  width: 400,
-  bgcolor: 'background.paper',
-  boxShadow: 24,
-  p: 4,
-};
+type ContentDeleteModalProps = {
+  tutorialId?: string,
+  setSelected: (_: string) => void,
+  sectionId: string,
+  section: sectionData,
+  sectionsData?: SectionsData,
+  setSectionsData?: (_: SectionsData) => void,
+  open: boolean,
+  closeModal: () => void,
+}
 
-
-// A modal for content delete confirmation
-const ContentDeleteModal: React.FC<{
-    tutorialId?: string,
-    setSelected: Function,
-    sectionId: string,
-    section: sectionData,
-    sectionsData?: SectionsData,
-    setSectionsData?: Function,
-    open: boolean,
-    closeModal: () => void,
-}> = ({
+/**
+ * A modal for content delete confirmation
+ */
+const ContentDeleteModal: React.FC<ContentDeleteModalProps> = ({
     tutorialId,
     setSelected,
     sectionId,
     section,
     sectionsData,
     setSectionsData,
-    open, 
+    open,
     closeModal
 }) => {
-
-  // TODO delete based on id instead of title
   const deleteContent = async (e: { stopPropagation: () => void }) => {
     e.stopPropagation();
     if (sectionsData && setSectionsData) {
@@ -61,10 +52,8 @@ const ContentDeleteModal: React.FC<{
     <Modal
       open={open}
       onClose={closeModal}
-      aria-labelledby="modal-modal-title"
-      aria-describedby="modal-modal-description"
     >
-      <Box sx={style}>
+      <Box sx={modalStyle}>
         <Typography variant="h5">
           Delete this section?
         </Typography>

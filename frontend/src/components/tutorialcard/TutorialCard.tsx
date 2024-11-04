@@ -19,7 +19,9 @@ import dayjs from "dayjs";
 import ProgressStatusIcon from "./ProgressStatusIcon";
 import { useAppContext } from "@/src/context";
 
-// A component that displays information for a tutorial
+/**
+ * A component that displays information for a tutorial
+ */
 const TutorialCard: React.FC<{
   tutorial: TutorialSummary;
   totalStudents: number;
@@ -31,7 +33,7 @@ const TutorialCard: React.FC<{
   useEffect(() => {
     if (!role) fetchRole(setRole);
     fetchNumSubmissions(setSubmissions, tutorial.tutorial_id);
-  }, []);
+  }, [role, setRole, tutorial.tutorial_id]);
 
   const open = Boolean(menu);
   const openMenu = (event: React.MouseEvent<HTMLElement>) => {
@@ -103,7 +105,7 @@ const TutorialCard: React.FC<{
         }
         <CardHeader
           action={ role === 'educator' &&
-            <IconButton aria-label="settings" onClick={openMenu}>
+            <IconButton onClick={openMenu}>
               <MoreVertIcon style={{ color: "white" }} />
             </IconButton>
           }

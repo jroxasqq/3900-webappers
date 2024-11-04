@@ -16,6 +16,9 @@ const style = {
   gap: 3,
 };
 
+/**
+ * A tab panel for displaying tutorial analytics for individual students
+ */
 const IndividualTabPanel: React.FC<{
   tutorialId: string,
 }> = ({ tutorialId }) => {

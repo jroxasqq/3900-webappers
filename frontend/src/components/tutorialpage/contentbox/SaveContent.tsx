@@ -6,7 +6,20 @@ import { AdaptiveData, SectionsData } from '@/types';
 import config from '@/src/config.json';
 import { fetchContent } from '@/src/fetchHelpers';
 
-const SaveContent = ({
+type SaveContentProps = {
+  tutorialId: string,
+  selected: string,
+  sectionTitle: string,
+  sectionType: string,
+  sectionContent: object,
+  adaptiveData: AdaptiveData,
+  setSectionsData: (_: SectionsData) => void,
+}
+
+/**
+ * An button for saving a tutorial section
+ */
+const SaveContent: React.FC<SaveContentProps> = ({
   tutorialId,
   selected,
   sectionTitle,
@@ -14,14 +27,6 @@ const SaveContent = ({
   sectionContent,
   adaptiveData,
   setSectionsData
-}: {
-  tutorialId: string,
-  selected: string,
-  sectionTitle: string,
-  sectionType: string,
-  sectionContent: Object,
-  adaptiveData: AdaptiveData,
-  setSectionsData: Function
 }) => {
   const [savedMessage, setSavedMessage] = useState("");
 

@@ -34,8 +34,6 @@ export default function EducatorDashboard() {
       <Accordion sx={{ marginTop: 5 }}>
         <AccordionSummary
           expandIcon={<ExpandMoreIcon />}
-          aria-controls="panel1-content"
-          id="panel1-header"
           sx={{ backgroundColor: '#F3F5FA' }}
         >
           <Typography variant='h6'>

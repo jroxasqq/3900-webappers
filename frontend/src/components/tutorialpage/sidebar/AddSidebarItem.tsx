@@ -1,10 +1,13 @@
 import { MenuItem } from "@mui/material";
 import axios from "axios";
 
-import { SectionsData } from "@/types";
 import config from "@/src/config.json";
 import { fetchContent } from "@/src/fetchHelpers";
+import { SectionsData } from "@/types";
 
+/**
+ * A button for adding a section to a tutorial
+ */
 const AddSidebarItem = ({
   tutorialId,
   titles,
@@ -12,12 +15,12 @@ const AddSidebarItem = ({
 }: {
   tutorialId: string,
   titles: string[],
-  setSectionsData: Function
+  setSectionsData: (_: SectionsData) => void,
 }) => {
   const handleClick = async () => {
 
     // Find unique name for the new section.
-    let name = 'Untitled Section';
+    const name = 'Untitled Section';
     let counter = 1;
     while (true) {
       if (titles.includes(`${name} ${counter}`))
