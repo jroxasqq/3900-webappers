@@ -29,10 +29,13 @@ const TutorialCard: React.FC<{
   const [menu, setMenu] = useState<null | HTMLElement>(null);
   const { role, setRole } = useAppContext();
   const [submissions, setSubmissions] = useState<number>();
+  const pathnameList = usePathname().split('/');
 
   useEffect(() => {
     if (!role) fetchRole(setRole);
-    fetchNumSubmissions(setSubmissions, tutorial.tutorial_id);
+    const classroomId = pathnameList[pathnameList.indexOf('classroom') + 1];
+
+    fetchNumSubmissions(classroomId, tutorial.tutorial_id, setSubmissions);
   }, [role, setRole, tutorial.tutorial_id]);
 
   const open = Boolean(menu);

@@ -6,6 +6,7 @@ import { UserStats } from "@/types";
 import axios from "axios";
 import config from "@/src/config.json";
 import { formatMinutesSeconds } from "@/src/dateHelpers";
+import { usePathname } from "next/navigation";
 
 const style = {
   width: "80vw",
@@ -24,6 +25,7 @@ const IndividualTabPanel: React.FC<{
 }> = ({ tutorialId }) => {
   const [selectedId, setSelectedId] = useState<GridRowId>("");
   const [rows, setRows] = useState<UserStats[]>([]);
+  const pathnameList = usePathname().split('/');
 
   const formatString = (str: string) => {
     str = str.split('_').join(' ');
@@ -34,11 +36,14 @@ const IndividualTabPanel: React.FC<{
     const fetchData = async () => {
       try {
         const token = localStorage.getItem("token");
+        const classroomId = pathnameList[pathnameList.indexOf('classroom') + 1];
     
-        const res = await axios.get(`${config.BASE_URL}/api/data/tutorial/${tutorialId}/`, {
-          params: { view: "individual" },
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        const res = await axios.get(
+          `${config.BASE_URL}/api/classroom/${classroomId}/tutorial/${tutorialId}/data?view=individual`, 
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        );
 
         for (const student of res.data) {
           const newRow = {

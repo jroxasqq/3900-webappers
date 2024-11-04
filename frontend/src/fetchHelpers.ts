@@ -483,23 +483,27 @@ export const saveProgress = async (
  * Fetches a given tutorial's number of submissions and passes
  * it into the given setter.
  *
+ * @param classroomId - id of the classroom to fetch submissions of
  * @param tutorialId - id of the tutorial to fetch submissions of
  * @param setSubmissions - setter to set the new submission count value
  */
 export const fetchNumSubmissions = async (
-  setSubmissions: (_: number) => void,
-  tutorialId: string
+  classroomId: string,
+  tutorialId: string,
+  setSubmissions: (_: number) => void
 ) => {
   try {
     const token = localStorage.getItem("token");
 
     const res = await axios.get(
-      `${config.BASE_URL}/api/data/tutorial/${tutorialId}/`,
+      `${config.BASE_URL}/api/classroom/${classroomId}/tutorial/${tutorialId}/data`,
       {
         params: { view: "individual" },
         headers: { Authorization: `Bearer ${token}` },
       }
     );
+
+    console.log(res.data);
 
     setSubmissions(
       res.data.filter(
