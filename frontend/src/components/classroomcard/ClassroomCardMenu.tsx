@@ -18,10 +18,10 @@ const ClassroomCardMenu: React.FC<{
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [archiveOpen, setArchiveOpen] = useState(false);
-  const [role, setRole] = useState("");
+  const { role, setRole } = useAppContext();
 
   useEffect(() => {
-    fetchRole(setRole);
+    if (!role) fetchRole(setRole);
   }, []);
 
   const handleLeave = () => {

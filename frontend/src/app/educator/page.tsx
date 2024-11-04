@@ -17,7 +17,7 @@ export default function EducatorDashboard() {
 
   useEffect(() => {
     fetchClassrooms(setClassrooms);
-  }, [classrooms, setClassrooms]);
+  }, [setClassrooms]);
 
   const [addOpen, setAddOpen] = useState(false);
 

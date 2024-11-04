@@ -85,6 +85,20 @@ export type UserStats = {
   time: string;
 };
 
+export type SummaryStats = {
+  title: string;
+  percentage: number;
+  average_time_taken: number;
+  total_responses: number;
+};
+
+export type SummaryStatsCsv = {
+  Title: string;
+  "Percentage Correct": number;
+  "Average Time Taken": number;
+  "Percentage Given": number;
+};
+
 export type SectionMultipleChoice = {
   question: string;
   options: string[];
