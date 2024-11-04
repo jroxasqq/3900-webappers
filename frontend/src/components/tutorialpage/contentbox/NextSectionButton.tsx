@@ -14,6 +14,7 @@ interface NextSectionButtonProps {
   setReattemptMessage: (_: string) => void;
   onNextSection: (nextContentId: Order) => void;
   startTime: Dayjs | null;
+  hasNoAttempts: boolean;
 }
 
 /**
@@ -29,6 +30,7 @@ const NextSectionButton: React.FC<NextSectionButtonProps> = ({
   setReattemptMessage,
   onNextSection,
   startTime,
+  hasNoAttempts,
 }) => {
   const handleClick = async () => {
     responseData.time_taken = dayjs().diff(startTime, "second");
@@ -69,6 +71,7 @@ const NextSectionButton: React.FC<NextSectionButtonProps> = ({
       variant="contained"
       sx={{ backgroundColor: "#8d5dd7", mt: "16px" }}
       onClick={handleClick}
+      disabled={hasNoAttempts}
     >
       <NavigateNextIcon />
     </Button>

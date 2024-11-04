@@ -12,6 +12,7 @@ interface StudentContentBoxProps {
   tutorialId: string;
   onNextSection: (nextContentId: Order) => void;
   startTime: Dayjs | null;
+  hasNoAttempts: boolean;
 }
 
 /**
@@ -22,6 +23,7 @@ const StudentContentBox: React.FC<StudentContentBoxProps> = ({
   tutorialId,
   onNextSection,
   startTime,
+  hasNoAttempts,
 }) => {
   const [responseData, setResponseData] = useState({});
   const [reattemptMessage, setReattemptMessage] = useState("");
@@ -92,6 +94,7 @@ const StudentContentBox: React.FC<StudentContentBoxProps> = ({
           <StudentMCQSection
             currSection={currSection as MCQ}
             setResponseData={setResponseData}
+            hasNoAttempts={hasNoAttempts}
           />
         )}
         {currSection.type === "hotspot" && (
@@ -117,6 +120,7 @@ const StudentContentBox: React.FC<StudentContentBoxProps> = ({
           setReattemptMessage={setReattemptMessage}
           onNextSection={onNextSection}
           startTime={startTime}
+          hasNoAttempts={hasNoAttempts}
         />
       </Box>
     </Box>

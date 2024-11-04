@@ -12,6 +12,7 @@ import { useState } from "react";
 interface StudentMCQSectionProps {
   currSection: MCQ;
   setResponseData: (_: (prevResponseData: MCQRequest) => MCQRequest) => void;
+  hasNoAttempts: boolean;
 }
 
 /**
@@ -20,6 +21,7 @@ interface StudentMCQSectionProps {
 const StudentMCQSection: React.FC<StudentMCQSectionProps> = ({
   currSection,
   setResponseData,
+  hasNoAttempts,
 }) => {
   const [value, setValue] = useState<string>("");
 
@@ -48,6 +50,14 @@ const StudentMCQSection: React.FC<StudentMCQSectionProps> = ({
         >
           {currSection.options.map((option, index) => (
             <FormControlLabel
+              sx={{
+                backgroundColor:
+                  hasNoAttempts && option === currSection.correct_answer
+                    ? "lightgreen"
+                    : hasNoAttempts && option === value
+                      ? "lightcoral"
+                      : "",
+              }}
               key={index}
               value={option}
               control={<Radio />}
