@@ -30,14 +30,14 @@ export default function Page({
   const [order, setOrder] = useState<TutorialContent[]>([]);
   const [nextContentId, setNextContentId] = useState<string>("");
 
+  // Fetch classroom
   useEffect(() => {
     fetchClassroom(params.classroomid, setClassroom);
   }, [params.classroomid]);
 
+  // Fetch tutorial
   useEffect(() => {
     fetchTutorial(params.tutorialid, setTutorial);
-    // console.log('this is the tutorial: ')
-    // console.log(tutorial);
   }, [params.tutorialid]);
 
   // Initialise section order
@@ -61,10 +61,14 @@ export default function Page({
     initializeOrderWithFirstQuestion();
   }, [tutorial, params.tutorialid]);
 
+  /**
+   * Fetch content id of next section and update order state
+   * @param nextContentId
+   * @condition if nextContentId is "End" -> set as complete and navigate
+   */
   const fetchAndAppendNextSection = async (nextContentId: Order) => {
     try {
       if (!nextContentId || nextContentId === "End") {
-        console.log("doing this");
         saveProgress(
           params.tutorialid,
           order[order.length - 1]._id,
@@ -84,10 +88,9 @@ export default function Page({
     }
   };
 
+  // Save student progress when entering new section
   useEffect(() => {
     if (order.length !== 0) {
-      console.log("the order has changed");
-      console.log(order[order.length - 1]);
       if (nextContentId !== "End") {
         saveProgress(
           params.tutorialid,
