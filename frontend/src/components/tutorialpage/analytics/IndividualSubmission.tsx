@@ -25,7 +25,7 @@ const IndividualSubmission: React.FC<{
   // Retreive the tutorial questions
   useEffect(() => {
     fetchContent(tutorialId, setSectionsData);
-    // TO DO: display answers using student review components
+    // TODO: display answers using student review components
   }, []);
 
   return (

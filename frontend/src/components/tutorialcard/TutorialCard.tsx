@@ -92,7 +92,7 @@ const TutorialCard: React.FC<{
             router.push(`${pathname}/tutorial/${tutorial.tutorial_id}/create`);
           } else {
             if (tutorial.status === "closed" || tutorial.progress_state === "complete") {
-              // TO DO: add push to review route
+              // TODO: add push to review route
             }
             router.push(`${pathname}/tutorial/${tutorial.tutorial_id}`);
           }
