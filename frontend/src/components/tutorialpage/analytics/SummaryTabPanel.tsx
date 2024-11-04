@@ -1,9 +1,13 @@
-import { Box, Paper, Typography } from "@mui/material"
-import ReactEcharts from "echarts-for-react"; 
+import { Box, Button, Paper, Typography } from "@mui/material"
+import ReactEcharts from "echarts-for-react";
 import { graphic } from 'echarts';
 import { useEffect, useState } from "react";
 import axios from "axios";
 import config from "@/src/config.json";
+import { formatMinutesSeconds } from "@/src/dateHelpers";
+import { SummaryStats, SummaryStatsCsv } from "@/types";
+import DownloadIcon from '@mui/icons-material/Download';
+import { convertArrayToCSV } from 'convert-array-to-csv';
 
 const style = {
   width: "80vw",
@@ -21,12 +25,6 @@ const SummaryTabPanel: React.FC<{
   const percentageFormatter = (value: number) => {
     return `${value}%`;
   }
-  
-  const timeFormatter = (value: number) => {
-    const minutes = Math.floor(value / 60).toString().padStart(2, '0');
-    const seconds = (value % 60).toString().padStart(2, '0');
-    return `${minutes}:${seconds}`;
-  }
 
   const graphTitles = [
     "Percentage of students answering question correctly",
@@ -35,12 +33,13 @@ const SummaryTabPanel: React.FC<{
   ];
   const formatters = [
     percentageFormatter,
-    timeFormatter,
+    formatMinutesSeconds,
     percentageFormatter,
   ]
   const [questionTitles, setQuestionTitles] = useState<string[]>([]);
   const [data, setData] = useState<number[][]>([[],[],[]]);
   const [graphOptions, setGraphOptions] = useState<object[]>([]);
+  const [csvData, setCsvData] = useState<SummaryStatsCsv[]>([]);
   
   useEffect(() => {
     const fetchData = async () => {
@@ -51,6 +50,7 @@ const SummaryTabPanel: React.FC<{
           params: { view: "summary" },
           headers: { Authorization: `Bearer ${token}` },
         });
+
         const fetchedQuestionTitles = [];
         const fetchedData: number[][] = [[],[],[]];
         for (const questionData of res.data) {
@@ -59,6 +59,15 @@ const SummaryTabPanel: React.FC<{
           fetchedData[1].push(questionData.average_time_taken);
           fetchedData[2].push(questionData.total_responses);
         }
+
+        setCsvData([...res.data.map(
+          ({ title, percentage, average_time_taken, total_responses }: SummaryStats) =>
+          ({ "Title": title,
+            "Percentage Correct": percentage,
+            "Average Time Taken": average_time_taken,
+            "Percentage Given": total_responses
+          }))]);
+
         setData([...fetchedData]);
         setQuestionTitles([...fetchedQuestionTitles]);
       } catch (error) {
@@ -99,8 +108,11 @@ const SummaryTabPanel: React.FC<{
       xAxis: {
         type: 'value',
         boundaryGap: [0, 0.01],
-        min: 0,
-        max: 100,
+        min: index !== 1 ? 0 : null,
+        max: index !== 1 ? 100 : null,
+        axisLabel: {
+          formatter: formatters[index]
+        }
       },
       yAxis: {
         type: 'category',
@@ -124,8 +136,25 @@ const SummaryTabPanel: React.FC<{
   }))
   }, [questionTitles, data]);
 
+  const downloadCSV = (): void => {
+    if (csvData.length === 0) return;
+    const csv = convertArrayToCSV(csvData);
+
+    const element = document.createElement("a");
+    const file = new Blob([csv], {type: 'text/csv;charset=utf-8'});
+    element.href = URL.createObjectURL(file);
+    element.download = "data.csv";
+    document.body.appendChild(element);
+    element.click();
+  }
+
   return (
     <Box sx={{ display: "flex", flexDirection: 'column', alignItems: "center" }}>
+      <Paper sx={style}>
+        <Button startIcon={<DownloadIcon />} onClick={downloadCSV} >
+          Download Graphs as CSV
+        </Button>
+      </Paper>
       { graphTitles.length === graphOptions.length  &&
         graphTitles.map((title, index) =>
         <Paper key={index} sx={style}>

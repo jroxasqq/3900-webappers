@@ -10,6 +10,7 @@ const style = {
   width: "80vw",
   marginTop: 1,
   padding: 4,
+  paddingBottom: 0,
   display: "flex",
   flexDirection: "column",
   gap: 3,

@@ -15,3 +15,9 @@ export const formatTime = (rawDate: Dayjs | null): string => {
     return rawDate.format("h:mm a");
   }
 };
+
+export const formatMinutesSeconds = (value: number) => {
+  const minutes = Math.floor(value / 60).toString();
+  const seconds = (Math.floor(value) % 60).toString().padStart(2, "0");
+  return `${minutes}:${seconds}`;
+};

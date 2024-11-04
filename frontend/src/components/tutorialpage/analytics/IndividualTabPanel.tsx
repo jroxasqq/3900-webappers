@@ -5,6 +5,7 @@ import IndividualSubmission from "./IndividualSubmission";
 import { UserStats } from "@/types";
 import axios from "axios";
 import config from "@/src/config.json";
+import { formatMinutesSeconds } from "@/src/dateHelpers";
 
 const style = {
   width: "80vw",
@@ -25,12 +26,6 @@ const IndividualTabPanel: React.FC<{
     str = str.split('_').join(' ');
     return String(str).charAt(0).toUpperCase() + String(str).slice(1);
   }
-
-  const formatTime = (value: number) => {
-    const minutes = Math.floor(value / 60).toString().padStart(2, '0');
-    const seconds = (value % 60).toString().padStart(2, '0');
-    return `${minutes}:${seconds}`;
-  }
   
   useEffect(() => {
     const fetchData = async () => {
@@ -42,6 +37,8 @@ const IndividualTabPanel: React.FC<{
           headers: { Authorization: `Bearer ${token}` },
         });
 
+        console.log(res.data);
+
         for (const student of res.data) {
           const newRow = {
             id: student.user_id,
@@ -49,7 +46,7 @@ const IndividualTabPanel: React.FC<{
             zid: student.z_id,
             progress_status: formatString(student.state),
             score: `${student.score}%`,
-            time: formatTime(student.total_time_taken)
+            time: formatMinutesSeconds(student.total_time_taken)
           };
 
           setRows([...rows, newRow]);
@@ -71,7 +68,6 @@ const IndividualTabPanel: React.FC<{
   ];
 
   const paginationModel = { page: 0, pageSize: 10 };
-
 
   return (
     <Box sx={{ display: "flex", flexDirection: 'column', alignItems: "center" }}>
