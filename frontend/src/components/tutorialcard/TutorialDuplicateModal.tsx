@@ -30,7 +30,6 @@ const TutorialDuplicateModal = ({
     e.stopPropagation();
     if (targetClassroom === "") return;
     try {
-      // TODO: add API call for duplicating classroom
       const auth = { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } };
       const body = {
         classroom_id: targetClassroom
