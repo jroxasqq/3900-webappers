@@ -348,6 +348,36 @@ export const fileToDataUrl = (file: Blob) => {
   return dataUrlPromise;
 };
 
+/**
+ * Saves the last question accessed in a tutorial to preserve student progress
+ * for when the student resumes the tutorial.
+ *
+ * @param {tutorialId} - id of tutorial
+ * @param {contentId} - id of content section
+ * @param {state} "in_progress" or "complete"
+ */
+export const saveProgress = async (
+  tutorialId: string,
+  contentId: string,
+  state: string
+) => {
+  try {
+    const reqBody = { state: state };
+    const token = localStorage.getItem("token");
+    const res = await axios.post(
+      `${config.BASE_URL}/api/tutorial/${tutorialId}/content/${contentId}`,
+      reqBody,
+      {
+        headers: { Authorization: `Bearer ${token}` },
+      }
+    );
+    console.log(res.data.message);
+  } catch (error) {
+    console.log("Error saving progress:", error);
+    throw error;
+  }
+};
+
 export const fetchNumSubmissions = async (
   setSubmissions: (_: number) => void,
   tutorialId: string

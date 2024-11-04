@@ -106,10 +106,10 @@ export type SectionMultipleChoice = {
 };
 
 export type SectionContent = {
-  content: Object[];
+  content: object[];
 };
 
-export type SectionDragAndDrop = {}; // NOT IMPLEMENTED.
+export type SectionDragAndDrop = object; // NOT IMPLEMENTED.
 
 export type SectionHotspot = {
   question: string;
@@ -168,8 +168,8 @@ export type TutorialContent = {
   question?: string; // question sections
   options?: string[]; // multiple choice section
   correct_answer?: string; // multiple choice section
-  content?: Object[]; // content section
-  map?: Object;
+  content?: object[]; // content section
+  map?: object;
   image_url?: string;
   answer_region?: string;
   adaptive_pathway: AdaptiveData;
@@ -182,7 +182,7 @@ export type Content = {
   tutorial_id: string;
   type: string;
   title: string;
-  content: Object[];
+  content: object[];
   adaptive_pathway: AdaptiveData;
 };
 

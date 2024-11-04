@@ -27,7 +27,7 @@ export const NextSectionButton: React.FC<NextSectionButtonProps> = ({
         contentId,
         responseData
       );
-      console.log(nextContentId);
+      // console.log(nextContentId);
       onNextSection(nextContentId); // Pass the next ID back to the parent component
     } catch (error) {
       console.error("Error fetching next section:", error);
