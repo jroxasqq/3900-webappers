@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
 import copy
 from pprint import pp
+from server import get_db
 
 current_time = datetime.now(timezone.utc)
 future_time = current_time + timedelta(weeks=1)
@@ -1187,7 +1188,6 @@ class TestSaveProgress():
 
         # test progress is present when retrieving tutorials
         tutorial_list = client.get(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'}).get_json()
-        pp(tutorial_list)
 
         for tute in tutorial_list:
             if tute["tutorial_id"] == tute_id1:
@@ -1199,5 +1199,16 @@ class TestSaveProgress():
             elif tute["tutorial_id"] == tute_id3:
                 assert tute["progress_state"] == "not_started"
                 assert tute["current_content"] == tute3_content1
+
+        # update in_progress to complete
+        tute1_complete = {"state": "complete"}
+        res = client.post(f'/api/tutorial/{tute_id1}/content/{tute1_content3}', headers={'Authorization': f'Bearer {token}'},json=tute1_complete)
+        tutorial_list = client.get(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'}).get_json()
+
+        for tute in tutorial_list:
+            if tute["tutorial_id"] == tute_id1:
+                assert tute["progress_state"] == "complete"
+                assert tute["current_content"] == tute1_content1
+
 
 
