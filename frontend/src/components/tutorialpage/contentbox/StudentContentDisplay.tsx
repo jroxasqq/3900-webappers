@@ -25,7 +25,6 @@ const StudentContentDisplay: React.FC<{
 
   useEffect(() => {
     if (editor) {
-      console.log(sectionContent);
       editor.commands.setContent(generateHTML(sectionContent, extensions));
     }
     setResponseData({});

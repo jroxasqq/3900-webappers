@@ -84,7 +84,6 @@ const SettingsTabPanel: React.FC<{
       body.has_opened = has_opened;
       setHasOpened(has_opened);
     }
-    console.log(body);
     editTutorial(tutorialId, body);
     setTutorial({ ...tutorial, ...body } as Tutorial);
   }

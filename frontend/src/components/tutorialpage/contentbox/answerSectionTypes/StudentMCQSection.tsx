@@ -32,13 +32,6 @@ const StudentMCQSection: React.FC<StudentMCQSectionProps> = ({
       attempt: 1, // TODO: fix
     };
     setResponseData(responseData);
-    console.log(responseData);
-  };
-
-  const handleConsoleLog = () => {
-    console.log("Selected option:", value);
-    console.log("Currect section:", currSection);
-    console.log("Available options:", currSection.options);
   };
 
   return (
@@ -64,8 +57,6 @@ const StudentMCQSection: React.FC<StudentMCQSectionProps> = ({
           ))}
         </RadioGroup>
       </FormControl>
-
-      <Button onClick={handleConsoleLog}>Console Log!</Button>
     </>
   );
 };

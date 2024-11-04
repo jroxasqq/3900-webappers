@@ -40,8 +40,6 @@ const IndividualTabPanel: React.FC<{
           headers: { Authorization: `Bearer ${token}` },
         });
 
-        console.log(res.data);
-
         for (const student of res.data) {
           const newRow = {
             id: student.user_id,

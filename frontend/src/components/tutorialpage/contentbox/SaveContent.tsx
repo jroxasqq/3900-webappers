@@ -41,8 +41,6 @@ const SaveContent: React.FC<SaveContentProps> = ({
         adaptive_pathway: adaptiveData
       };
 
-      console.log(body);
-
       // Update content data in the backend.
       await axios.put(`${config.BASE_URL}/api/tutorial/${tutorialId}/content/${selected}`, body, auth);
 
