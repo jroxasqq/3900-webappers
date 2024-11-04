@@ -1,6 +1,9 @@
 import { useState } from "react";
 import TextInput from "./TextInput";
 
+/**
+ * A text input for emails
+ */
 const EmailInput = ({ setEmail }: { setEmail: (email: string) => void }) => {
   const [error, setError] = useState(false);
 

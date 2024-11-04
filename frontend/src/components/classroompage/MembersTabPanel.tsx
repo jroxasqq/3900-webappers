@@ -10,7 +10,9 @@ import config from "@/src/config.json";
 import { fetchRole } from "@/src/fetchHelpers";
 import { useAppContext } from "@/src/context";
 
-// A tab panel that displays classroom join codes and members
+/**
+ * A tab panel that displays classroom join codes and members
+ */
 const MembersTabPanel: React.FC<{
   classroom: Classroom;
 }> = ({ classroom }) => {
@@ -21,7 +23,7 @@ const MembersTabPanel: React.FC<{
 
   useEffect(() => {
     if (!role) fetchRole(setRole);
-  }, []);
+  });
 
   const fetchUser = (userId: string) => {
     const token = localStorage.getItem("token");
@@ -46,7 +48,7 @@ const MembersTabPanel: React.FC<{
     };
 
     fetchMembers();
-  }, []);
+  }, [classroom.educators, classroom.students]);
 
   const leaveClassroom = async (userId: string) => {
     try {

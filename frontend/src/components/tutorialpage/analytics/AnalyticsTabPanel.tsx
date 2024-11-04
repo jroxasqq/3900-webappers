@@ -2,9 +2,8 @@ import { Box, Paper, Tab, Tabs, Typography } from "@mui/material"
 import { useEffect, useState } from "react";
 import SummaryTabPanel from "./SummaryTabPanel";
 import IndividualTabPanel from "./IndividualTabPanel";
-import axios from "axios";
-import config from "@/src/config.json";
 import { fetchNumSubmissions } from "@/src/fetchHelpers";
+import { usePathname } from "next/navigation";
 
 const style = {
   width: "80vw",
@@ -16,15 +15,21 @@ const style = {
   gap: 3,
 };
 
+/**
+ * A tab panel for displaying tutorial analytics
+ */
 const AnalyticsTabPanel: React.FC<{
   tutorialId: string,
 }> = ({ tutorialId }) => {
   const [tab, setTab] = useState("Summary");
   const [submissions, setSubmissions] = useState<number>();
+  const pathnameList = usePathname().split('/');
+
 
   useEffect(() => {
-    fetchNumSubmissions(setSubmissions, tutorialId);
-  }, []);
+    const classroomId = pathnameList[pathnameList.indexOf('classroom') + 1];
+    fetchNumSubmissions(classroomId, tutorialId, setSubmissions);
+  }, [tutorialId]);
 
   const handleChangeTab = (_: React.SyntheticEvent, newValue: string) => {
     setTab(newValue);

@@ -19,7 +19,9 @@ import dayjs from "dayjs";
 import ProgressStatusIcon from "./ProgressStatusIcon";
 import { useAppContext } from "@/src/context";
 
-// A component that displays information for a tutorial
+/**
+ * A component that displays information for a tutorial
+ */
 const TutorialCard: React.FC<{
   tutorial: TutorialSummary;
   totalStudents: number;
@@ -27,11 +29,14 @@ const TutorialCard: React.FC<{
   const [menu, setMenu] = useState<null | HTMLElement>(null);
   const { role, setRole } = useAppContext();
   const [submissions, setSubmissions] = useState<number>();
+  const pathnameList = usePathname().split('/');
 
   useEffect(() => {
     if (!role) fetchRole(setRole);
-    fetchNumSubmissions(setSubmissions, tutorial.tutorial_id);
-  }, []);
+    const classroomId = pathnameList[pathnameList.indexOf('classroom') + 1];
+
+    fetchNumSubmissions(classroomId, tutorial.tutorial_id, setSubmissions);
+  }, [role, setRole, tutorial.tutorial_id]);
 
   const open = Boolean(menu);
   const openMenu = (event: React.MouseEvent<HTMLElement>) => {
@@ -90,7 +95,7 @@ const TutorialCard: React.FC<{
             router.push(`${pathname}/tutorial/${tutorial.tutorial_id}/create`);
           } else {
             if (tutorial.status === "closed" || tutorial.progress_state === "complete") {
-              // TO DO: add push to review route
+              // TODO: add push to review route
             }
             router.push(`${pathname}/tutorial/${tutorial.tutorial_id}`);
           }
@@ -103,7 +108,7 @@ const TutorialCard: React.FC<{
         }
         <CardHeader
           action={ role === 'educator' &&
-            <IconButton aria-label="settings" onClick={openMenu}>
+            <IconButton onClick={openMenu}>
               <MoreVertIcon style={{ color: "white" }} />
             </IconButton>
           }

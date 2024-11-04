@@ -4,6 +4,9 @@ import Icon from "./../../../assets/Catalyst.svg";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 
+/**
+ * A logo component for displaying in the nav bar
+ */
 const NavbarLogo: React.FC<{
   text?: string;
   role?: string;

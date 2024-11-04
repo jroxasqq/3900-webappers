@@ -7,7 +7,9 @@ import ClassroomArchiveModal from "./ClassroomArchiveModal";
 import { fetchRole, leaveClassroom } from "@/src/fetchHelpers";
 import { useAppContext } from "@/src/context";
 
-// A menu component for classrooms
+/**
+ * A menu component for classrooms
+ */
 const ClassroomCardMenu: React.FC<{
   classroom: ClassroomSummary;
   menu: null | HTMLElement;
@@ -22,7 +24,7 @@ const ClassroomCardMenu: React.FC<{
 
   useEffect(() => {
     if (!role) fetchRole(setRole);
-  }, []);
+  });
 
   const handleLeave = () => {
     const userId = localStorage.getItem("userId") || "";
@@ -31,8 +33,6 @@ const ClassroomCardMenu: React.FC<{
 
   return (
     <Menu
-      id="demo-positioned-menu"
-      aria-labelledby="demo-positioned-button"
       anchorEl={menu}
       open={open}
       onClose={closeMenu}

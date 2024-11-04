@@ -1,10 +1,10 @@
 import { Hotspot, MCQ, Order, TutorialContent } from "@/types";
 import { Box, Typography } from "@mui/material";
 import React, { useState } from "react";
-import { StudentContentDisplay } from "./StudentContentDisplay";
-import { StudentMCQSection } from "./answerSectionTypes/StudentMCQSection";
-import { NextSectionButton } from "./NextSectionButton";
-import { StudentHotspotSection } from "./answerSectionTypes/StudentHotspotSection";
+import StudentContentDisplay from "./StudentContentDisplay";
+import StudentMCQSection from "./answerSectionTypes/StudentMCQSection";
+import NextSectionButton from "./NextSectionButton";
+import StudentHotspotSection from "./answerSectionTypes/StudentHotspotSection";
 import { Dayjs } from "dayjs";
 
 interface StudentContentBoxProps {
@@ -14,6 +14,9 @@ interface StudentContentBoxProps {
   startTime: Dayjs | null;
 }
 
+/**
+ * A component for displaying a tutorial section to a student
+ */
 const StudentContentBox: React.FC<StudentContentBoxProps> = ({
   currSection,
   tutorialId,

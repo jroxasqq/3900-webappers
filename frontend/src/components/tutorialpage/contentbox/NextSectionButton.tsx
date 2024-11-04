@@ -13,7 +13,11 @@ interface NextSectionButtonProps {
   startTime: Dayjs | null;
 }
 
-export const NextSectionButton: React.FC<NextSectionButtonProps> = ({
+/**
+ * An button for submitting an answer on a tutorial question
+ * and navigating to the next question.
+ */
+const NextSectionButton: React.FC<NextSectionButtonProps> = ({
   tutorialId,
   contentId,
   responseData,
@@ -45,3 +49,5 @@ export const NextSectionButton: React.FC<NextSectionButtonProps> = ({
     </Button>
   );
 };
+
+export default NextSectionButton;

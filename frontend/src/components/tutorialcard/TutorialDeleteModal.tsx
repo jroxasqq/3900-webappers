@@ -3,18 +3,11 @@ import { Box, Button, Modal, Typography } from '@mui/material';
 import axios from 'axios';
 
 import config from '@/src/config.json';
+import { modalStyle } from '@/src/styles';
 
-const style = {
-  position: 'absolute',
-  top: '50%',
-  left: '50%',
-  transform: 'translate(-50%, -50%)',
-  width: 400,
-  bgcolor: 'background.paper',
-  boxShadow: 24,
-  p: 4,
-};
-
+/**
+ * A modal for tutorial deletion confirmation
+ */
 const TutorialDeleteModal = ({
   tutorial,
   open,
@@ -43,10 +36,8 @@ const TutorialDeleteModal = ({
     <Modal
       open={open}
       onClose={closeModal}
-      aria-labelledby="modal-modal-title"
-      aria-describedby="modal-modal-description"
     >
-      <Box sx={style}>
+      <Box sx={modalStyle}>
         <Typography variant="h5">
           Delete this tutorial?
         </Typography>

@@ -1,12 +1,10 @@
 import { useState } from "react";
-import { Box, Divider, IconButton, styled, ToggleButton, ToggleButtonGroup, Toolbar } from "@mui/material";
+import { Box, Divider, IconButton, styled, ToggleButton, ToggleButtonGroup } from "@mui/material";
 import { toggleButtonGroupClasses } from '@mui/material/ToggleButtonGroup';
 
 import FormatBoldIcon from '@mui/icons-material/FormatBold';
 import FormatItalicIcon from '@mui/icons-material/FormatItalic';
 import FormatUnderlinedIcon from '@mui/icons-material/FormatUnderlined';
-import FormatListNumberedIcon from '@mui/icons-material/FormatListNumbered';
-import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
 import FormatStrikethroughIcon from '@mui/icons-material/FormatStrikethrough';
 import ImageIcon from '@mui/icons-material/Image';
 import MovieIcon from '@mui/icons-material/Movie';
@@ -15,6 +13,7 @@ import MovieIcon from '@mui/icons-material/Movie';
 import YoutubeInputModal from "./YoutubeInputModal";
 import ImageInputModal from "./ImageInputModal";
 import { Editor } from "@tiptap/react";
+import { SectionContent } from "@/types";
 
 
 const StyledToggleButtonGroup = styled(ToggleButtonGroup)(({ theme }) => ({
@@ -33,13 +32,15 @@ const StyledToggleButtonGroup = styled(ToggleButtonGroup)(({ theme }) => ({
     },
 }));
 
+/**
+ * A menu bar for text formatting or adding images or videos to the text editor
+ */
 const MenuBar: React.FC<{
   editor: Editor;
-  setSectionContent: Function;
+  setSectionContent: (_: SectionContent) => void;
 }> = ({ editor, setSectionContent }) => {
   const [videoInputOpen, setVideoInputOpen] = useState(false);
   const [imageInputOpen, setImageInputOpen] = useState(false); 
-
 
   return (
     <Box sx={{ backgroundColor: '#F3F5FA' }}>
@@ -71,26 +72,6 @@ const MenuBar: React.FC<{
         <FormatStrikethroughIcon />
       </ToggleButton>
       <Divider flexItem orientation="vertical" sx={{ mx: 0.5, my: 1 }} />
-      {/* <ToggleButton value="bullet list">
-        <FormatListBulletedIcon />
-      </ToggleButton>
-      <ToggleButton value="number list">
-        <FormatListNumberedIcon />
-      </ToggleButton>
-      <Divider flexItem orientation="vertical" sx={{ mx: 0.5, my: 1 }} />
-      <ToggleButton value="heading2"
-        onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
-        selected={editor.isActive('heading', { level: 2 })}
-      >
-        Heading
-      </ToggleButton>
-      <ToggleButton value="heading4"
-        onClick={() => editor.chain().focus().toggleHeading({ level: 4 }).run()}
-        selected={editor.isActive('heading', { level: 4 })}
-      >
-        Subheading
-      </ToggleButton>
-      <Divider flexItem orientation="vertical" sx={{ mx: 0.5, my: 1 }} /> */}
       <IconButton onClick={() => setImageInputOpen(true)}>
         <ImageIcon />
       </IconButton>

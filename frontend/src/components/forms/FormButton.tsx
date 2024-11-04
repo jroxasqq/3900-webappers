@@ -3,6 +3,9 @@
 import { Button } from '@mui/material';
 import { MouseEventHandler } from 'react';
 
+/**
+ * A labelled button component
+ */
 const FormButton: React.FC<
   {
     label: string,

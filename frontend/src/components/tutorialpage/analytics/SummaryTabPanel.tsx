@@ -8,6 +8,7 @@ import { formatMinutesSeconds } from "@/src/dateHelpers";
 import { SummaryStats, SummaryStatsCsv } from "@/types";
 import DownloadIcon from '@mui/icons-material/Download';
 import { convertArrayToCSV } from 'convert-array-to-csv';
+import { usePathname } from 'next/navigation';
 
 const style = {
   width: "80vw",
@@ -17,6 +18,9 @@ const style = {
   flexDirection: "column",
 };
 
+/**
+ * A tab panel for displaying tutorial analytics for each question
+ */
 const SummaryTabPanel: React.FC<{
   tutorialId: string,
 }> = ({
@@ -40,24 +44,30 @@ const SummaryTabPanel: React.FC<{
   const [data, setData] = useState<number[][]>([[],[],[]]);
   const [graphOptions, setGraphOptions] = useState<object[]>([]);
   const [csvData, setCsvData] = useState<SummaryStatsCsv[]>([]);
+  const pathnameList = usePathname().split('/');
   
   useEffect(() => {
     const fetchData = async () => {
       try {
         const token = localStorage.getItem("token");
+        const classroomId = pathnameList[pathnameList.indexOf('classroom') + 1];
     
-        const res = await axios.get(`${config.BASE_URL}/api/data/tutorial/${tutorialId}/`, {
-          params: { view: "summary" },
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        const res = await axios.get(
+          `${config.BASE_URL}/api/classroom/${classroomId}/tutorial/${tutorialId}/data?view=summary`,
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        );
+
+        console.log(res.data)
 
         const fetchedQuestionTitles = [];
         const fetchedData: number[][] = [[],[],[]];
         for (const questionData of res.data) {
           fetchedQuestionTitles.push(questionData.title);
-          fetchedData[0].push(questionData.percentage);
+          fetchedData[0].push(questionData.correct_response_percentage);
           fetchedData[1].push(questionData.average_time_taken);
-          fetchedData[2].push(questionData.total_responses);
+          fetchedData[2].push(questionData.attempt_percentage);
         }
 
         setCsvData([...res.data.map(
@@ -75,7 +85,7 @@ const SummaryTabPanel: React.FC<{
       }
     }
     fetchData();
-  }, []);
+  }, [tutorialId]);
 
   useEffect(() => {
     setGraphOptions(graphTitles.map((_, index) => {
@@ -158,7 +168,7 @@ const SummaryTabPanel: React.FC<{
       { graphTitles.length === graphOptions.length  &&
         graphTitles.map((title, index) =>
         <Paper key={index} sx={style}>
-          <Typography variant="h5">
+          <Typography variant="h6">
             {title}
           </Typography>
           <ReactEcharts option={graphOptions[index]} />

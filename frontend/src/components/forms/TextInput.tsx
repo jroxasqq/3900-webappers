@@ -1,18 +1,20 @@
 import { TextField } from '@mui/material';
 
-const TextInput: React.FC<
-  {
-    placeholder: string,
-    setValue: (value: string) => void,
-    setError: (error: boolean) => void,
-    error: boolean,
-    errorText: string,
-    regex: string,
-    size?: string,
-    type?: string
-  }
-> = (
-  {
+type TextInputProps = {
+  placeholder: string,
+  setValue: (value: string) => void,
+  setError: (error: boolean) => void,
+  error: boolean,
+  errorText: string,
+  regex: string,
+  size?: string,
+  type?: string
+};
+
+/**
+ * A styled text input component
+ */
+const TextInput: React.FC<TextInputProps> = ({
     placeholder,
     setValue,
     setError,
@@ -21,11 +23,10 @@ const TextInput: React.FC<
     regex,
     size = '1.2em',
     type = 'text'
-  }
-) => {
+}) => {
     const handleInput: React.FocusEventHandler<HTMLInputElement> = (e) => {
       const input = e.target.value.trim();
-      input.match(regex) ? setError(false) : setError(true);
+      setError(!input.match(regex));
       setValue(input);
     };
 

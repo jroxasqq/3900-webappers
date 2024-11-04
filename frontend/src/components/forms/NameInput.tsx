@@ -1,6 +1,9 @@
 import { useState } from "react";
 import TextInput from "./TextInput";
 
+/**
+ * A text input for name with error checking
+ */
 const NameInput = ({ setName }: { setName: (password: string) => void }) => {
   const [error, setError] = useState(false);
 

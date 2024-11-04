@@ -1,8 +1,9 @@
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import { styled } from '@mui/material/styles';
-import { fileToDataUrl } from '../fetchHelpers';
+import { fileToDataUrl } from '../../fetchHelpers';
 import { Button } from '@mui/material';
 
+// an invisible input component
 const VisuallyHiddenInput = styled('input')({
   clip: 'rect(0 0 0 0)',
   clipPath: 'inset(50%)',
@@ -15,6 +16,9 @@ const VisuallyHiddenInput = styled('input')({
   width: 1,
 });
 
+/**
+ * A button that prompts an image file upload
+ */
 const ImageUploadButtton: React.FC<{
   setImage: (_: string) => void,
   setError: (_:string) => void,
@@ -27,7 +31,8 @@ const ImageUploadButtton: React.FC<{
       const imageFile = event.target.files[0];
       const imageUrl = await fileToDataUrl(imageFile);
       setImage(imageUrl as string);
-    } catch (err) {
+    } catch (error) {
+      console.log(error);
       setError("provided file must be a png, jpg or jpeg image.");
     }
   };

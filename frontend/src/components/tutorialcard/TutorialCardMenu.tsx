@@ -4,7 +4,9 @@ import { TutorialSummary } from "@/types";
 import TutorialDeleteModal from "./TutorialDeleteModal";
 import TutorialDuplicateModal from "./TutorialDuplicateModal";
 
-// A menu component for tutorial cards
+/**
+ * A menu component for tutorial cards
+ */
 const TutorialCardMenu: React.FC<{
   tutorial: TutorialSummary;
   menu: null | HTMLElement;
@@ -16,8 +18,6 @@ const TutorialCardMenu: React.FC<{
 
   return (
     <Menu
-      id="demo-positioned-menu"
-      aria-labelledby="demo-positioned-button"
       anchorEl={menu}
       open={open}
       onClose={closeMenu}

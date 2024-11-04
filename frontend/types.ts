@@ -106,7 +106,7 @@ export type SectionMultipleChoice = {
 };
 
 export type SectionContent = {
-  content: object[];
+  content: object;
 };
 
 export type SectionDragAndDrop = object; // NOT IMPLEMENTED.

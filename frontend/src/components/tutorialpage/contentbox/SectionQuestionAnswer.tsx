@@ -5,24 +5,28 @@ import SectionTypeDropdown from "./SectionTypeDropdown";
 import ContentSection from "./sectiontypes/content/ContentSection";
 
 import { SectionContent, SectionHotspot, SectionMultipleChoice } from "@/types";
-import HotSpotSection from "./sectiontypes/hotspots/HotspotSection";
+import HotSpotSection from "./sectiontypes/HotspotSection";
 
-const SectionQuestionAnswer = ({
+type SectionQuestionAnswerProps = {
+  sectionType: string,
+  setSectionType: (_: string) => void,
+  sectionContent: object,
+  setSectionContent: (_: object) => void;
+}
+
+/**
+ * A component for displaying a section according to type
+ */
+const SectionQuestionAnswer: React.FC<SectionQuestionAnswerProps> = ({
   sectionType,
   setSectionType,
   sectionContent,
   setSectionContent
-}: {
-  sectionType: string,
-  setSectionType: Function,
-  sectionContent: Object,
-  setSectionContent: Function
 }) => {
   const getSectionType = () => {
     switch (sectionType) {
       case 'multiple choice':
         return <MultipleChoiceSection
-          role='educator'
           sectionContent={sectionContent as SectionMultipleChoice}
           setSectionContent={setSectionContent}
         />
@@ -43,7 +47,7 @@ const SectionQuestionAnswer = ({
     <>
       <Typography sx={{ fontWeight: 'bold' }}>Question Type</Typography>
       <SectionTypeDropdown sectionType={sectionType} setSectionType={setSectionType} />
-      <Box id="ite-me" sx={{ padding: '2em 0' }}>
+      <Box sx={{ padding: '2em 0' }}>
         {getSectionType()}
       </Box>
     </>

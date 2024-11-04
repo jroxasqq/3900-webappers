@@ -1,24 +1,29 @@
-import { AdaptiveDataIndividualAnswers, SectionsData } from "@/types";
+import { AdaptiveData, AdaptiveDataIndividualAnswers, SectionsData } from "@/types";
 import { Box, MenuItem, Select, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
+
+type AdaptiveTypeIndividualAnswersProps = {
+  selected: string,
+  titles: string[],
+  sectionContent: { options?: string[] },
+  adaptiveData: AdaptiveDataIndividualAnswers,
+  setAdaptiveData: (_: AdaptiveData) => void,
+  sectionsData: SectionsData
+}
 
 const maxAttempts = 5;
 const attemptsRange = Array.from(Array(maxAttempts + 1).keys()).slice(1);
 
-const AdaptiveTypeIndividualAnswers = ({
+/**
+ * Input form for "individual answers" adaptive type
+ */
+const AdaptiveTypeIndividualAnswers: React.FC<AdaptiveTypeIndividualAnswersProps> = ({
   selected,
   titles,
   sectionContent,
   adaptiveData,
   setAdaptiveData,
   sectionsData
-}: {
-  selected: string,
-  titles: string[],
-  sectionContent: { options?: string[] },
-  adaptiveData: AdaptiveDataIndividualAnswers,
-  setAdaptiveData: Function,
-  sectionsData: SectionsData
 }) => {
   const [nextQuestions, setNextQuestions] = useState({ pathways: adaptiveData.pathways || {} });
   const [attempts, setAttempts] = useState(adaptiveData.attempts || '1');
@@ -40,7 +45,7 @@ const AdaptiveTypeIndividualAnswers = ({
     setAdaptiveData({
       type: adaptiveData.type,
       pathways: nextQuestions.pathways,
-      attempts
+      attempts: parseInt(attempts.toString()),
     });
   }, [nextQuestions, attempts, sectionContent.options]);
 
@@ -92,7 +97,6 @@ const AdaptiveTypeIndividualAnswers = ({
               <Typography sx={{ width: '5em' }} noWrap>{option}</Typography>
               <Select
                 sx={{ width: '35%' }}
-                id='pathway-type-select'
                 value={getValue(option)}
                 onChange={(e) => handleChangePathway(e, option)}
               >
@@ -113,7 +117,6 @@ const AdaptiveTypeIndividualAnswers = ({
         <Typography sx={{ width: '5em' }}>Attempts</Typography>
         <Select
           sx={{ width: '35%' }}
-          id='pathway-type-select'
           value={attempts}
           onChange={(e) => setAttempts(e.target.value)}
         >

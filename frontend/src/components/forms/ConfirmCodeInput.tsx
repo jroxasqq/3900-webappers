@@ -1,6 +1,9 @@
 import { useState } from "react";
 import TextInput from "./TextInput";
 
+/**
+ * A text input for entering classroom codes
+ */
 const ConfirmCodeInput = ({ setCode }: { setCode: (code: string) => void }) => {
   const [error, setError] = useState(false);
 

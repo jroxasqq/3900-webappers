@@ -3,19 +3,11 @@ import { ClassroomSummary } from "@/types";
 import { Box, Button, Modal, Typography } from "@mui/material";
 import axios from "axios";
 import config from "@/src/config.json";
+import { modalStyle } from "@/src/styles";
 
-const style = {
-  position: 'absolute',
-  top: '50%',
-  left: '50%',
-  transform: 'translate(-50%, -50%)',
-  width: 400,
-  bgcolor: 'background.paper',
-  boxShadow: 24,
-  p: 4,
-};
-
-// A modal for classroom delete confirmation
+/**
+ * A modal for classroom delete confirmation
+ */
 const ClassroomDeleteModal: React.FC<{
   classroom: ClassroomSummary,
   open: boolean,
@@ -25,7 +17,6 @@ const ClassroomDeleteModal: React.FC<{
 
   const deleteClassroom = async () => {
     try {
-      // TODO: update api call if needed
       const token = localStorage.getItem('token');
 
       await axios.delete(`${config.BASE_URL}/api/classroom/${classroom.classroom_id}`, {
@@ -45,10 +36,8 @@ const ClassroomDeleteModal: React.FC<{
     <Modal
       open={open}
       onClose={closeModal}
-      aria-labelledby="modal-modal-title"
-      aria-describedby="modal-modal-description"
     >
-      <Box sx={style}>
+      <Box sx={modalStyle}>
         <Typography variant="h5">
           Delete this classroom?
         </Typography>

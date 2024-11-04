@@ -3,7 +3,9 @@ import { ReactNode } from "react";
 
 import logoImage from '@/assets/Catalyst.svg';
 
-// This is the background and styling for the login, register and confirmation pages.
+/**
+ * Background and styling for the login, register and confirmation pages.
+ */
 const FormBase = (props: { children: Iterable<ReactNode> }) => {
   return (
     <>

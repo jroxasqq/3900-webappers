@@ -14,7 +14,10 @@ interface StudentMCQSectionProps {
   setResponseData: (responseData: AnswerRequestType) => void;
 }
 
-export const StudentMCQSection: React.FC<StudentMCQSectionProps> = ({
+/**
+ * A component for displaying multiple choice questions for answering
+ */
+const StudentMCQSection: React.FC<StudentMCQSectionProps> = ({
   currSection,
   setResponseData,
 }) => {
@@ -29,13 +32,6 @@ export const StudentMCQSection: React.FC<StudentMCQSectionProps> = ({
       attempt: 1, // TODO: fix
     };
     setResponseData(responseData);
-    console.log(responseData);
-  };
-
-  const handleConsoleLog = () => {
-    console.log("Selected option:", value);
-    console.log("Currect section:", currSection);
-    console.log("Available options:", currSection.options);
   };
 
   return (
@@ -47,7 +43,6 @@ export const StudentMCQSection: React.FC<StudentMCQSectionProps> = ({
       {/* MCQ options */}
       <FormControl>
         <RadioGroup
-          aria-labelledby="mcq-options-group"
           name="mcq-options-group"
           value={value}
           onChange={handleChange}
@@ -62,8 +57,8 @@ export const StudentMCQSection: React.FC<StudentMCQSectionProps> = ({
           ))}
         </RadioGroup>
       </FormControl>
-
-      <Button onClick={handleConsoleLog}>Console Log!</Button>
     </>
   );
 };
+
+export default StudentMCQSection;

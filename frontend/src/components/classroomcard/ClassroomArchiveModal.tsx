@@ -2,19 +2,11 @@ import { ClassroomSummary } from "@/types";
 import { Box, Button, Modal, Typography } from "@mui/material";
 import { editClassroom } from "@/src/fetchHelpers";
 import { useAppContext } from "@/src/context";
+import { modalStyle } from "@/src/styles";
 
-const style = {
-  position: 'absolute' as 'absolute',
-  top: '50%',
-  left: '50%',
-  transform: 'translate(-50%, -50%)',
-  width: 400,
-  bgcolor: 'background.paper',
-  boxShadow: 24,
-  p: 4,
-};
-
-// A modal for classroom archive confirmation
+/**
+ * A modal for classroom archive confirmation
+ */
 const ClassroomArchiveModal: React.FC<{
   classroom: ClassroomSummary,
   open: boolean,
@@ -30,10 +22,8 @@ const ClassroomArchiveModal: React.FC<{
     <Modal
       open={open}
       onClose={closeModal}
-      aria-labelledby="modal-modal-title"
-      aria-describedby="modal-modal-description"
     >
-      <Box sx={style}>
+      <Box sx={modalStyle}>
         <Typography variant="h5">
           Archive this classroom?
         </Typography>

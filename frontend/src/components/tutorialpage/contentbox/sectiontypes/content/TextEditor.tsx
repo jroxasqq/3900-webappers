@@ -1,5 +1,5 @@
 import { Box } from "@mui/material";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 import { EditorContent, useEditor } from "@tiptap/react";
 import Youtube from "@tiptap/extension-youtube";
@@ -9,11 +9,15 @@ import ImageResize from "tiptap-extension-resize-image";
 import { generateHTML } from "@tiptap/core";
 
 import MenuBar from "./MenuBar";
+import { SectionContent } from "@/types";
 
+/**
+ * A component for editing "content" type sections
+ */
 const TextEditor: React.FC<{
   editable: boolean;
-  sectionContent: any;
-  setSectionContent: Function;
+  sectionContent: SectionContent;
+  setSectionContent: (_: SectionContent) => void;
 }> = ({ editable, sectionContent, setSectionContent }) => {
   const extensions = [
     StarterKit,
@@ -22,8 +26,8 @@ const TextEditor: React.FC<{
     ImageResize.configure({ inline: true, allowBase64: true }),
   ];
 
-  const isDefault = (obj: Object) => {
-    const defaultContent: Object = {
+  const isDefault = (obj: object) => {
+    const defaultContent: object = {
       question: "",
       options: ["Option 1"],
       correct_answer: "Option 1",

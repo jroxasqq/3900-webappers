@@ -7,7 +7,10 @@ import ImageResize from "tiptap-extension-resize-image";
 import { generateHTML } from "@tiptap/core";
 import { Box } from "@mui/material";
 
-export const StudentContentDisplay: React.FC<{
+/**
+ * A component for displaying "content" type sections to students
+ */
+const StudentContentDisplay: React.FC<{
   sectionContent: object[];
   setResponseData: (responseData: object) => void;
 }> = ({ sectionContent, setResponseData }) => {
@@ -22,7 +25,6 @@ export const StudentContentDisplay: React.FC<{
 
   useEffect(() => {
     if (editor) {
-      console.log(sectionContent);
       editor.commands.setContent(generateHTML(sectionContent, extensions));
     }
     setResponseData({});
@@ -36,3 +38,5 @@ export const StudentContentDisplay: React.FC<{
     <></>
   );
 };
+
+export default StudentContentDisplay;

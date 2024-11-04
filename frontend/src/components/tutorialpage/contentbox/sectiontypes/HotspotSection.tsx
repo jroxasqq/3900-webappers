@@ -1,15 +1,17 @@
-import ImageUploadButtton from "@/src/components/ImageUploadButton";
+import ImageUploadButtton from "@/src/components/forms/ImageUploadButton";
 import { SectionHotspot } from "@/types";
 import { Box, Button, Input, Typography } from "@mui/material";
-import { styled } from '@mui/material/styles';
 import React, { useEffect, useRef } from "react";
 import { useState } from "react";
 import ImageMapper, { Map, MapAreas } from 'react-img-mapper';
 import { v4 as uuidv4 } from 'uuid';
 
+/**
+ * An input form for creating and editing hotspot sections
+ */
 const HotSpotSection: React.FC<{
   sectionContent: SectionHotspot,
-  setSectionContent: Function,
+  setSectionContent: (_: SectionHotspot) => void,
 }> = ({
   sectionContent,
   setSectionContent,
@@ -66,7 +68,7 @@ const HotSpotSection: React.FC<{
   useEffect(() => {
     img.src = imageURL;
     if (containerRef.current) {
-      let width = containerRef.current['offsetWidth']
+      const width = containerRef.current['offsetWidth']
       if (width/containerRef.current['offsetHeight'] !== img.width/img.height) {
         setWidth(img.width/img.height * containerRef.current['offsetHeight']);
       } else {
