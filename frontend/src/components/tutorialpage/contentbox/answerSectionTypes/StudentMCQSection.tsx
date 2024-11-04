@@ -1,6 +1,6 @@
 "use client";
 
-import { MCQ, MCQRequest } from "@/types";
+import { AnswerRequestType, MCQ, MCQRequest } from "@/types";
 import { Button, Typography } from "@mui/material";
 import * as React from "react";
 import Radio from "@mui/material/Radio";
@@ -11,7 +11,7 @@ import { useState } from "react";
 
 interface StudentMCQSectionProps {
   currSection: MCQ;
-  setResponseData: Function;
+  setResponseData: (responseData: AnswerRequestType) => void;
 }
 
 export const StudentMCQSection: React.FC<StudentMCQSectionProps> = ({
