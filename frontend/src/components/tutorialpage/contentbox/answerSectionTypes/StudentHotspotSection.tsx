@@ -1,6 +1,6 @@
 "use client";
 
-import { AnswerRequestType, Hotspot, HotspotRequest } from "@/types";
+import { Hotspot, HotspotRequest } from "@/types";
 import { Box, Typography } from "@mui/material";
 import * as React from "react";
 import { useEffect, useRef, useState } from "react";
@@ -8,7 +8,9 @@ import ImageMapper, { Map } from "react-img-mapper";
 
 interface StudentHotspotSectionProps {
   currSection: Hotspot;
-  setResponseData: (responseData: AnswerRequestType) => void;
+  setResponseData: (
+    _: (prevResponseData: HotspotRequest) => HotspotRequest
+  ) => void;
 }
 
 /**
@@ -43,7 +45,7 @@ const StudentHotspotSection: React.FC<StudentHotspotSectionProps> = ({
         setWidth(containerWidth);
       }
     }
-  }, [containerRef.current, questionMap, width, height, img.src]);
+  }, [questionMap, width, height, img.src, img.height, img.width]);
 
   // make answer area transparent
   useEffect(() => {
@@ -52,16 +54,9 @@ const StudentHotspotSection: React.FC<StudentHotspotSectionProps> = ({
       area.strokeColor = "#00000000";
     }
     setQuestionMap(currSection.map);
-  }, []);
+  }, [currSection.map]);
 
   const [answer, setAnswer] = useState<string>("");
-
-  // check if the clicked area is th answer area
-  const checkAnswer = (
-    area: CustomArea,
-    _: number,
-    e: React.MouseEvent<HTMLElement>
-  ) => {};
 
   useEffect(() => {
     for (const area of currSection.map.areas) {
@@ -74,7 +69,7 @@ const StudentHotspotSection: React.FC<StudentHotspotSectionProps> = ({
       answerRegion.strokeColor = "#8d5dd7";
     }
     setQuestionMap(currSection.map);
-  }, [answer]);
+  }, [answer, currSection.map]);
 
   useEffect(() => {
     setResponseData((prevResponseData: HotspotRequest) => {
@@ -84,7 +79,7 @@ const StudentHotspotSection: React.FC<StudentHotspotSectionProps> = ({
         attempt: prevResponseData.attempt || 1,
       };
     });
-  }, [answer]);
+  }, [answer, setResponseData]);
 
   return (
     <>

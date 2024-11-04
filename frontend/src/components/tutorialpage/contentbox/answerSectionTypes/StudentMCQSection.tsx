@@ -1,7 +1,7 @@
 "use client";
 
-import { AnswerRequestType, MCQ, MCQRequest } from "@/types";
-import { Button, Typography } from "@mui/material";
+import { MCQ, MCQRequest } from "@/types";
+import { Typography } from "@mui/material";
 import * as React from "react";
 import Radio from "@mui/material/Radio";
 import RadioGroup from "@mui/material/RadioGroup";
@@ -11,7 +11,7 @@ import { useState } from "react";
 
 interface StudentMCQSectionProps {
   currSection: MCQ;
-  setResponseData: (responseData: AnswerRequestType) => void;
+  setResponseData: (_: (prevResponseData: MCQRequest) => MCQRequest) => void;
 }
 
 /**
@@ -26,19 +26,11 @@ const StudentMCQSection: React.FC<StudentMCQSectionProps> = ({
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setValue(event.target.value);
 
-    setResponseData((prevResponseData: MCQRequest) => {
-      return {
-        time_taken: 1, // TODO: fix
-        response: event.target.value,
-        attempt: prevResponseData.attempt || 1,
-      };
-    });
-  };
-
-  const handleConsoleLog = () => {
-    console.log("Selected option:", value);
-    console.log("Currect section:", currSection);
-    console.log("Available options:", currSection.options);
+    setResponseData((prevResponseData: MCQRequest) => ({
+      time_taken: 1,
+      response: event.target.value,
+      attempt: prevResponseData.attempt || 1,
+    }));
   };
 
   return (
