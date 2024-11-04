@@ -87,7 +87,6 @@ const StudentContentBox: React.FC<StudentContentBoxProps> = ({
           <StudentMCQSection
             currSection={currSection as MCQ}
             setResponseData={setResponseData}
-            startTime={startTime}
           />
         )}
         {currSection.type === "hotspot" && (
@@ -101,6 +100,7 @@ const StudentContentBox: React.FC<StudentContentBoxProps> = ({
           contentId={currSection._id}
           responseData={responseData}
           onNextSection={onNextSection}
+          startTime={startTime}
         />
       </Box>
     </Box>

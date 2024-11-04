@@ -6,10 +6,9 @@ import Underline from "@tiptap/extension-underline";
 import ImageResize from "tiptap-extension-resize-image";
 import { generateHTML } from "@tiptap/core";
 import { Box } from "@mui/material";
-import { Content } from "@/types";
 
 export const StudentContentDisplay: React.FC<{
-  sectionContent: Object[];
+  sectionContent: object[];
   setResponseData: (responseData: object) => void;
 }> = ({ sectionContent, setResponseData }) => {
   const extensions = [StarterKit, Youtube, Underline, ImageResize];

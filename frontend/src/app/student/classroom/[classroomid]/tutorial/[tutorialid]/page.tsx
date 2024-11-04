@@ -79,7 +79,6 @@ export default function Page({
         router.push(`/student/classroom/${params.classroomid}/`);
         return;
       }
-      setStartTime(dayjs());
       const nextContent = await fetchQuestionContent(
         params.tutorialid,
         nextContentId
@@ -90,6 +89,11 @@ export default function Page({
       console.error("Error fetching next section content:", error);
     }
   };
+
+  // Iniitalise start time when there is a new question.
+  useEffect(() => {
+    setStartTime(dayjs());
+  }, [order]);
 
   // Save student progress when entering new section
   useEffect(() => {

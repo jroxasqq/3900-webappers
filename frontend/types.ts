@@ -208,9 +208,11 @@ export type Hotspot = {
   adaptive_pathway: AdaptiveData;
 };
 
-export type AnswerRequestType = ContentRequest | MCQRequest;
+export type AnswerRequestType = ContentRequest | MCQRequest | HotspotRequest;
 
-export type ContentRequest = object;
+export type ContentRequest = {
+  time_taken?: number;
+};
 
 export type MCQRequest = {
   time_taken: number;

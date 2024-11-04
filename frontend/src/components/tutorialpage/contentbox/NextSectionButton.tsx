@@ -3,12 +3,14 @@ import { Button } from "@mui/material";
 import NavigateNextIcon from "@mui/icons-material/NavigateNext";
 import { AnswerRequestType, Order } from "@/types";
 import { fetchNextSection } from "@/src/fetchHelpers";
+import dayjs, { Dayjs } from "dayjs";
 
 interface NextSectionButtonProps {
   tutorialId: string;
   contentId: string;
   responseData: AnswerRequestType;
   onNextSection: (nextContentId: Order) => void;
+  startTime: Dayjs | null;
 }
 
 export const NextSectionButton: React.FC<NextSectionButtonProps> = ({
@@ -16,18 +18,17 @@ export const NextSectionButton: React.FC<NextSectionButtonProps> = ({
   contentId,
   responseData,
   onNextSection,
+  startTime,
 }) => {
   const handleClick = async () => {
-    console.log("you clicked NextSectionButton");
-    console.log(`responseData:`);
-    console.log(responseData);
+    responseData.time_taken = dayjs().diff(startTime, "second");
+
     try {
       const nextContentId = await fetchNextSection(
         tutorialId,
         contentId,
         responseData
       );
-      // console.log(nextContentId);
       onNextSection(nextContentId); // Pass the next ID back to the parent component
     } catch (error) {
       console.error("Error fetching next section:", error);
