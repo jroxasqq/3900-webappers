@@ -30,12 +30,12 @@ const ClassroomArchiveModal: React.FC<{
   const { setClassrooms } = useAppContext();
   const [joinCode, setJoinCode] = useState("");
   const [joinCodeError, setJoinCodeError] = useState(false);
-  const [role, setRole] = useState("");
+  const { role, setRole } = useAppContext();
 
   // This is copied from Navbar. Improve for code reusability but this is here to avoid any merge conflicts and further discussion
   // on how we want to store shared fetchers.
   useEffect(() => {
-    fetchRole(setRole);
+    if (!role) fetchRole(setRole);
   }, []);
 
   const joinClassroom = async () => {

@@ -1,8 +1,11 @@
-import { Box, Paper, Tab, Tabs, Typography } from "@mui/material";
+import { Box, Paper } from "@mui/material";
 import { DataGrid, GridColDef, GridRowId, GridToolbar } from '@mui/x-data-grid';
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import IndividualSubmission from "./IndividualSubmission";
-import { Tutorial, UserStats } from "@/types";
+import { UserStats } from "@/types";
+import axios from "axios";
+import config from "@/src/config.json";
+import { formatMinutesSeconds } from "@/src/dateHelpers";
 
 const style = {
   width: "80vw",
@@ -17,34 +20,54 @@ const IndividualTabPanel: React.FC<{
   tutorialId: string,
 }> = ({ tutorialId }) => {
   const [selectedId, setSelectedId] = useState<GridRowId>("");
+  const [rows, setRows] = useState<UserStats[]>([]);
+
+  const formatString = (str: string) => {
+    str = str.split('_').join(' ');
+    return String(str).charAt(0).toUpperCase() + String(str).slice(1);
+  }
+  
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const token = localStorage.getItem("token");
+    
+        const res = await axios.get(`${config.BASE_URL}/api/data/tutorial/${tutorialId}/`, {
+          params: { view: "individual" },
+          headers: { Authorization: `Bearer ${token}` },
+        });
+
+        console.log(res.data);
+
+        for (const student of res.data) {
+          const newRow = {
+            id: student.user_id,
+            name: student.name,
+            zid: student.z_id,
+            progress_status: formatString(student.state),
+            score: `${student.score}%`,
+            time: formatMinutesSeconds(student.total_time_taken)
+          };
+
+          setRows([...rows, newRow]);
+        }
+      } catch (error) {
+        console.log(error);
+      }
+    }
+    fetchData();
+  }, []);
 
   const columns: GridColDef[] = [
+    { field: 'id', headerName: 'id' },
     { field: 'name', headerName: 'Name', flex: 1 },
-    { field: 'id', headerName: 'zID', flex: 0.8 },
+    { field: 'zid', headerName: 'zID', flex: 0.8 },
     { field: 'progress_status', headerName: 'Status', flex: 0.6  },
     { field: 'score', headerName: 'Score', flex: 0.5 },
     { field: 'time', headerName: 'Time', flex: 0.5  },
   ];
 
-  const rows: UserStats[] = [
-    { id: "1", name: "Firstname Lastname", zid: 'z1234560', progress_status: 'Complete', score: '100%', time: '32:21' },
-    { id: "2", name: "Firstname Lastname", zid: 'z1234561', progress_status: 'Incomplete', score: '100%', time: '18:21' },
-    { id: "3", name: "Firstname Lastname", zid: 'z1234562', progress_status: 'Complete', score: '100%', time: '29:21' },
-    { id: "4", name: "Firstname Lastname", zid: 'z1234563', progress_status: 'Incomplete', score: '100%', time: '41:08' },
-    { id: "5", name: "Firstname Lastname", zid: 'z1234564', progress_status: 'Incomplete', score: '100%', time: '46:59' },
-    { id: "6", name: "Firstname Lastname", zid: 'z1234565', progress_status: 'Incomplete', score: '100%', time: '32:21' },
-    { id: "7", name: "Firstname Lastname", zid: 'z1234566', progress_status: 'Complete', score: '100%', time: '12:21' },
-    { id: "8", name: "Firstname Lastname", zid: 'z1234567', progress_status: 'Complete', score: '100%', time: '32:22' },
-    { id: "9", name: "Firstname Lastname", zid: 'z1234568', progress_status: 'Complete', score: '100%', time: '62:25' },
-    { id: "10", name: "Firstname Lastname", zid: 'z1234569', progress_status: 'Complete', score: '100%', time: '22:26' },
-    { id: "11", name: "Firstname Lastname", zid: 'z1234580', progress_status: 'Complete', score: '100%', time: '10:41' },
-    { id: "12", name: "Firstname Lastname", zid: 'z1234581', progress_status: 'Complete', score: '100%', time: '38:23' },
-    { id: "13", name: "Firstname Lastname", zid: 'z1234582', progress_status: 'Complete', score: '100%', time: '37:28' },
-    { id: "14", name: "Firstname Lastname", zid: 'z1234583', progress_status: 'Complete', score: '100%', time: '34:21' },
-  ];
-
   const paginationModel = { page: 0, pageSize: 10 };
-
 
   return (
     <Box sx={{ display: "flex", flexDirection: 'column', alignItems: "center" }}>
@@ -65,6 +88,9 @@ const IndividualTabPanel: React.FC<{
               sx={{ border: 0 }}
               onRowSelectionModelChange={(selected) => setSelectedId(selected[0] ?? "")}
               rowSelectionModel={[selectedId]}
+              columnVisibilityModel={{
+                id: false,
+              }}
             />
           </Paper>
         }

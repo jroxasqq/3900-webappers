@@ -16,6 +16,7 @@ import ClassroomCardMenu from "./ClassroomCardMenu";
 import ClassroomArchivedCardMenu from "./ClassroomArchivedCardMenu";
 import { useRouter } from "next/navigation";
 import { fetchRole } from "@/src/fetchHelpers";
+import { useAppContext } from "@/src/context";
 
 // A component that displays information for a classroom
 const ClassroomCard: React.FC<{
@@ -33,18 +34,10 @@ const ClassroomCard: React.FC<{
     setMenu(null);
   };
 
-  const [role, setRole] = useState("");
+  const { role, setRole } = useAppContext();
 
   useEffect(() => {
-    const fetchUserRole = async () => {
-      try {
-        await fetchRole(setRole);
-      } catch (error) {
-        console.error("Error fetching role:", error);
-      }
-    };
-
-    fetchUserRole();
+    if (!role) fetchRole(setRole);
   }, []);
 
   return (

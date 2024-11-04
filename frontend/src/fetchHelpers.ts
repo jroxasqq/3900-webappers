@@ -2,7 +2,6 @@
 
 import config from "@/src/config.json";
 import axios from "axios";
-import { useAppContext } from "./context";
 
 import {
   AnswerRequestType,
@@ -347,4 +346,29 @@ export const fileToDataUrl = (file: Blob) => {
   });
   reader.readAsDataURL(file);
   return dataUrlPromise;
+};
+
+export const fetchNumSubmissions = async (
+  setSubmissions: (_: number) => void,
+  tutorialId: string
+) => {
+  try {
+    const token = localStorage.getItem("token");
+
+    const res = await axios.get(
+      `${config.BASE_URL}/api/data/tutorial/${tutorialId}/`,
+      {
+        params: { view: "individual" },
+        headers: { Authorization: `Bearer ${token}` },
+      }
+    );
+
+    setSubmissions(
+      res.data.filter(
+        (submission: { state: string }) => submission.state === "complete"
+      ).length
+    );
+  } catch (error) {
+    console.log(error);
+  }
 };
