@@ -14,6 +14,7 @@ import { Classroom, Order, Tutorial, TutorialContent } from "@/types";
 import { Box } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import StudentContentBox from "@/src/components/tutorialpage/contentbox/StudentContentBox";
+import dayjs, { Dayjs } from "dayjs";
 
 /**
  * Student Tutorial Completion Page
@@ -29,6 +30,7 @@ export default function Page({
   const [classroom, setClassroom] = useState<Classroom | null>(null);
   const [order, setOrder] = useState<TutorialContent[]>([]);
   const [nextContentId, setNextContentId] = useState<string>("");
+  const [startTime, setStartTime] = useState<Dayjs | null>(null);
 
   // Fetch classroom
   useEffect(() => {
@@ -77,6 +79,7 @@ export default function Page({
         router.push(`/student/classroom/${params.classroomid}/`);
         return;
       }
+      setStartTime(dayjs());
       const nextContent = await fetchQuestionContent(
         params.tutorialid,
         nextContentId
@@ -152,6 +155,7 @@ export default function Page({
             currSection={order[order.length - 1]}
             tutorialId={params.tutorialid}
             onNextSection={fetchAndAppendNextSection}
+            startTime={startTime}
           />
         </Box>
       </Box>

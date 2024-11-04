@@ -5,17 +5,20 @@ import { StudentContentDisplay } from "./StudentContentDisplay";
 import { StudentMCQSection } from "./answerSectionTypes/StudentMCQSection";
 import { NextSectionButton } from "./NextSectionButton";
 import { StudentHotspotSection } from "./answerSectionTypes/StudentHotspotSection";
+import { Dayjs } from "dayjs";
 
 interface StudentContentBoxProps {
   currSection: TutorialContent | null;
   tutorialId: string;
   onNextSection: (nextContentId: Order) => void;
+  startTime: Dayjs | null;
 }
 
 const StudentContentBox: React.FC<StudentContentBoxProps> = ({
   currSection,
   tutorialId,
   onNextSection,
+  startTime,
 }) => {
   const [responseData, setResponseData] = useState({});
   if (!currSection) {
@@ -84,6 +87,7 @@ const StudentContentBox: React.FC<StudentContentBoxProps> = ({
           <StudentMCQSection
             currSection={currSection as MCQ}
             setResponseData={setResponseData}
+            startTime={startTime}
           />
         )}
         {currSection.type === "hotspot" && (
