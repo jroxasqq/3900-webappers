@@ -18,7 +18,7 @@ educator_data = {
 
 educator_login = {
     "email": "z1234567@ad.unsw.edu.au",
-    "password": "password123" 
+    "password": "password123"
 }
 
 student1_data = {
@@ -31,7 +31,7 @@ student1_data = {
 
 student1_login = {
     "email": "z1111111@ad.unsw.edu.au",
-    "password": "password123" 
+    "password": "password123"
 }
 
 student2_data = {
@@ -44,7 +44,7 @@ student2_data = {
 
 student2_login = {
     "email": "z2222222@ad.unsw.edu.au",
-    "password": "password123" 
+    "password": "password123"
 }
 
 student3_data = {
@@ -57,7 +57,7 @@ student3_data = {
 
 student3_login = {
     "email": "z3333333@ad.unsw.edu.au",
-    "password": "password123" 
+    "password": "password123"
 }
 
 classroom_data = {
@@ -77,41 +77,41 @@ tutorial_data = {
 }
 
 question1 = {
-    "type": "multiple choice", 
+    "type": "multiple choice",
     "title": "question 1",
     "question": "question 1",
     "options": ["A", "B", "C", "D"],
     "correct_answer": "A",
     "adaptive_pathway": {
         "type": "correct and incorrect",
-        "max_attempts": 1,
-        "on_correct": None, 
+        "attempts": 1,
+        "on_correct": None,
         "on_incorrect": None,
     }
 }
 
 question2 = {
-    "type": "multiple choice", 
+    "type": "multiple choice",
     "title": "question 2",
     "question": "question 2",
     "options": ["A", "B", "C", "D"],
     "correct_answer": "B",
     "adaptive_pathway": {
         "type": "none",
-        "max_attempts": 2,
+        "attempts": 2,
         "on_next": None,
     },
 }
 
 question3 = {
-    "type": "multiple choice", 
+    "type": "multiple choice",
     "title": "question 3",
     "question": "question 3",
     "options": ["A", "B", "C", "D"],
     "correct_answer": "B",
     "adaptive_pathway": {
         "type": "individual answers",
-        "max_attempts": 1,
+        "attempts": 1,
         "pathways": {
             "A": None,
             "B": None,
@@ -122,77 +122,77 @@ question3 = {
 }
 
 question4 = {
-    "type": "multiple choice", 
+    "type": "multiple choice",
     "title": "question 4",
     "question": "question 4",
     "options": ["A", "B", "C", "D"],
     "correct_answer": "D",
     "adaptive_pathway": {
         "type": "none",
-        "max_attempts": 1,
+        "attempts": 1,
         "on_next": "End"
     }
 }
 
 question5 = {
-    "type": "multiple choice", 
+    "type": "multiple choice",
     "title": "question 5",
     "question": "question 5",
     "options": ["A", "B", "C", "D"],
     "correct_answer": "A",
     "adaptive_pathway": {
         "type": "none",
-        "max_attempts": 1,
+        "attempts": 1,
         "on_next": "End",
     },
 }
 
 question6 = {
-    "type": "multiple choice", 
+    "type": "multiple choice",
     "title": "question 6",
     "question": "question 6",
     "options": ["A", "B", "C", "D"],
     "correct_answer": "A",
     "adaptive_pathway": {
         "type": "none",
-        "max_attempts": 1,
+        "attempts": 1,
         "on_next": "End",
     },
 }
 
 question7 = {
-    "type": "multiple choice", 
+    "type": "multiple choice",
     "title": "question 7",
     "question": "question 7",
     "options": ["A", "B", "C", "D"],
     "correct_answer": "A",
     "adaptive_pathway": {
         "type": "none",
-        "max_attempts": 1,
+        "attempts": 1,
         "on_next": "End",
     },
 }
 
 question8 = {
-    "type": "multiple choice", 
+    "type": "multiple choice",
     "title": "question 8",
     "question": "question 8",
     "options": ["A", "B", "C", "D"],
     "correct_answer": "A",
     "adaptive_pathway": {
         "type": "none",
-        "max_attempts": 1,
+        "attempts": 1,
         "on_next": "End",
     },
 }
 
 question9 = {
-    "type": "content", 
+    "type": "content",
     "title": "video",
     "url": "",
     "adaptive_pathway": {
         "type": "none",
-        "max_attempts": 1,
+        "attempts": 1,
         "on_next": "End",
     },
 }
@@ -201,7 +201,7 @@ question9 = {
 class TestDataRoutes():
     def test_data_summary(self, client):
         # register educator
-        educator_id = client.post('/api/auth/register', json=educator_data).get_json()["user_id"]  
+        educator_id = client.post('/api/auth/register', json=educator_data).get_json()["user_id"]
 
         # confirm and login
         client.post(f'/api/auth/confirm/{educator_id}')
@@ -211,7 +211,7 @@ class TestDataRoutes():
         # create classroom
         class_id = client.post('/api/classroom', headers={'Authorization': f'Bearer {educator_token}'},json=classroom_data).get_json()["classroom_id"]
 
-        # create tutorial 
+        # create tutorial
         tute_id = client.post(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {educator_token}'},json=tutorial_data).get_json()["tutorial_id"]
 
         # create content
@@ -224,12 +224,12 @@ class TestDataRoutes():
         q7_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {educator_token}'},json=question7).get_json()["content_id"]
         q8_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {educator_token}'},json=question8).get_json()["content_id"]
         q9_id = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {educator_token}'},json=question9).get_json()["content_id"]
-        # change adaptive pathways 
+        # change adaptive pathways
         q1_pathway = {
             "adaptive_pathway": {
                 "type": "correct and incorrect",
-                "max_attempts": 1,
-                "on_correct": q2_id, 
+                "attempts": 1,
+                "on_correct": q2_id,
                 "on_incorrect": q3_id,
             }
         }
@@ -237,7 +237,7 @@ class TestDataRoutes():
         q2_pathway = {
             "adaptive_pathway": {
                 "type": "none",
-                "max_attempts": 1,
+                "attempts": 1,
                 "on_next": q4_id,
             },
         }
@@ -245,7 +245,7 @@ class TestDataRoutes():
         q3_pathway = {
             "adaptive_pathway": {
                 "type": "individual answers",
-                "max_attempts": 1,
+                "attempts": 1,
                 "pathways": {
                     "A": q5_id,
                     "B": q6_id,
@@ -259,11 +259,11 @@ class TestDataRoutes():
         client.put(f'/api/tutorial/{tute_id}/content/{q2_id}',headers={'Authorization': f'Bearer {educator_token}'}, json=q2_pathway)
         client.put(f'/api/tutorial/{tute_id}/content/{q3_id}',headers={'Authorization': f'Bearer {educator_token}'}, json=q3_pathway)
 
-        
-        # students register, login and join classroom 
-        student1_id = client.post('/api/auth/register', json=student1_data).get_json()["user_id"]  
-        student2_id = client.post('/api/auth/register', json=student2_data).get_json()["user_id"]  
-        student3_id = client.post('/api/auth/register', json=student3_data).get_json()["user_id"]  
+
+        # students register, login and join classroom
+        student1_id = client.post('/api/auth/register', json=student1_data).get_json()["user_id"]
+        student2_id = client.post('/api/auth/register', json=student2_data).get_json()["user_id"]
+        student3_id = client.post('/api/auth/register', json=student3_data).get_json()["user_id"]
         client.post(f'/api/auth/confirm/{student1_id}')
         client.post(f'/api/auth/confirm/{student2_id}')
         client.post(f'/api/auth/confirm/{student3_id}')
@@ -274,7 +274,7 @@ class TestDataRoutes():
         db = get_db()
         join_code = db.classrooms.find_one({"_id": ObjectId(class_id)}).get("join_code")
         join_request = {"join_code": join_code}
-        
+
         client.post('/api/classrooms/join', headers={'Authorization': f'Bearer {student1_token}'}, json=join_request)
         client.post('/api/classrooms/join', headers={'Authorization': f'Bearer {student2_token}'}, json=join_request)
         client.post('/api/classrooms/join', headers={'Authorization': f'Bearer {student3_token}'}, json=join_request)
@@ -335,7 +335,7 @@ class TestDataRoutes():
             "response": "D",
             "attempt": 1
         }
-        
+
         # post student responses
         next_id = client.post(f'/api/tutorial/{tute_id}/content/{q1_id}/response', headers={'Authorization': f'Bearer {student1_token}'},json=student1_first).get_json()["next_id"]
         next_id = client.post(f'/api/tutorial/{tute_id}/content/{next_id}/response', headers={'Authorization': f'Bearer {student1_token}'},json=student1_second).get_json()["next_id"]
@@ -348,10 +348,10 @@ class TestDataRoutes():
         client.post(f'/api/tutorial/{tute_id}/content/{q5_id}', headers={'Authorization': f'Bearer {student2_token}'}, json={"state": "complete"})
 
         next_id = client.post(f'/api/tutorial/{tute_id}/content/{q1_id}/response', headers={'Authorization': f'Bearer {student3_token}'},json=student3_first).get_json()["next_id"]
-        next_id = client.post(f'/api/tutorial/{tute_id}/content/{next_id}/response', headers={'Authorization': f'Bearer {student3_token}'},json=student3_second).get_json()["next_id"]        
+        next_id = client.post(f'/api/tutorial/{tute_id}/content/{next_id}/response', headers={'Authorization': f'Bearer {student3_token}'},json=student3_second).get_json()["next_id"]
         res = client.post(f'/api/tutorial/{tute_id}/content/{q6_id}', headers={'Authorization': f'Bearer {student3_token}'}, json={"state": "in_progress"})
 
-        
+
         # testing INDIVIDUAL data
         result = client.get(f'/api/data/tutorial/{tute_id}/?view=individual', headers={'Authorization': f'Bearer {educator_token}'})
         data = result.get_json()
