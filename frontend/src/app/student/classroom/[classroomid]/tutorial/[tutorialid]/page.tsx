@@ -2,7 +2,7 @@
 
 import Navbar from "@/src/components/navbar/Navbar";
 import Sidebar from "@/src/components/tutorialpage/Sidebar";
-import { MenuItem } from "@mui/material";
+import { Button, MenuItem, Typography } from "@mui/material";
 import {
   fetchClassroom,
   fetchQuestionContent,
@@ -94,7 +94,7 @@ export default function Page({
           order[order.length - 1]._id,
           "in_progress"
         );
-      } else {
+      } else if (nextContentId === "End") {
         saveProgress(
           params.tutorialid,
           order[order.length - 1]._id,
@@ -103,6 +103,10 @@ export default function Page({
       }
     }
   }, [order]);
+
+  const handleExitBtn = () => {
+    router.push(`/student/classroom/${params.classroomid}/`);
+  };
 
   return (
     <Box
@@ -126,11 +130,20 @@ export default function Page({
           padding: "3em 1.5em",
         }}
       >
-        <Sidebar>
-          {order.map((question, index) => (
-            <MenuItem key={index}>{question.title}</MenuItem>
-          ))}
-        </Sidebar>
+        <Box>
+          <Sidebar>
+            {order.map((question, index) => (
+              <MenuItem key={index}>{question.title}</MenuItem>
+            ))}
+          </Sidebar>
+          <Button
+            variant="contained"
+            sx={{ backgroundColor: "#8d5dd7", mt: "16px", width: "100%" }}
+            onClick={handleExitBtn}
+          >
+            <Typography>Exit</Typography>
+          </Button>
+        </Box>
         <Box sx={{ display: "flex", flexDirection: "column" }}>
           <StudentContentBox
             currSection={order[order.length - 1]}
