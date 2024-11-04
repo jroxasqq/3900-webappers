@@ -194,7 +194,7 @@ export type Hotspot = {
   adaptive_pathway: AdaptiveData;
 };
 
-export type AnswerRequestType = ContentRequest | MCQRequest;
+export type AnswerRequestType = ContentRequest | MCQRequest | HotspotRequest;
 
 export type ContentRequest = object;
 

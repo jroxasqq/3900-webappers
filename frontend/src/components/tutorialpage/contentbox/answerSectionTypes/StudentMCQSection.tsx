@@ -23,13 +23,13 @@ export const StudentMCQSection: React.FC<StudentMCQSectionProps> = ({
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setValue(event.target.value);
 
-    const responseData: MCQRequest = {
-      time_taken: 0, // TODO: fix
-      response: event.target.value,
-      attempt: 1, // TODO: fix
-    };
-    setResponseData(responseData);
-    console.log(responseData);
+    setResponseData((prevResponseData: MCQRequest) => {
+      return {
+        time_taken: 0, // TODO: fix
+        response: event.target.value,
+        attempt: prevResponseData.attempt || 1,
+      };
+    });
   };
 
   const handleConsoleLog = () => {

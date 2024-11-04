@@ -61,7 +61,7 @@ export default function Page({
 
   const fetchAndAppendNextSection = async (nextContentId: Order) => {
     try {
-      if (!nextContentId || nextContentId === "End" ) {
+      if (!nextContentId || nextContentId === "End") {
         router.push(`/student/classroom/${params.classroomid}/`);
         return;
       }
@@ -69,7 +69,10 @@ export default function Page({
         params.tutorialid,
         nextContentId
       );
-      setOrder((prevOrder) => [...prevOrder, nextContent]);
+
+      // Don't append if this content is a re-attempt.
+      if (order.length >= 1 && order[order.length - 1]._id !== nextContentId)
+        setOrder((prevOrder) => [...prevOrder, nextContent]);
     } catch (error) {
       console.error("Error fetching next section content:", error);
     }

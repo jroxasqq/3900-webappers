@@ -18,6 +18,8 @@ const StudentContentBox: React.FC<StudentContentBoxProps> = ({
   onNextSection,
 }) => {
   const [responseData, setResponseData] = useState({});
+  const [reattemptMessage, setReattemptMessage] = useState("");
+
   if (!currSection) {
     return (
       <Box
@@ -92,10 +94,21 @@ const StudentContentBox: React.FC<StudentContentBoxProps> = ({
             setResponseData={setResponseData}
           />
         )}
+        <Typography
+          sx={{
+            color: "red",
+            fontWeight: "bold",
+          }}
+        >
+          {reattemptMessage}
+        </Typography>
         <NextSectionButton
           tutorialId={tutorialId}
           contentId={currSection._id}
           responseData={responseData}
+          setResponseData={setResponseData}
+          adaptiveData={currSection.adaptive_pathway}
+          setReattemptMessage={setReattemptMessage}
           onNextSection={onNextSection}
         />
       </Box>

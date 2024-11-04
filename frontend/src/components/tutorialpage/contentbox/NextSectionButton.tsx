@@ -1,13 +1,16 @@
 import React from "react";
 import { Button } from "@mui/material";
 import NavigateNextIcon from "@mui/icons-material/NavigateNext";
-import { AnswerRequestType, Order } from "@/types";
+import { AdaptiveData, AnswerRequestType, Order } from "@/types";
 import { fetchNextSection } from "@/src/fetchHelpers";
 
 interface NextSectionButtonProps {
   tutorialId: string;
   contentId: string;
   responseData: AnswerRequestType;
+  setResponseData: (_: AnswerRequestType) => void;
+  adaptiveData: AdaptiveData;
+  setReattemptMessage: (_: string) => void;
   onNextSection: (nextContentId: Order) => void;
 }
 
@@ -15,12 +18,16 @@ export const NextSectionButton: React.FC<NextSectionButtonProps> = ({
   tutorialId,
   contentId,
   responseData,
+  setResponseData,
+  adaptiveData,
+  setReattemptMessage,
   onNextSection,
 }) => {
   const handleClick = async () => {
     console.log("you clicked NextSectionButton");
     console.log(`responseData:`);
     console.log(responseData);
+
     try {
       const nextContentId = await fetchNextSection(
         tutorialId,
@@ -29,6 +36,24 @@ export const NextSectionButton: React.FC<NextSectionButtonProps> = ({
       );
       console.log(nextContentId);
       onNextSection(nextContentId); // Pass the next ID back to the parent component
+
+      if (contentId !== nextContentId) {
+        setResponseData({ ...responseData, attempt: 1 });
+        setReattemptMessage("");
+      } else {
+        if ("attempt" in responseData && "attempts" in adaptiveData) {
+          // Increment attempts if this section is a question.
+          setResponseData({
+            ...responseData,
+            attempt: responseData.attempt + 1,
+          });
+
+          // If this is a re-attempt, set the appropriate error message.
+          setReattemptMessage(
+            `Incorrect, ${adaptiveData.attempts - responseData.attempt} attempt(s) remaining`
+          );
+        }
+      }
     } catch (error) {
       console.error("Error fetching next section:", error);
     }
