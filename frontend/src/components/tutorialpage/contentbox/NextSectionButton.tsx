@@ -41,14 +41,15 @@ export const NextSectionButton: React.FC<NextSectionButtonProps> = ({
         setResponseData({ ...responseData, attempt: 1 });
         setReattemptMessage("");
       } else {
+        // This must be a re-attempt of the same section.
         if ("attempt" in responseData && "attempts" in adaptiveData) {
-          // Increment attempts if this section is a question.
+          // Increment attempts.
           setResponseData({
             ...responseData,
             attempt: responseData.attempt + 1,
           });
 
-          // If this is a re-attempt, set the appropriate error message.
+          // Set the appropriate re-attempt message.
           setReattemptMessage(
             `Incorrect, ${adaptiveData.attempts - responseData.attempt} attempt(s) remaining`
           );
