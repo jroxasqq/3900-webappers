@@ -10,15 +10,17 @@ import {
   Typography
 } from "@mui/material";
 import { Close } from "@mui/icons-material";
+import { SectionMultipleChoice } from "@/types";
 
+/**
+ * An input form for creating and editing multiple choice sections
+ */
 const MultipleChoiceSection = ({
-  role,
   sectionContent,
   setSectionContent
 }: {
-  role: string,
   sectionContent: { question: string, options: string[], correct_answer: string },
-  setSectionContent: Function
+  setSectionContent: (_: SectionMultipleChoice) => void;
 }) => {
   const [question, setQuestion] = useState(sectionContent.question);
   const [options, setOptions] = useState(sectionContent.options);
@@ -60,8 +62,8 @@ const MultipleChoiceSection = ({
   // Format is all characters of an option simply to lowercase.
   // const formatValue = (value: string) => (value ? value.toLowerCase() : '');
 
-  return ((role === 'educator')
-    ? <>
+  return (
+    <>
       <Input
         sx={{
           width: '100%',
@@ -98,15 +100,11 @@ const MultipleChoiceSection = ({
             ':before': { borderBottomColor: 'white' },
             ':after': { borderBottomColor: 'white' }
           }}
-          id='new-option-input'
           placeholder="Type a new option here, then press 'enter'"
           onChange={(e) => setNewOption(e.target.value)}
           onKeyDown={(e) => handleAddOption(e)}
         />
       </Box>
-    </>
-    : <>
-        // components for student view
     </>
   )
 }

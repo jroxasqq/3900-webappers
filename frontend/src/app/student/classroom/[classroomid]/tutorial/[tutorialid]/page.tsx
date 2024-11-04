@@ -2,17 +2,19 @@
 
 import Navbar from "@/src/components/navbar/Navbar";
 import Sidebar from "@/src/components/tutorialpage/Sidebar";
-import { MenuItem } from "@mui/material";
+import { Button, MenuItem, Typography } from "@mui/material";
 import {
   fetchClassroom,
   fetchQuestionContent,
   fetchTutorial,
+  saveProgress,
 } from "@/src/fetchHelpers";
 import { useRouter } from "next/navigation";
 import { Classroom, Order, Tutorial, TutorialContent } from "@/types";
 import { Box } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import StudentContentBox from "@/src/components/tutorialpage/contentbox/StudentContentBox";
+import dayjs, { Dayjs } from "dayjs";
 
 /**
  * Student Tutorial Completion Page
@@ -27,15 +29,17 @@ export default function Page({
   const [tutorial, setTutorial] = useState<Tutorial | null>(null);
   const [classroom, setClassroom] = useState<Classroom | null>(null);
   const [order, setOrder] = useState<TutorialContent[]>([]);
+  const [nextContentId, setNextContentId] = useState<string>("");
+  const [startTime, setStartTime] = useState<Dayjs | null>(null);
 
+  // Fetch classroom
   useEffect(() => {
     fetchClassroom(params.classroomid, setClassroom);
   }, [params.classroomid]);
 
+  // Fetch tutorial
   useEffect(() => {
     fetchTutorial(params.tutorialid, setTutorial);
-    // console.log('this is the tutorial: ')
-    // console.log(tutorial);
   }, [params.tutorialid]);
 
   // Initialise section order
@@ -59,9 +63,19 @@ export default function Page({
     initializeOrderWithFirstQuestion();
   }, [tutorial, params.tutorialid]);
 
+  /**
+   * Fetch content id of next section and update order state
+   * @param nextContentId
+   * @condition if nextContentId is "End" -> set as complete and navigate
+   */
   const fetchAndAppendNextSection = async (nextContentId: Order) => {
     try {
       if (!nextContentId || nextContentId === "End") {
+        saveProgress(
+          params.tutorialid,
+          order[order.length - 1]._id,
+          "complete"
+        );
         router.push(`/student/classroom/${params.classroomid}/`);
         return;
       }
@@ -73,9 +87,38 @@ export default function Page({
       // Don't append if this content is a re-attempt.
       if (order.length >= 1 && order[order.length - 1]._id !== nextContentId)
         setOrder((prevOrder) => [...prevOrder, nextContent]);
+      setNextContentId(nextContent.nextContentId);
     } catch (error) {
       console.error("Error fetching next section content:", error);
     }
+  };
+
+  // Iniitalise start time when there is a new question.
+  useEffect(() => {
+    setStartTime(dayjs());
+  }, [order]);
+
+  // Save student progress when entering new section
+  useEffect(() => {
+    if (order.length !== 0) {
+      if (nextContentId !== "End") {
+        saveProgress(
+          params.tutorialid,
+          order[order.length - 1]._id,
+          "in_progress"
+        );
+      } else if (nextContentId === "End") {
+        saveProgress(
+          params.tutorialid,
+          order[order.length - 1]._id,
+          "complete"
+        );
+      }
+    }
+  }, [nextContentId, order, params.tutorialid]);
+
+  const handleExitBtn = () => {
+    router.push(`/student/classroom/${params.classroomid}/`);
   };
 
   return (
@@ -100,16 +143,26 @@ export default function Page({
           padding: "3em 1.5em",
         }}
       >
-        <Sidebar>
-          {order.map((question, index) => (
-            <MenuItem key={index}>{question.title}</MenuItem>
-          ))}
-        </Sidebar>
+        <Box>
+          <Sidebar>
+            {order.map((question, index) => (
+              <MenuItem key={index}>{question.title}</MenuItem>
+            ))}
+          </Sidebar>
+          <Button
+            variant="contained"
+            sx={{ backgroundColor: "#8d5dd7", mt: "16px", width: "100%" }}
+            onClick={handleExitBtn}
+          >
+            <Typography>Exit</Typography>
+          </Button>
+        </Box>
         <Box sx={{ display: "flex", flexDirection: "column" }}>
           <StudentContentBox
             currSection={order[order.length - 1]}
             tutorialId={params.tutorialid}
             onNextSection={fetchAndAppendNextSection}
+            startTime={startTime}
           />
         </Box>
       </Box>

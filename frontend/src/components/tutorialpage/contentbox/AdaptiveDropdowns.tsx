@@ -19,6 +19,9 @@ const pathwayTypes = [
   'Individual Answers'
 ];
 
+/**
+ * An input form for setting the adaptive pathway of a question
+ */
 const AdaptiveDropdowns = ({
   selected,
   titles,
@@ -31,9 +34,9 @@ const AdaptiveDropdowns = ({
   selected: string,
   titles: string[],
   sectionType: string,
-  sectionContent: Object,
+  sectionContent: object,
   adaptiveData: AdaptiveData,
-  setAdaptiveData: Function,
+  setAdaptiveData: (_: AdaptiveData) => void,
   sectionsData: SectionsData
 }) => {
   const [validTitles, setValidTitles] = useState(['End', ...titles]);

@@ -1,18 +1,10 @@
+import { modalStyle } from "@/src/styles";
 import { Box, Button, Modal, Typography } from "@mui/material";
 import dayjs, { Dayjs } from 'dayjs';
 
-const style = {
-  position: 'absolute' as 'absolute',
-  top: '50%',
-  left: '50%',
-  transform: 'translate(-50%, -50%)',
-  width: 400,
-  bgcolor: 'background.paper',
-  boxShadow: 24,
-  p: 4,
-};
-
-// A modal for classroom archive confirmation
+/**
+ * A confirmation modal for opening tutorials
+ */
 const OpenConfirmModal: React.FC<{
   open: boolean,
   closeModal: () => void,
@@ -27,10 +19,8 @@ const OpenConfirmModal: React.FC<{
     <Modal
       open={open}
       onClose={closeModal}
-      aria-labelledby="modal-modal-title"
-      aria-describedby="modal-modal-description"
     >
-      <Box sx={style}>
+      <Box sx={modalStyle}>
         <Typography variant="h5">
           Open this tutorial?
         </Typography>

@@ -1,7 +1,6 @@
 import { TextField } from "@mui/material";
 
-// a text field that uses regex for validity checking
-const RegexTextField: React.FC<{
+type RegexTextFieldProps = {
   label: string;
   value: string;
   setValue: (value: string) => void;
@@ -10,7 +9,12 @@ const RegexTextField: React.FC<{
   regex: RegExp;
   helperText: string;
   errorText: string;
-}> = ({
+}
+
+/**
+ * A text field that uses regex for validity checking
+ */
+const RegexTextField: React.FC<RegexTextFieldProps> = ({
   label,
   value,
   setValue,

@@ -275,9 +275,9 @@ class TestDataRoutes():
         join_code = db.classrooms.find_one({"_id": ObjectId(class_id)}).get("join_code")
         join_request = {"join_code": join_code}
 
-        client.post('/api/classrooms/join', headers={'Authorization': f'Bearer {student1_token}'}, json=join_request)
-        client.post('/api/classrooms/join', headers={'Authorization': f'Bearer {student2_token}'}, json=join_request)
-        client.post('/api/classrooms/join', headers={'Authorization': f'Bearer {student3_token}'}, json=join_request)
+        client.put('/api/classrooms/join', headers={'Authorization': f'Bearer {student1_token}'}, json=join_request)
+        client.put('/api/classrooms/join', headers={'Authorization': f'Bearer {student2_token}'}, json=join_request)
+        client.put('/api/classrooms/join', headers={'Authorization': f'Bearer {student3_token}'}, json=join_request)
 
         # Student 1 responses
         student1_first = {
@@ -353,7 +353,7 @@ class TestDataRoutes():
 
 
         # testing INDIVIDUAL data
-        result = client.get(f'/api/data/tutorial/{tute_id}/?view=individual', headers={'Authorization': f'Bearer {educator_token}'})
+        result = client.get(f'/api/classroom/{class_id}/tutorial/{tute_id}/data?view=individual', headers={'Authorization': f'Bearer {educator_token}'})
         data = result.get_json()
 
         assert result.status_code == 200
@@ -384,7 +384,7 @@ class TestDataRoutes():
         assert data[2]["state"] == "in_progress"
 
         # testing SUMMARY data
-        result = client.get(f'/api/data/tutorial/{tute_id}/?view=summary', headers={'Authorization': f'Bearer {educator_token}'})
+        result = client.get(f'/api/classroom/{class_id}/tutorial/{tute_id}/data?view=summary', headers={'Authorization': f'Bearer {educator_token}'})
         data = result.get_json()
 
         assert result.status_code == 200
@@ -392,48 +392,57 @@ class TestDataRoutes():
 
         assert data[0]["correct_responses"] == 1
         assert data[0]["total_responses"] == 3
-        assert data[0]["percentage"] == 33
+        assert data[0]["correct_response_percentage"] == 33
+        assert data[0]["attempt_percentage"] == 100
         assert data[0]["average_time_taken"] == 10
         assert data[0]["title"] == "question 1"
 
         assert data[1]["correct_responses"] == 1
         assert data[1]["total_responses"] == 1
-        assert data[1]["percentage"] == 100
+        assert data[1]["correct_response_percentage"] == 100
+        assert data[1]["attempt_percentage"] == 33
         assert data[1]["average_time_taken"] == 10
         assert data[1]["title"] == "question 2"
 
         assert data[2]["correct_responses"] == 1
         assert data[2]["total_responses"] == 2
-        assert data[2]["percentage"] == 50
+        assert data[2]["correct_response_percentage"] == 50
+        assert data[2]["attempt_percentage"] == 67
         assert data[2]["average_time_taken"] == 10
         assert data[2]["title"] == "question 3"
 
         assert data[3]["correct_responses"] == 1
         assert data[3]["total_responses"] == 1
-        assert data[3]["percentage"] == 100
+        assert data[3]["correct_response_percentage"] == 100
+        assert data[3]["attempt_percentage"] == 33
         assert data[3]["average_time_taken"] == 10
         assert data[3]["title"] == "question 4"
 
         assert data[4]["correct_responses"] == 0
         assert data[4]["total_responses"] == 1
-        assert data[4]["percentage"] == 0
+        assert data[4]["correct_response_percentage"] == 0
+        assert data[4]["attempt_percentage"] == 33
         assert data[4]["average_time_taken"] == 10
         assert data[4]["title"] == "question 5"
 
         assert data[5]["correct_responses"] == 0
         assert data[5]["total_responses"] == 0
-        assert data[5]["percentage"] == 0
+        assert data[5]["correct_response_percentage"] == 0
+        assert data[5]["attempt_percentage"] == 0
         assert data[5]["average_time_taken"] == 0
         assert data[5]["title"] == "question 6"
 
         assert data[6]["correct_responses"] == 0
         assert data[6]["total_responses"] == 0
-        assert data[6]["percentage"] == 0
+        assert data[6]["correct_response_percentage"] == 0
+        assert data[6]["attempt_percentage"] == 0
         assert data[6]["average_time_taken"] == 0
         assert data[6]["title"] == "question 7"
 
         assert data[7]["correct_responses"] == 0
         assert data[7]["total_responses"] == 0
-        assert data[7]["percentage"] == 0
+        assert data[7]["correct_response_percentage"] == 0
+        assert data[7]["attempt_percentage"] == 0
         assert data[7]["average_time_taken"] == 0
         assert data[7]["title"] == "question 8"
+

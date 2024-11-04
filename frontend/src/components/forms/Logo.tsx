@@ -2,6 +2,9 @@ import { Box, Typography } from '@mui/material';
 
 import logoImage from '@/assets/Catalyst.svg';
 
+/**
+ * A logo component with image and text
+ */
 const Logo = () => {
   return (
     <Box

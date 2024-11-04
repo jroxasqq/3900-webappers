@@ -17,12 +17,11 @@ export default function EducatorDashboard() {
 
   useEffect(() => {
     fetchClassrooms(setClassrooms);
-  }, [classrooms, setClassrooms]);
+  }, [setClassrooms]);
 
   const [addOpen, setAddOpen] = useState(false);
 
   return (
-    // TODO: redirect to log in if user not logged in
     <Box sx={{ backgroundColor: '#F3F5FA', minHeight: '100vh' }}>
       <Navbar openPlusModal={() => setAddOpen(true)} />
         <ClassroomAddModal open={addOpen} closeModal={() => setAddOpen(false)} />
@@ -34,8 +33,6 @@ export default function EducatorDashboard() {
       <Accordion sx={{ marginTop: 5 }}>
         <AccordionSummary
           expandIcon={<ExpandMoreIcon />}
-          aria-controls="panel1-content"
-          id="panel1-header"
           sx={{ backgroundColor: '#F3F5FA' }}
         >
           <Typography variant='h6'>

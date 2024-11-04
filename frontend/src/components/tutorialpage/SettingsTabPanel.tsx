@@ -6,11 +6,13 @@ import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
 import dayjs, { Dayjs } from 'dayjs';
 import { SetStateAction, useEffect, useState } from "react";
 import { MuiColorInput } from "mui-color-input";
-import RegexTextField from "../RegexTextField";
+import RegexTextField from "../forms/RegexTextField";
 import OpenConfirmModal from "./OpenConfirmModal";
 import { editTutorial } from "@/src/fetchHelpers";
 
-// A tab panel that displays a tutorial's settings form
+/**
+ * A tab panel that displays a tutorial's settings form
+ */
 const SettingsTabPanel: React.FC<{
   tutorial: Tutorial,
   setTutorial: (_: Tutorial) => void,
@@ -82,7 +84,6 @@ const SettingsTabPanel: React.FC<{
       body.has_opened = has_opened;
       setHasOpened(has_opened);
     }
-    console.log(body);
     editTutorial(tutorialId, body);
     setTutorial({ ...tutorial, ...body } as Tutorial);
   }
@@ -141,7 +142,6 @@ const SettingsTabPanel: React.FC<{
                 </Typography>
               }
               <RadioGroup
-                aria-labelledby="demo-radio-buttons-group-label"
                 name="radio-buttons-group"
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}

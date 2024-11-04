@@ -19,6 +19,9 @@ import config from "@/src/config.json";
 import { useRouter } from "next/navigation";
 import { fetchUser } from "@/src/fetchHelpers";
 
+/**
+ * A navbar with a logo and user avatar
+ */
 const Navbar: React.FC<{
   openPlusModal: () => void;
   headerText?: string;
@@ -82,7 +85,6 @@ const Navbar: React.FC<{
           <NavbarLogo text={headerText} role={user.role} />
           <Box sx={{ display: "flex" }}>
             <IconButton
-              aria-label="plus icon"
               onClick={openPlusModal}
               sx={{
                 color: "light-grey",
@@ -94,9 +96,6 @@ const Navbar: React.FC<{
             <div>
               <IconButton
                 size="small"
-                aria-label="account of current user"
-                aria-controls="menu-appbar"
-                aria-haspopup="true"
                 onClick={handleMenu}
                 sx={{ color: "#000000" }}
               >
@@ -105,7 +104,6 @@ const Navbar: React.FC<{
                 </Avatar>
               </IconButton>
               <Menu
-                id="menu-appbar"
                 anchorEl={anchorEl}
                 anchorOrigin={{
                   vertical: "top",

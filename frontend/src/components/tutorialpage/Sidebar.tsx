@@ -1,6 +1,9 @@
 import { MenuList } from "@mui/material";
 import { ReactNode } from "react";
 
+/**
+ * A list component displaying, selecting and editing tutorial sections
+ */
 const Sidebar = (props: { children: Iterable<ReactNode> }) => {
   return (
     <MenuList

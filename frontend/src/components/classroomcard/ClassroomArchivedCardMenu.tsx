@@ -4,7 +4,9 @@ import { ClassroomSummary } from '@/types'
 import { editClassroom } from '@/src/fetchHelpers'
 import { useAppContext } from '@/src/context'
 
-// A menu component for archived classrooms
+/**
+ * A menu component for archived classrooms
+ */
 const ClassroomArchivedCardMenu: React.FC<{
   classroom: ClassroomSummary,
   menu: null | HTMLElement,
@@ -18,8 +20,6 @@ const ClassroomArchivedCardMenu: React.FC<{
 
   return (
     <Menu
-      id="demo-positioned-menu"
-      aria-labelledby="demo-positioned-button"
       anchorEl={menu}
       open={open}
       onClose={closeMenu}

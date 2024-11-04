@@ -1,4 +1,4 @@
-import { KeyboardEvent, ReactNode, useEffect, useState } from "react";
+import { KeyboardEvent, ReactNode, useEffect } from "react";
 import { Box, Input, Typography } from "@mui/material";
 
 import { SectionsData } from "@/types";
@@ -6,16 +6,21 @@ import config from "@/src/config.json";
 import axios from "axios";
 import { fetchContent } from "@/src/fetchHelpers";
 
-const ContentBox = (props: {
+type ContentBoxProps = {
   children: ReactNode | Iterable<ReactNode>;
   tutorialId?: string;
   selected: string;
   role: string;
   titles?: string[];
-  setSectionTitle?: Function;
+  setSectionTitle?: (_: string) => void;
   sectionsData?: SectionsData;
-  setSectionsData?: Function;
-}) => {
+  setSectionsData?: (_: SectionsData) => void;
+}
+
+/**
+ * A container for displaying tutorial sections for educators
+ */
+const ContentBox: React.FC<ContentBoxProps> = (props) => {
   const getTitle = () => {
     if (props.sectionsData && props.selected)
       return props.sectionsData[props.selected].sectionTitle;
@@ -101,7 +106,6 @@ const ContentBox = (props: {
             ":before": { borderBottomColor: "#8d5dd7" },
             ":after": { borderBottomColor: "#8d5dd7" },
           }}
-          id="content-box-title"
           placeholder="Title value must be unique"
           onKeyDown={handleTitleChange}
           onBlur={() => updateTitle()}

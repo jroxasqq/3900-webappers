@@ -3,6 +3,7 @@ import { Button } from "@mui/material";
 import NavigateNextIcon from "@mui/icons-material/NavigateNext";
 import { AdaptiveData, AnswerRequestType, Order } from "@/types";
 import { fetchNextSection } from "@/src/fetchHelpers";
+import dayjs, { Dayjs } from "dayjs";
 
 interface NextSectionButtonProps {
   tutorialId: string;
@@ -12,9 +13,14 @@ interface NextSectionButtonProps {
   adaptiveData: AdaptiveData;
   setReattemptMessage: (_: string) => void;
   onNextSection: (nextContentId: Order) => void;
+  startTime: Dayjs | null;
 }
 
-export const NextSectionButton: React.FC<NextSectionButtonProps> = ({
+/**
+ * An button for submitting an answer on a tutorial question
+ * and navigating to the next question.
+ */
+const NextSectionButton: React.FC<NextSectionButtonProps> = ({
   tutorialId,
   contentId,
   responseData,
@@ -22,11 +28,10 @@ export const NextSectionButton: React.FC<NextSectionButtonProps> = ({
   adaptiveData,
   setReattemptMessage,
   onNextSection,
+  startTime,
 }) => {
   const handleClick = async () => {
-    console.log("you clicked NextSectionButton");
-    console.log(`responseData:`);
-    console.log(responseData);
+    responseData.time_taken = dayjs().diff(startTime, "second");
 
     try {
       const nextContentId = await fetchNextSection(
@@ -34,7 +39,6 @@ export const NextSectionButton: React.FC<NextSectionButtonProps> = ({
         contentId,
         responseData
       );
-      console.log(nextContentId);
       onNextSection(nextContentId); // Pass the next ID back to the parent component
 
       if (contentId !== nextContentId) {
@@ -70,3 +74,5 @@ export const NextSectionButton: React.FC<NextSectionButtonProps> = ({
     </Button>
   );
 };
+
+export default NextSectionButton;

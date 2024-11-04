@@ -1,5 +1,7 @@
 import React from "react";
 
-export const SolutionsModal = () => {
+const SolutionsModal = () => {
   return <div>SolutionsModal</div>;
 };
+
+export default SolutionsModal;

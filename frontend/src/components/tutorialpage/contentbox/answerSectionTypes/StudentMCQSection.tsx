@@ -1,6 +1,6 @@
 "use client";
 
-import { MCQ, MCQRequest } from "@/types";
+import { AnswerRequestType, MCQ, MCQRequest } from "@/types";
 import { Button, Typography } from "@mui/material";
 import * as React from "react";
 import Radio from "@mui/material/Radio";
@@ -11,10 +11,13 @@ import { useState } from "react";
 
 interface StudentMCQSectionProps {
   currSection: MCQ;
-  setResponseData: Function;
+  setResponseData: (responseData: AnswerRequestType) => void;
 }
 
-export const StudentMCQSection: React.FC<StudentMCQSectionProps> = ({
+/**
+ * A component for displaying multiple choice questions for answering
+ */
+const StudentMCQSection: React.FC<StudentMCQSectionProps> = ({
   currSection,
   setResponseData,
 }) => {
@@ -25,7 +28,7 @@ export const StudentMCQSection: React.FC<StudentMCQSectionProps> = ({
 
     setResponseData((prevResponseData: MCQRequest) => {
       return {
-        time_taken: 0, // TODO: fix
+        time_taken: 1, // TODO: fix
         response: event.target.value,
         attempt: prevResponseData.attempt || 1,
       };
@@ -47,7 +50,6 @@ export const StudentMCQSection: React.FC<StudentMCQSectionProps> = ({
       {/* MCQ options */}
       <FormControl>
         <RadioGroup
-          aria-labelledby="mcq-options-group"
           name="mcq-options-group"
           value={value}
           onChange={handleChange}
@@ -62,8 +64,8 @@ export const StudentMCQSection: React.FC<StudentMCQSectionProps> = ({
           ))}
         </RadioGroup>
       </FormControl>
-
-      <Button onClick={handleConsoleLog}>Console Log!</Button>
     </>
   );
 };
+
+export default StudentMCQSection;

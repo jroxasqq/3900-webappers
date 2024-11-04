@@ -2,22 +2,14 @@ import React, { useState } from 'react'
 import { Box, Button, FormControl, Modal, Typography } from '@mui/material'
 import { MuiColorInput } from 'mui-color-input'
 import { ClassroomSummary } from '@/types'
-import RegexTextField from '../RegexTextField';
+import RegexTextField from '../forms/RegexTextField';
 import { editClassroom } from '@/src/fetchHelpers';
 import { useAppContext } from '@/src/context';
+import { modalStyle } from '@/src/styles';
 
-const style = {
-  position: 'absolute' as 'absolute',
-  top: '50%',
-  left: '50%',
-  transform: 'translate(-50%, -50%)',
-  width: 400,
-  bgcolor: 'background.paper',
-  boxShadow: 24,
-  p: 4,
-};
-
-// An edit form for classrooms
+/**
+ * An edit form for classrooms
+ */
 const ClassroomEditModal: React.FC<{
   classroom: ClassroomSummary,
   open: boolean,
@@ -52,10 +44,8 @@ const ClassroomEditModal: React.FC<{
       <Modal
         open={open}
         onClose={closeModal}
-        aria-labelledby="modal-modal-title"
-        aria-describedby="modal-modal-description"
       >
-        <Box sx={style}>
+        <Box sx={modalStyle}>
           <Typography variant="h5">
           Edit classroom
           </Typography>

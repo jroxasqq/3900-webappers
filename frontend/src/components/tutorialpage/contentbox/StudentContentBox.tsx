@@ -1,21 +1,27 @@
-import { Content, Hotspot, MCQ, Order, TutorialContent } from "@/types";
+import { Hotspot, MCQ, Order, TutorialContent } from "@/types";
 import { Box, Typography } from "@mui/material";
 import React, { useState } from "react";
-import { StudentContentDisplay } from "./StudentContentDisplay";
-import { StudentMCQSection } from "./answerSectionTypes/StudentMCQSection";
-import { NextSectionButton } from "./NextSectionButton";
-import { StudentHotspotSection } from "./answerSectionTypes/StudentHotspotSection";
+import StudentContentDisplay from "./StudentContentDisplay";
+import StudentMCQSection from "./answerSectionTypes/StudentMCQSection";
+import NextSectionButton from "./NextSectionButton";
+import StudentHotspotSection from "./answerSectionTypes/StudentHotspotSection";
+import { Dayjs } from "dayjs";
 
 interface StudentContentBoxProps {
   currSection: TutorialContent | null;
   tutorialId: string;
   onNextSection: (nextContentId: Order) => void;
+  startTime: Dayjs | null;
 }
 
+/**
+ * A component for displaying a tutorial section to a student
+ */
 const StudentContentBox: React.FC<StudentContentBoxProps> = ({
   currSection,
   tutorialId,
   onNextSection,
+  startTime,
 }) => {
   const [responseData, setResponseData] = useState({});
   const [reattemptMessage, setReattemptMessage] = useState("");
@@ -78,7 +84,7 @@ const StudentContentBox: React.FC<StudentContentBoxProps> = ({
       >
         {currSection.type === "content" && (
           <StudentContentDisplay
-            sectionContent={currSection.content as Object[]}
+            sectionContent={currSection.content as object[]}
             setResponseData={setResponseData}
           />
         )}
@@ -110,6 +116,7 @@ const StudentContentBox: React.FC<StudentContentBoxProps> = ({
           adaptiveData={currSection.adaptive_pathway}
           setReattemptMessage={setReattemptMessage}
           onNextSection={onNextSection}
+          startTime={startTime}
         />
       </Box>
     </Box>

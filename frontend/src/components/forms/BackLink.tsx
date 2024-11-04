@@ -1,6 +1,9 @@
 import { Box, Typography } from '@mui/material';
 import { useRouter } from 'next/navigation';
 
+/**
+ * A button to navigate back to the previous page
+ */
 const BackLink: React.FC<
   {
     text?: string,

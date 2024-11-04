@@ -1,27 +1,33 @@
 import { useEffect, useState } from "react";
 import { Box, MenuItem, Select, Typography } from "@mui/material";
-import { AdaptiveDataCorrectIncorrect, SectionsData } from "@/types";
+import { AdaptiveData, AdaptiveDataCorrectIncorrect, SectionsData } from "@/types";
+
+type AdaptiveDataCorrectIncorrectProps = {
+  selected: string,
+  titles: string[],
+  adaptiveData: AdaptiveDataCorrectIncorrect,
+  setAdaptiveData: (_: AdaptiveData) => void,
+  sectionsData: SectionsData
+}
 
 const maxAttempts = 5;
 const attemptsRange = Array.from(Array(maxAttempts + 1).keys()).slice(1);
 
-const AdaptiveTypeCorrectIncorrect = ({
+/**
+ * Input form for "correct and incorrect" adaptive type
+ */
+const AdaptiveTypeCorrectIncorrect: React.FC<AdaptiveDataCorrectIncorrectProps> = ({
   selected,
   titles,
   adaptiveData,
   setAdaptiveData,
   sectionsData
-}: {
-  selected: string,
-  titles: string[],
-  adaptiveData: AdaptiveDataCorrectIncorrect,
-  setAdaptiveData: Function,
-  sectionsData: SectionsData
 }) => {
   const [nextQuestions, setNextQuestions] = useState({
     correct: adaptiveData.on_correct || 'End',
     incorrect: adaptiveData.on_incorrect || 'End',
   });
+
   const [attempts, setAttempts] = useState(adaptiveData.attempts || '1');
 
   useEffect(() => {
@@ -37,7 +43,7 @@ const AdaptiveTypeCorrectIncorrect = ({
       type: adaptiveData.type,
       on_correct: nextQuestions.correct,
       on_incorrect: nextQuestions.incorrect,
-      attempts
+      attempts: parseInt(attempts.toString())
     });
   }, [nextQuestions, attempts]);
 
@@ -85,7 +91,6 @@ const AdaptiveTypeCorrectIncorrect = ({
         <Typography sx={{ width: '5em' }}>Correct</Typography>
         <Select
           sx={{ width: '35%' }}
-          id='pathway-type-select'
           value={getCorrectValue()}
           onChange={handleChangeCorrect}
         >
@@ -105,7 +110,6 @@ const AdaptiveTypeCorrectIncorrect = ({
         <Typography sx={{ width: '5em' }}>Incorrect</Typography>
         <Select
           sx={{ width: '35%' }}
-          id='pathway-type-select'
           value={getIncorrectValue()}
           onChange={handleChangeIncorrect}
         >
@@ -124,7 +128,6 @@ const AdaptiveTypeCorrectIncorrect = ({
         <Typography sx={{ width: '5em' }}>Attempts</Typography>
         <Select
           sx={{ width: '35%' }}
-          id='pathway-type-select'
           value={attempts}
           onChange={(e) => setAttempts(e.target.value)}
         >

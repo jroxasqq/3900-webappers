@@ -1,25 +1,23 @@
-import React, { useEffect, useState } from "react";
-import { Box, Menu, MenuItem } from "@mui/material";
+import React, { useState } from "react";
+import { Menu, MenuItem } from "@mui/material";
 import { TutorialSummary } from "@/types";
-import { fetchRole, leaveClassroom } from "@/src/fetchHelpers";
 import TutorialDeleteModal from "./TutorialDeleteModal";
 import TutorialDuplicateModal from "./TutorialDuplicateModal";
 
-// A menu component for tutorial cards
+/**
+ * A menu component for tutorial cards
+ */
 const TutorialCardMenu: React.FC<{
-  role: string;
   tutorial: TutorialSummary;
   menu: null | HTMLElement;
   open: boolean;
   closeMenu: () => void;
-}> = ({ role, tutorial, menu, open, closeMenu }) => {
+}> = ({ tutorial, menu, open, closeMenu }) => {
   const [duplicateOpen, setDuplicateOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
 
   return (
     <Menu
-      id="demo-positioned-menu"
-      aria-labelledby="demo-positioned-button"
       anchorEl={menu}
       open={open}
       onClose={closeMenu}

@@ -1,19 +1,24 @@
 import { useEffect, useState } from "react";
 import { MenuItem, Select } from "@mui/material";
-import { AdaptiveDataNone, SectionsData } from "@/types";
+import { AdaptiveData, AdaptiveDataNone, SectionsData } from "@/types";
 
-const AdaptiveTypeNone = ({
+type AdaptiveTypeNoneProps = {
+  selected: string,
+  titles: string[],
+  adaptiveData: AdaptiveDataNone,
+  setAdaptiveData: (_: AdaptiveData) => void,
+  sectionsData: SectionsData
+}
+
+/**
+ * Input form for "none" adaptive type
+ */
+const AdaptiveTypeNone: React.FC<AdaptiveTypeNoneProps> = ({
   selected,
   titles,
   adaptiveData,
   setAdaptiveData,
   sectionsData
-}: {
-  selected: string,
-  titles: string[],
-  adaptiveData: AdaptiveDataNone,
-  setAdaptiveData: Function,
-  sectionsData: SectionsData
 }) => {
   const [nextQuestion, setNextQuestion] = useState(adaptiveData.on_next || 'End');
 
@@ -52,7 +57,6 @@ const AdaptiveTypeNone = ({
   return (
     <Select
       sx={{ width: '35%' }}
-      id='pathway-type-select'
       value={getValue()}
       onChange={handleChange}
     >

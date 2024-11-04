@@ -3,6 +3,9 @@ import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
 import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded';
 import PauseRoundedIcon from '@mui/icons-material/PauseRounded';
 
+/**
+ * An icon displaying a student's tutorial progress status
+ */
 const ProgressStatusIcon: React.FC<{
   progressStatus: string,
 }> = ({

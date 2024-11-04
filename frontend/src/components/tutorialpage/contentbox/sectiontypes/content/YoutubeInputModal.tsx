@@ -1,10 +1,11 @@
-import RegexTextField from "@/src/components/RegexTextField";
-import { Box, Button, Modal, TextField, Typography } from "@mui/material";
+import RegexTextField from "@/src/components/forms/RegexTextField";
+import { SectionContent } from "@/types";
+import { Box, Button, Modal, Typography } from "@mui/material";
 import { Editor } from "@tiptap/react";
 import { useState } from "react";
 
 const style = {
-  position: 'absolute' as 'absolute',
+  position: 'absolute',
   top: '50%',
   left: '50%',
   transform: 'translate(-50%, -50%)',
@@ -17,11 +18,13 @@ const style = {
   gap: 3
 };
   
-
+/**
+ * A component for adding a video to the text editor
+ */
 const YoutubeInputModal: React.FC<{
     editor: Editor;
     open: boolean;
-    setSectionContent: Function;
+    setSectionContent: (_: SectionContent) => void;
     closeModal: () => void;
 }> = ({ open, closeModal, setSectionContent, editor }) => {
   const [url, setUrl] = useState("");
@@ -45,8 +48,6 @@ const YoutubeInputModal: React.FC<{
     <Modal
       open={open}
       onClose={closeModal}
-      aria-labelledby="modal-modal-title"
-      aria-describedby="modal-modal-description"
     >
       <Box sx={style}>
         <Typography variant="subtitle1">
@@ -70,7 +71,7 @@ const YoutubeInputModal: React.FC<{
           }}
         >
           <Button variant="outlined" onClick={closeModal}>Cancel</Button>
-          <Button 
+          <Button
             variant="contained"
             onClick={addYoutubeVideo}
             disabled={error}

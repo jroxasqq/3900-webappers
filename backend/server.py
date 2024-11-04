@@ -590,7 +590,6 @@ def insert_response(tutorial_id, content_id):
         is_correct = response_data.get("response") == content.get("correct_answer")
     if content.get("type") == "hotspot":
         is_correct = response_data.get("answer") == content.get("answer_region")
-    # TODO: Determine for hot spot and drag and drop questions as well 
 
     # Get pathway and determine next question
     path = content.get("adaptive_pathway")
@@ -786,7 +785,6 @@ def get_classroom_tutorials(classroom_id):
         #     elif tutorial["visibility"] == "all class members":
         #         tutorial_list.append(tutorial)
 
-        print(tutorial)
         # determine status of tutorial 
         status = "closed"
         if tutorial.get("status") == "scheduled" or tutorial.get("status") == "schedule":
@@ -1347,10 +1345,12 @@ def save_progresss(tutorial_id, content_id):
         {
             "user_id": payload.get("user_id"),
             "tutorial_id": str(tutorial_id),
-            "content_id": str(content_id)
         },
         {
-            "$set": {"state": state}
+            "$set": {
+                "state": state,
+                "content_id": str(content_id)
+            }
         },
         upsert=True
     )
@@ -1511,8 +1511,8 @@ def duplicate_tutorial(tutorial_id):
         "message": "tutorial copied successfully"
     }), 201
 
-@app.route('/api/data/tutorial/<tutorial_id>/', methods=['GET'])
-def get_tutorial_responses(tutorial_id):
+@app.route('/api/classroom/<classroom_id>/tutorial/<tutorial_id>/data', methods=['GET'])
+def get_tutorial_responses(classroom_id, tutorial_id):
     db = get_db()
     view = request.args.get("view")
 
@@ -1534,14 +1534,22 @@ def get_tutorial_responses(tutorial_id):
     
     # validate tutorial_id format
     try:
+        classroom_id = ObjectId(classroom_id)
         tutorial_id = ObjectId(tutorial_id)
     except Exception:
-        return jsonify({"error": "Invalid tutorial ID format"}), 400
+        return jsonify({"error": "Invalid ID format"}), 400
 
     # Check if the tutorial exists
     tutorial = db.tutorials.find_one({"_id": tutorial_id})
     if not tutorial:
         return jsonify({"error": "Tutorial not found"}), 404
+    
+    # Check if the class exists
+    classroom = db.classrooms.find_one({"_id": classroom_id})
+    if not classroom:
+        return jsonify({"error": "Classroom not found"}), 404
+    
+    num_students = len(classroom.get("students"))
     
     # Generate aggregate pipeline to query the database
     if view == "summary":
@@ -1587,11 +1595,18 @@ def get_tutorial_responses(tutorial_id):
 
             # Calculate percentage of correct responses
             {"$addFields": {
-                "percentage": {
+                "correct_response_percentage": {
                     "$cond": {
                         "if": {"$eq": ["$total_responses", 0]},
                         "then": 0,
                         "else": {"$round": [{"$multiply": [{"$divide": ["$correct_responses", "$total_responses"]}, 100]}, 0]}
+                    }
+                },
+                "attempt_percentage": {
+                    "$cond": {
+                        "if": {"$eq": [num_students, 0]},
+                        "then": 0,
+                        "else": {"$round": [{"$multiply": [{"$divide": ["$total_responses", num_students]}, 100]}, 0]}
                     }
                 }
             }},
@@ -1620,7 +1635,8 @@ def get_tutorial_responses(tutorial_id):
                 "total_responses": 1,
                 "correct_responses": 1,
                 "average_time_taken": 1,
-                "percentage": 1,
+                "correct_response_percentage": 1,
+                "attempt_percentage": 1,
                 "title": 1,
                 "order": 1,                
             }}, 

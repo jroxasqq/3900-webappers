@@ -8,19 +8,22 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import config from "@/src/config.json";
 import { fetchRole } from "@/src/fetchHelpers";
+import { useAppContext } from "@/src/context";
 
-// A tab panel that displays classroom join codes and members
+/**
+ * A tab panel that displays classroom join codes and members
+ */
 const MembersTabPanel: React.FC<{
   classroom: Classroom;
 }> = ({ classroom }) => {
   const [instructors, setInstructors] = useState<User[]>([]);
   const [students, setStudents] = useState<User[]>([]);
-  const [role, setRole] = useState("");
+  const { role, setRole } = useAppContext();
   const [showInstructorCode, setShowInstructorCode] = useState<boolean>(false);
 
   useEffect(() => {
-    fetchRole(setRole);
-  }, []);
+    if (!role) fetchRole(setRole);
+  });
 
   const fetchUser = (userId: string) => {
     const token = localStorage.getItem("token");
@@ -45,7 +48,7 @@ const MembersTabPanel: React.FC<{
     };
 
     fetchMembers();
-  }, []);
+  }, [classroom.educators, classroom.students]);
 
   const leaveClassroom = async (userId: string) => {
     try {

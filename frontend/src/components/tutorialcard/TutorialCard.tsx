@@ -1,46 +1,42 @@
 import React, { useEffect, useState } from "react";
 import {
-  Avatar,
   Box,
   Card,
   CardActionArea,
   CardContent,
   CardHeader,
   IconButton,
-  Menu,
-  MenuItem,
   Typography,
 } from "@mui/material";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 
 import { TutorialSummary } from "@/types";
-import { fetchRole } from "@/src/fetchHelpers";
+import { fetchNumSubmissions, fetchRole } from "@/src/fetchHelpers";
 import { formatDate, formatTime } from "@/src/dateHelpers";
 import { usePathname, useRouter } from "next/navigation";
-import TutorialDeleteModal from "./TutorialDeleteModal";
 import TutorialCardMenu from "./TutorialCardMenu";
 import dayjs from "dayjs";
 import ProgressStatusIcon from "./ProgressStatusIcon";
+import { useAppContext } from "@/src/context";
 
-// A component that displays information for a tutorial
+/**
+ * A component that displays information for a tutorial
+ */
 const TutorialCard: React.FC<{
   tutorial: TutorialSummary;
   totalStudents: number;
 }> = ({ tutorial, totalStudents }) => {
   const [menu, setMenu] = useState<null | HTMLElement>(null);
-  const [role, setRole] = useState("");
+  const { role, setRole } = useAppContext();
+  const [submissions, setSubmissions] = useState<number>();
+  const pathnameList = usePathname().split('/');
 
   useEffect(() => {
-    const fetchUserRole = async () => {
-      try {
-        await fetchRole(setRole);
-      } catch (error) {
-        console.error("Error fetching role:", error);
-      }
-    };
+    if (!role) fetchRole(setRole);
+    const classroomId = pathnameList[pathnameList.indexOf('classroom') + 1];
 
-    fetchUserRole();
-  }, []);
+    fetchNumSubmissions(classroomId, tutorial.tutorial_id, setSubmissions);
+  }, [role, setRole, tutorial.tutorial_id]);
 
   const open = Boolean(menu);
   const openMenu = (event: React.MouseEvent<HTMLElement>) => {
@@ -54,8 +50,6 @@ const TutorialCard: React.FC<{
   const capitalise = (str: string) => {
     return String(str).charAt(0).toUpperCase() + String(str).slice(1);
   }
-
-  console.log(tutorial);
 
   // format progress status
   const formatProgress= (progressString: string) => {
@@ -101,7 +95,7 @@ const TutorialCard: React.FC<{
             router.push(`${pathname}/tutorial/${tutorial.tutorial_id}/create`);
           } else {
             if (tutorial.status === "closed" || tutorial.progress_state === "complete") {
-              // TO DO: add push to review route
+              // TODO: add push to review route
             }
             router.push(`${pathname}/tutorial/${tutorial.tutorial_id}`);
           }
@@ -114,7 +108,7 @@ const TutorialCard: React.FC<{
         }
         <CardHeader
           action={ role === 'educator' &&
-            <IconButton aria-label="settings" onClick={openMenu}>
+            <IconButton onClick={openMenu}>
               <MoreVertIcon style={{ color: "white" }} />
             </IconButton>
           }
@@ -131,8 +125,7 @@ const TutorialCard: React.FC<{
             </Typography>
             <Typography variant="subtitle2" component="div">
               {role === 'educator'
-                // TO DO: ass number completed
-                ? `/${totalStudents} completed`
+                ? `${submissions}/${totalStudents} completed`
                 : formatProgress(tutorial.progress_state)
               }
             </Typography>
@@ -143,7 +136,6 @@ const TutorialCard: React.FC<{
         </CardActionArea>
       </Card>
       <TutorialCardMenu
-        role={role}
         tutorial={tutorial}
         menu={menu}
         open={open}

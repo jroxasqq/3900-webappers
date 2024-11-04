@@ -1,11 +1,14 @@
 import { MenuItem, Select } from "@mui/material";
 
+/**
+ * An input dropdown for selecting section type
+ */
 const SectionTypeDropdown = ({
   sectionType,
   setSectionType
 }: {
   sectionType: string,
-  setSectionType: Function
+  setSectionType: (_: string) => void
 }) => {
   return (
     <Select
