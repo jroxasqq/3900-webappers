@@ -27,12 +27,12 @@ student_data = {
 
 educator_login_data = {
     "email": "z1234567@ad.unsw.edu.au",
-    "password": "password123" 
+    "password": "password123"
 }
 
 student_login_data = {
     "email": "z1234568@ad.unsw.edu.au",
-    "password": "password123" 
+    "password": "password123"
 }
 
 classroom_data = {
@@ -52,7 +52,7 @@ tutorial_opened = {
     "visibility": "all",
     "has_opened": "2024-05-14T13:27:45.000Z"
 }
-    
+
 tutorial_closed = {
     "title": "tutorial closed",
     "description": "Tutorial to get you familiar with the chemistry lab environment",
@@ -113,7 +113,7 @@ register_data = {
 
 login_data = {
     "email": "z1234567@ad.unsw.edu.au",
-    "password": "password123" 
+    "password": "password123"
 }
 
 classroom_data1 = {
@@ -140,69 +140,69 @@ tutorial_data = {
 }
 
 content_data_1 = {
-    "type": "multiple choice", 
+    "type": "multiple choice",
     "title": "2.1 Water",
     "question": "What is the chemical symbol for water?",
     "options": ["H2", "O2", "CO2", "H20"],
     "correct_answer": "H20",
     "adaptive_pathway": {
         "type": "correct and incorrect",
-        "max_attempts": 1,
-        "on_correct": "End", 
+        "attempts": 1,
+        "on_correct": "End",
         "on_incorrect": "End",
     }
 }
 
 content_data_2 = {
-    "type": "multiple choice", 
+    "type": "multiple choice",
     "title": "Chemistry",
     "question": "What is chemistry?",
     "options": ["A", "B", "C", "D"],
     "correct_answer": "B",
     "adaptive_pathway": {
         "type": "none",
-        "max_attempts": 2,
+        "attempts": 2,
         "on_next": None,
     },
 }
 
 content_data_3 = {
-    "type": "multiple choice", 
+    "type": "multiple choice",
     "title": "2.1 Gas",
     "question": "What is the chemical symbol for water?",
     "options": ["H2", "O2", "CO2", "H20"],
     "correct_answer": "H20",
     "adaptive_pathway": {
         "type": "correct and incorrect",
-        "max_attempts": 2,
-        "on_correct": None, 
+        "attempts": 2,
+        "on_correct": None,
         "on_incorrect": None,
         "attempts": 2
     }
 }
 
 content_data_4 = {
-    "type": "multiple choice", 
+    "type": "multiple choice",
     "title": "Question 5",
     "question": "What is chemistry?",
     "options": ["A", "B", "C", "D"],
     "correct_answer": "B",
     "adaptive_pathway": {
         "type": "none",
-        "max_attempts": 1,
+        "attempts": 1,
         "on_next": None,
     },
 }
 
 content_data_5 = {
-    "type": "multiple choice", 
+    "type": "multiple choice",
     "title": "2.1 Chemical molecules",
     "question": "What is the atomic number of carbon?",
     "options": ["6", "8", "12", "14"],
     "correct_answer": "6",
     "adaptive_pathway": {
         "type": "individual answers",
-        "max_attempts": 2,
+        "attempts": 2,
         "pathways": {
             "6": None,
             "8": None,
@@ -227,7 +227,7 @@ content_data_5 = {
     #     login_res = client.post('/api/auth/login', json=educator_login_data)
     #     token = login_res.get_json()['token']
 
-    #     # Create classroom 
+    #     # Create classroom
     #     class_res = client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_data)
     #     class_id = class_res.get_json()["classroom_id"]
 
@@ -239,7 +239,7 @@ content_data_5 = {
     #     id5 = client.post(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'},json=tutorial_only_visible_to_educator).get_json()["tutorial_id"]
     #     id6 = client.post(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'},json=tutorial_scheduled_open).get_json()["tutorial_id"]
 
-    #     # get tutorials 
+    #     # get tutorials
     #     tutorial_list = client.get(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'}).get_json()
     #     assert len(tutorial_list) == 6
 
@@ -271,7 +271,7 @@ content_data_5 = {
     #     login_res = client.post('/api/auth/login', json=educator_login_data)
     #     token = login_res.get_json()['token']
 
-    #     # Create classroom 
+    #     # Create classroom
     #     class_res = client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_data)
     #     class_id = class_res.get_json()["classroom_id"]
 
@@ -296,7 +296,7 @@ content_data_5 = {
 
 
 
-    #     # student join classroom 
+    #     # student join classroom
     #     db = get_db()
     #     classroom = db.classrooms.find_one({"_id": ObjectId(class_id)})
     #     join_code = classroom.get("join_code")
@@ -304,7 +304,7 @@ content_data_5 = {
     #     client.put('/api/classroooms/join', headers={'Authorization': f'Bearer {token}'},json=join_request)
 
 
-    #     # get tutorials 
+    #     # get tutorials
     #     tutorial_list = client.get(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'}).get_json()
 
     #     pp(tutorial_list)
@@ -326,7 +326,7 @@ class TestDuplicateTutorial():
     def test_duplicate_tutorial_success(self, client):
         # register user
         register_response = client.post('/api/auth/register', json=register_data)
-        user_id = register_response.get_json()["user_id"]  
+        user_id = register_response.get_json()["user_id"]
 
         # confirm and login
         client.post(f'/api/auth/confirm/{user_id}')
@@ -336,7 +336,7 @@ class TestDuplicateTutorial():
         # create classroom
         class_id1 = client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_data1).get_json()["classroom_id"]
 
-        # create tutorial 
+        # create tutorial
         tute_id = client.post(f'/api/classrooms/{class_id1}/tutorials', headers={'Authorization': f'Bearer {token}'},json=tutorial_data).get_json()["tutorial_id"]
 
         # create content
@@ -357,7 +357,7 @@ class TestDuplicateTutorial():
         content_data_5["adaptive_pathway"]["pathways"]["12"] = id3
         content_data_5["adaptive_pathway"]["pathways"]["14"] = id4
         id5 = client.post(f'/api/tutorial/{tute_id}/content', headers={'Authorization': f'Bearer {token}'},json=content_data_5).get_json()["content_id"]
-        
+
         # create new classroom
         class_id2 = client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_data2).get_json()["classroom_id"]
 
@@ -368,13 +368,13 @@ class TestDuplicateTutorial():
 
         assert res.status_code == 201
 
-        # get tutorial list for new classroom 
+        # get tutorial list for new classroom
         tutorial_list = client.get(f'/api/classrooms/{class_id2}/tutorials', headers={'Authorization': f'Bearer {token}'}).get_json()
         assert len(tutorial_list) == 1
 
         assert tutorial_list[0]["tutorial_id"] == new_tute_id
 
-        # get content for new tutorial 
+        # get content for new tutorial
         content_list = client.get(f'/api/tutorial/{new_tute_id}/content', headers={'Authorization': f'Bearer {token}'}).get_json()
         assert len(content_list) == 5
 

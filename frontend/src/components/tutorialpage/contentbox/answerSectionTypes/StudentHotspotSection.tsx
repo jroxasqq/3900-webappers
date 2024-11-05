@@ -1,16 +1,15 @@
 "use client";
 
-import { AnswerRequestType, Hotspot, HotspotRequest } from "@/types";
+import { Hotspot, HotspotRequest } from "@/types";
 import { Box, Typography } from "@mui/material";
 import * as React from "react";
 import { useEffect, useRef, useState } from "react";
 import ImageMapper, { Map } from "react-img-mapper";
 
-
-
 interface StudentHotspotSectionProps {
   currSection: Hotspot;
-  setResponseData: (responseData: AnswerRequestType) => void;
+  setResponseData: (_: (prevResponseData: HotspotRequest) => HotspotRequest) => void;
+  hasNoAttempts: boolean;
 }
 
 /**
@@ -19,6 +18,7 @@ interface StudentHotspotSectionProps {
 const StudentHotspotSection: React.FC<StudentHotspotSectionProps> = ({
   currSection,
   setResponseData,
+  hasNoAttempts,
 }) => {
   // responsive rendering of image mapper
   const containerRef = useRef(null);
@@ -45,7 +45,7 @@ const StudentHotspotSection: React.FC<StudentHotspotSectionProps> = ({
         setWidth(containerWidth);
       }
     }
-  }, [containerRef.current, questionMap, width, height, img.src]);
+  }, [questionMap, width, height, img.src, img.height, img.width]);
 
   // make answer area transparent
   useEffect(() => {
@@ -54,7 +54,7 @@ const StudentHotspotSection: React.FC<StudentHotspotSectionProps> = ({
       area.strokeColor = "#00000000";
     }
     setQuestionMap(currSection.map);
-  }, []);
+  }, [currSection.map]);
 
   const [answer, setAnswer] = useState<string>("");
 
@@ -63,31 +63,43 @@ const StudentHotspotSection: React.FC<StudentHotspotSectionProps> = ({
       area.preFillColor = "#00000000";
       area.strokeColor = "#00000000";
     }
+
     const answerRegion = currSection.map.areas.find((a) => a.id === answer);
     if (answerRegion) {
       answerRegion.preFillColor = "#8d5dd78c";
       answerRegion.strokeColor = "#8d5dd7";
     }
     setQuestionMap(currSection.map);
-  }, [answer]);
+  }, [answer, currSection.map]);
 
   useEffect(() => {
-    const responseData: HotspotRequest = {
-      time_taken: 1,
-      answer,
-      attempt: 1, // TODO: fix
-    };
-    setResponseData(responseData);
-  }, [answer]);
+    setResponseData((prevResponseData: HotspotRequest) => {
+      return {
+        time_taken: 1,
+        answer,
+        attempt: prevResponseData.attempt || 1,
+      };
+    });
+  }, [answer, setResponseData]);
+
+  // When attempts run out, show the correct region in green and user's answer.
+  useEffect(() => {
+    if (hasNoAttempts) {
+      const newMap = { ...currSection.map };
+      const userRegion = newMap.areas.find((a) => a.id === answer);
+      const correctRegion = newMap.areas.find((a) => a.id === currSection.answer_region);
+      if (correctRegion && userRegion) {
+        userRegion.preFillColor = "#F08080";
+        correctRegion.preFillColor = "#90EE90";
+      }
+      setQuestionMap(newMap);
+    }
+  }, [hasNoAttempts, answer, currSection.answer_region, currSection.map]);
 
   return (
     <>
-      <Typography sx={{ fontWeight: "bold", my: "10px" }}>
-        {currSection.question}
-      </Typography>
-      <Typography variant="body1">
-        Click on the image to mark your answer.
-      </Typography>
+      <Typography sx={{ fontWeight: "bold", my: "10px" }}>{currSection.question}</Typography>
+      <Typography variant="body1">Click on the image to mark your answer.</Typography>
 
       {/* Hotspot Image */}
       {questionMap && (
@@ -108,6 +120,7 @@ const StudentHotspotSection: React.FC<StudentHotspotSectionProps> = ({
             parentWidth={width}
             rerenderProps={["map"]}
             onClick={(area) => setAnswer(area.id ?? "")}
+            disabled={hasNoAttempts}
           />
         </Box>
       )}
