@@ -892,8 +892,8 @@ class TestGetResponse():
 
         question_7 = {
             "type": "multiple choice", 
-            "title": "question 6",
-            "question": "question 6",
+            "title": "question 7",
+            "question": "question 7",
             "options": ["A", "B", "C", "D"],
             "correct_answer": "A",
             "adaptive_pathway": {
