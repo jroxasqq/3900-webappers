@@ -1111,21 +1111,17 @@ def get_response(tutorial_id):
             "content_id": str(content_id)
         })
 
+        content = db.content.find_one({"_id": ObjectId(content_id)})
+
         if response:
-            # convert from ObjectId to string
-            response["_id"] = str(response["_id"])
-            response["user_id"] = str(response["user_id"])
-            response["tutorial_id"] = str(response["tutorial_id"])
-            response["content_id"] = str(response["content_id"])
-        else:
-            response = None
+            responses.append({
+                "title": content["title"],
+                "content_id": str(content_id),
+                "is_correct": response["is_correct"],
+                "time_taken": response["time_taken"]
+            })
 
-        responses.append(response)
-
-    # combine two lists to get a dictionary of responses
-    responses_dict = dict(zip(content_ids, responses))
-
-    return jsonify(responses_dict), 200
+    return jsonify(responses), 200
 
 @app.route('/api/tutorials/<tutorial_id>', methods=['DELETE'])
 def delete_tutorial(tutorial_id):

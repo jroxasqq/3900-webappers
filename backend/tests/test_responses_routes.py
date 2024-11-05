@@ -493,26 +493,22 @@ class TestGetResponse():
         assert res.status_code == 200
         list = res.get_json()
 
+
         assert len(list) == 5
-        assert list[q1_id]["time_taken"] == 10
-        assert list[q1_id]["is_correct"] == True
+        assert list[4]["time_taken"] == 10
+        assert list[4]["is_correct"] == True
 
-        assert list[q2_id]["time_taken"] == 20
-        assert list[q2_id]["is_correct"] == False
+        assert list[3]["time_taken"] == 20
+        assert list[3]["is_correct"] == False
 
-        assert list[q3_id]["time_taken"] == 30
-        assert list[q3_id]["is_correct"] == True
+        assert list[2]["time_taken"] == 30
+        assert list[2]["is_correct"] == True
 
-        assert list[q4_id]["time_taken"] == 40
-        assert list[q4_id]["is_correct"] == False
+        assert list[1]["time_taken"] == 40
+        assert list[1]["is_correct"] == False
 
-        assert list[q5_id]["time_taken"] == 50
-        assert list[q5_id]["is_correct"] == False
-
-
-
-
-
+        assert list[0]["time_taken"] == 50
+        assert list[0]["is_correct"] == False
 
     def test_get_response_missing_responses(self, client):
         question_1 = {
@@ -632,20 +628,16 @@ class TestGetResponse():
 
         assert res.status_code == 200
         list = res.get_json()
+        assert len(list) == 3
 
-        assert len(list) == 5
-        assert list[q1_id] == None
+        assert list[0]["time_taken"] == 40
+        assert list[0]["is_correct"] == False
 
-        assert list[q2_id]["time_taken"] == 20
-        assert list[q2_id]["is_correct"] == False
+        assert list[1]["time_taken"] == 30
+        assert list[1]["is_correct"] == True
 
-        assert list[q3_id]["time_taken"] == 30
-        assert list[q3_id]["is_correct"] == True
-
-        assert list[q4_id]["time_taken"] == 40
-        assert list[q4_id]["is_correct"] == False
-
-        assert list[q5_id] == None
+        assert list[2]["time_taken"] == 20
+        assert list[2]["is_correct"] == False
 
     def test_get_response_multiple_attempts_(self, client):
         question_1 = {
@@ -779,20 +771,16 @@ class TestGetResponse():
 
         assert res.status_code == 200
         list = res.get_json()
+        assert len(list) == 3
 
-        assert len(list) == 5
-        assert list[q1_id] == None
+        assert list[0]["time_taken"] == 50
+        assert list[0]["is_correct"] == False
 
-        assert list[q2_id]["time_taken"] == 20
-        assert list[q2_id]["is_correct"] == False
+        assert list[1]["time_taken"] == 30
+        assert list[1]["is_correct"] == True
 
-        assert list[q3_id]["time_taken"] == 30
-        assert list[q3_id]["is_correct"] == True
-
-        assert list[q4_id]["time_taken"] == 50
-        assert list[q4_id]["is_correct"] == False
-
-        assert list[q5_id] == None
+        assert list[2]["time_taken"] == 20
+        assert list[2]["is_correct"] == False
 
         client.post(f'/api/tutorial/{tute_id}/content/{q1_id}/response', headers={'Authorization': f'Bearer {token}'},json=response5)
         client.post(f'/api/tutorial/{tute_id}/content/{q2_id}/response', headers={'Authorization': f'Bearer {token}'},json=response5)
@@ -803,21 +791,20 @@ class TestGetResponse():
         res = client.get(f'/api/tutorial/{tute_id}/content/response', headers={'Authorization': f'Bearer {token}'})
         list = res.get_json()
 
+        assert list[0]["time_taken"] == 50
+        assert list[0]["is_correct"] == False
 
-        assert list[q1_id]["time_taken"] == 50
-        assert list[q2_id]["is_correct"] == False
+        assert list[1]["time_taken"] == 50
+        assert list[1]["is_correct"] == False
 
-        assert list[q3_id]["time_taken"] == 50
-        assert list[q3_id]["is_correct"] == False
+        assert list[2]["time_taken"] == 50
+        assert list[2]["is_correct"] == False
 
-        assert list[q4_id]["time_taken"] == 50
-        assert list[q4_id]["is_correct"] == False
+        assert list[3]["time_taken"] == 50
+        assert list[3]["is_correct"] == False
 
-        assert list[q4_id]["time_taken"] == 50
-        assert list[q4_id]["is_correct"] == False
-
-        assert list[q4_id]["time_taken"] == 50
-        assert list[q4_id]["is_correct"] == False
+        assert list[4]["time_taken"] == 50
+        assert list[4]["is_correct"] == False
 
     def test_get_response_adaptive_pathways(self, client):
         question_1 = {
@@ -1018,15 +1005,15 @@ class TestGetResponse():
         res = client.get(f'/api/tutorial/{tute_id}/content/response', headers={'Authorization': f'Bearer {token}'})
         list = res.get_json()
 
-        assert len(list) == 7
-        assert list[q1_id]["time_taken"] == 10
-        assert list[q1_id]["is_correct"] == True
+        assert len(list) == 3
+        assert list[0]["time_taken"] == 30
+        assert list[0]["is_correct"] == True
 
-        assert list[q2_id]["time_taken"] == 20
-        assert list[q2_id]["is_correct"] == False
+        assert list[1]["time_taken"] == 20
+        assert list[1]["is_correct"] == False
 
-        assert list[q3_id]["time_taken"] == 30
-        assert list[q3_id]["is_correct"] == True
+        assert list[2]["time_taken"] == 10
+        assert list[2]["is_correct"] == True
 
         # Testing second pathway
         next_id1 = client.post(f'/api/tutorial/{tute_id}/content/{q1_id}/response', headers={'Authorization': f'Bearer {token}'},json=second_path_1).get_json()["next_id"]
@@ -1035,16 +1022,15 @@ class TestGetResponse():
 
         res = client.get(f'/api/tutorial/{tute_id}/content/response', headers={'Authorization': f'Bearer {token}'})
         list = res.get_json()
+        assert len(list) == 4
+        assert list[3]["time_taken"] == 40
+        assert list[3]["is_correct"] == False
 
-        assert len(list) == 7
-        assert list[q1_id]["time_taken"] == 40
-        assert list[q1_id]["is_correct"] == False
+        assert list[2]["time_taken"] == 50
+        assert list[2]["is_correct"] == False
 
-        assert list[q2_id]["time_taken"] == 50
-        assert list[q2_id]["is_correct"] == False
-
-        assert list[q5_id]["time_taken"] == 60
-        assert list[q5_id]["is_correct"] == False
+        assert list[0]["time_taken"] == 60
+        assert list[0]["is_correct"] == False
 
         # Testing third pathway
         next_id1 = client.post(f'/api/tutorial/{tute_id}/content/{q1_id}/response', headers={'Authorization': f'Bearer {token}'},json=third_path_1).get_json()["next_id"]
@@ -1054,19 +1040,19 @@ class TestGetResponse():
 
         res = client.get(f'/api/tutorial/{tute_id}/content/response', headers={'Authorization': f'Bearer {token}'})
         list = res.get_json()
+        pp(list)
+        assert len(list) == 6
+        assert list[5]["time_taken"] == 40
+        assert list[5]["is_correct"] == False
 
-        assert len(list) == 7
-        assert list[q1_id]["time_taken"] == 40
-        assert list[q1_id]["is_correct"] == False
+        assert list[4]["time_taken"] == 50
+        assert list[4]["is_correct"] == False
 
-        assert list[q2_id]["time_taken"] == 50
-        assert list[q2_id]["is_correct"] == False
+        assert list[2]["time_taken"] == 60
+        assert list[2]["is_correct"] == False
 
-        assert list[q6_id]["time_taken"] == 60
-        assert list[q6_id]["is_correct"] == False
-
-        assert list[q7_id]["time_taken"] == 70
-        assert list[q7_id]["is_correct"] == False
+        assert list[0]["time_taken"] == 70
+        assert list[0]["is_correct"] == False
 
 class TestSaveProgress():
     def test_save_progress_successfully(self, client):
