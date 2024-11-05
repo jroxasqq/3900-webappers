@@ -101,6 +101,7 @@ const StudentContentBox: React.FC<StudentContentBoxProps> = ({
           <StudentHotspotSection
             currSection={currSection as Hotspot}
             setResponseData={setResponseData}
+            hasNoAttempts={hasNoAttempts}
           />
         )}
         <Typography

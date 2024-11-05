@@ -42,7 +42,7 @@ const StudentMCQSection: React.FC<StudentMCQSectionProps> = ({
       </Typography>
 
       {/* MCQ options */}
-      <FormControl>
+      <FormControl disabled={hasNoAttempts}>
         <RadioGroup
           name="mcq-options-group"
           value={value}
