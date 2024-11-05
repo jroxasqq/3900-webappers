@@ -1,7 +1,7 @@
 "use client";
 
-import { AnswerRequestType, MCQ, MCQRequest } from "@/types";
-import { Button, Typography } from "@mui/material";
+import { MCQ, MCQRequest } from "@/types";
+import { Typography } from "@mui/material";
 import * as React from "react";
 import Radio from "@mui/material/Radio";
 import RadioGroup from "@mui/material/RadioGroup";
@@ -11,7 +11,8 @@ import { useState } from "react";
 
 interface StudentMCQSectionProps {
   currSection: MCQ;
-  setResponseData: (responseData: AnswerRequestType) => void;
+  setResponseData: (_: (prevResponseData: MCQRequest) => MCQRequest) => void;
+  hasNoAttempts: boolean;
 }
 
 /**
@@ -20,18 +21,18 @@ interface StudentMCQSectionProps {
 const StudentMCQSection: React.FC<StudentMCQSectionProps> = ({
   currSection,
   setResponseData,
+  hasNoAttempts,
 }) => {
   const [value, setValue] = useState<string>("");
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setValue(event.target.value);
 
-    const responseData: MCQRequest = {
+    setResponseData((prevResponseData: MCQRequest) => ({
       time_taken: 1,
       response: event.target.value,
-      attempt: 1, // TODO: fix
-    };
-    setResponseData(responseData);
+      attempt: prevResponseData.attempt || 1,
+    }));
   };
 
   return (
@@ -41,7 +42,7 @@ const StudentMCQSection: React.FC<StudentMCQSectionProps> = ({
       </Typography>
 
       {/* MCQ options */}
-      <FormControl>
+      <FormControl disabled={hasNoAttempts}>
         <RadioGroup
           name="mcq-options-group"
           value={value}
@@ -49,6 +50,14 @@ const StudentMCQSection: React.FC<StudentMCQSectionProps> = ({
         >
           {currSection.options.map((option, index) => (
             <FormControlLabel
+              sx={{
+                backgroundColor:
+                  hasNoAttempts && option === currSection.correct_answer
+                    ? "lightgreen"
+                    : hasNoAttempts && option === value
+                      ? "lightcoral"
+                      : "",
+              }}
               key={index}
               value={option}
               control={<Radio />}

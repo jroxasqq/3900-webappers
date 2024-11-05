@@ -31,6 +31,7 @@ export default function Page({
   const [order, setOrder] = useState<TutorialContent[]>([]);
   const [nextContentId, setNextContentId] = useState<string>("");
   const [startTime, setStartTime] = useState<Dayjs | null>(null);
+  const [hasNoAttempts, setHasNoAttempts] = useState(false);
 
   // Fetch classroom
   useEffect(() => {
@@ -83,7 +84,17 @@ export default function Page({
         params.tutorialid,
         nextContentId
       );
-      setOrder((prevOrder) => [...prevOrder, nextContent]);
+
+      // If this section is NOT a re-attempt.
+      if (order.length >= 1 && order[order.length - 1]._id !== nextContentId) {
+        // Show user's answer and the correct answer for 3 seconds.
+        setHasNoAttempts(true);
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+        setHasNoAttempts(false);
+
+        setOrder((prevOrder) => [...prevOrder, nextContent]);
+      }
+
       setNextContentId(nextContent.nextContentId);
     } catch (error) {
       console.error("Error fetching next section content:", error);
@@ -160,6 +171,7 @@ export default function Page({
             tutorialId={params.tutorialid}
             onNextSection={fetchAndAppendNextSection}
             startTime={startTime}
+            hasNoAttempts={hasNoAttempts}
           />
         </Box>
       </Box>

@@ -593,7 +593,7 @@ def insert_response(tutorial_id, content_id):
 
     # Get pathway and determine next question
     path = content.get("adaptive_pathway")
-    is_max_attempt = response_data.get("attempt") >= (path.get("max_attempts") or 1)
+    is_max_attempt = response_data.get("attempt") >= (path.get("attempts") or 1)
     
     if path.get("type") == "correct and incorrect":
         if is_correct:

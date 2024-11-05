@@ -16,7 +16,7 @@ register_data = {
 
 login_data = {
     "email": "z1234567@ad.unsw.edu.au",
-    "password": "password123" 
+    "password": "password123"
 }
 
 classroom_data = {
@@ -36,41 +36,41 @@ tutorial_data = {
 }
 
 content_data_1 = {
-    "type": "multiple choice", 
+    "type": "multiple choice",
     "title": "2.1 Water",
     "question": "What is the chemical symbol for water?",
     "options": ["H2", "O2", "CO2", "H20"],
     "correct_answer": "H20",
     "adaptive_pathway": {
         "type": "correct and incorrect",
-        "max_attempts": 1,
-        "on_correct": None, 
+        "attempts": 1,
+        "on_correct": None,
         "on_incorrect": None,
     }
 }
 
 content_data_2 = {
-    "type": "multiple choice", 
+    "type": "multiple choice",
     "title": "Chemistry",
     "question": "What is chemistry?",
     "options": ["A", "B", "C", "D"],
     "correct_answer": "B",
     "adaptive_pathway": {
         "type": "none",
-        "max_attempts": 2,
+        "attempts": 2,
         "on_next": None,
     },
 }
 
 content_data_3 = {
-    "type": "multiple choice", 
+    "type": "multiple choice",
     "title": "2.1 Chemical molecules",
     "question": "What is the atomic number of carbon?",
     "options": ["6", "8", "12", "14"],
     "correct_answer": "6",
     "adaptive_pathway": {
         "type": "individual answers",
-        "max_attempts": 2,
+        "attempts": 2,
         "pathways": {
             "6": None,
             "8": None,
@@ -81,29 +81,29 @@ content_data_3 = {
 }
 
 content_data_4 = {
-    "type": "multiple choice", 
+    "type": "multiple choice",
     "title": "2.1 Gas",
     "question": "What is the chemical symbol for water?",
     "options": ["H2", "O2", "CO2", "H20"],
     "correct_answer": "H20",
     "adaptive_pathway": {
         "type": "correct and incorrect",
-        "max_attempts": 2,
-        "on_correct": None, 
+        "attempts": 2,
+        "on_correct": None,
         "on_incorrect": None,
         "attempts": 2
     }
 }
 
 content_data_5 = {
-    "type": "multiple choice", 
+    "type": "multiple choice",
     "title": "Question 5",
     "question": "What is chemistry?",
     "options": ["A", "B", "C", "D"],
     "correct_answer": "B",
     "adaptive_pathway": {
         "type": "none",
-        "max_attempts": 1,
+        "attempts": 1,
         "on_next": None,
     },
 }
@@ -112,7 +112,7 @@ class TestCreateResponse():
     def test_create_response_no_adaptive(self, client):
         # register user
         register_response = client.post('/api/auth/register', json=register_data)
-        user_id = register_response.get_json()["user_id"]  
+        user_id = register_response.get_json()["user_id"]
 
         # confirm and login
         client.post(f'/api/auth/confirm/{user_id}')
@@ -122,7 +122,7 @@ class TestCreateResponse():
         # create classroom
         class_id = client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_data).get_json()["classroom_id"]
 
-        # create tutorial 
+        # create tutorial
         tute_id = client.post(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'},json=tutorial_data).get_json()["tutorial_id"]
 
         # create content
@@ -172,7 +172,7 @@ class TestCreateResponse():
     def test_response_on_right_wrong_type(self, client):
         # register user
         register_response = client.post('/api/auth/register', json=register_data)
-        user_id = register_response.get_json()["user_id"]  
+        user_id = register_response.get_json()["user_id"]
 
         # confirm and login
         client.post(f'/api/auth/confirm/{user_id}')
@@ -182,7 +182,7 @@ class TestCreateResponse():
         # create classroom
         class_id = client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_data).get_json()["classroom_id"]
 
-        # create tutorial 
+        # create tutorial
         tute_id = client.post(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'},json=tutorial_data).get_json()["tutorial_id"]
 
         # create content
@@ -214,11 +214,11 @@ class TestCreateResponse():
         assert correct.status_code == 201
         assert correct.get_json()["next_id"] == on_correct_id
 
-    
+
     def test_response_on_right_wrong_with_attempts(self, client):
         # register user
         register_response = client.post('/api/auth/register', json=register_data)
-        user_id = register_response.get_json()["user_id"]  
+        user_id = register_response.get_json()["user_id"]
 
         # confirm and login
         client.post(f'/api/auth/confirm/{user_id}')
@@ -228,7 +228,7 @@ class TestCreateResponse():
         # create classroom
         class_id = client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_data).get_json()["classroom_id"]
 
-        # create tutorial 
+        # create tutorial
         tute_id = client.post(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'},json=tutorial_data).get_json()["tutorial_id"]
 
         # create content
@@ -279,11 +279,11 @@ class TestCreateResponse():
         correct_second = client.post(f'/api/tutorial/{tute_id}/content/{cur_id}/response', headers={'Authorization': f'Bearer {token}'},json=correct_second_response)
         assert correct_second.status_code == 201
         assert correct_second.get_json()["next_id"] == on_correct_id
-    
+
     def test_response_on_individual_answers(self, client):
         # register user
         register_response = client.post('/api/auth/register', json=register_data)
-        user_id = register_response.get_json()["user_id"]  
+        user_id = register_response.get_json()["user_id"]
 
         # confirm and login
         client.post(f'/api/auth/confirm/{user_id}')
@@ -293,7 +293,7 @@ class TestCreateResponse():
         # create classroom
         class_id = client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_data).get_json()["classroom_id"]
 
-        # create tutorial 
+        # create tutorial
         tute_id = client.post(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'},json=tutorial_data).get_json()["tutorial_id"]
 
         # create content
@@ -362,73 +362,73 @@ class TestCreateResponse():
 class TestGetResponse():
     def test_get_response_basic(self, client):
         question_1 = {
-            "type": "multiple choice", 
+            "type": "multiple choice",
             "title": "question 1",
             "question": "question 1",
             "options": ["A", "B", "C", "D"],
             "correct_answer": "A",
             "adaptive_pathway": {
                 "type": None,
-                "max_attempts": 1,
+                "attempts": 1,
                 "on_next": None
             }
-        }   
+        }
 
         question_2 = {
-            "type": "multiple choice", 
+            "type": "multiple choice",
             "title": "question 2",
             "question": "question 2",
             "options": ["A", "B", "C", "D"],
             "correct_answer": "A",
             "adaptive_pathway": {
                 "type": None,
-                "max_attempts": 1,
+                "attempts": 1,
                 "on_next": None
             }
-        }  
+        }
 
         question_3 = {
-            "type": "multiple choice", 
+            "type": "multiple choice",
             "title": "question 3",
             "question": "question 3",
             "options": ["A", "B", "C", "D"],
             "correct_answer": "A",
             "adaptive_pathway": {
                 "type": None,
-                "max_attempts": 1,
+                "attempts": 1,
                 "on_next": None
             }
-        }  
+        }
 
         question_4 = {
-            "type": "multiple choice", 
+            "type": "multiple choice",
             "title": "question 4",
             "question": "question 4",
             "options": ["A", "B", "C", "D"],
             "correct_answer": "A",
             "adaptive_pathway": {
                 "type": None,
-                "max_attempts": 1,
+                "attempts": 1,
                 "on_next": None
             }
-        }  
-    
+        }
+
         question_5 = {
-            "type": "multiple choice", 
+            "type": "multiple choice",
             "title": "question 5",
             "question": "question 5",
             "options": ["A", "B", "C", "D"],
             "correct_answer": "A",
             "adaptive_pathway": {
                 "type": None,
-                "max_attempts": 1,
+                "attempts": 1,
                 "on_next": None
             }
-        }  
+        }
 
         # register user
         register_response = client.post('/api/auth/register', json=register_data)
-        user_id = register_response.get_json()["user_id"]  
+        user_id = register_response.get_json()["user_id"]
 
         # confirm and login
         client.post(f'/api/auth/confirm/{user_id}')
@@ -438,7 +438,7 @@ class TestGetResponse():
         # create classroom
         class_id = client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_data).get_json()["classroom_id"]
 
-        # create tutorial 
+        # create tutorial
         tute_id = client.post(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'},json=tutorial_data).get_json()["tutorial_id"]
 
         # create content
@@ -475,7 +475,7 @@ class TestGetResponse():
             "response": "C",
             "attempt": 1
         }
-    
+
         response5 = {
             "time_taken": 50,
             "response": "B",
@@ -516,73 +516,73 @@ class TestGetResponse():
 
     def test_get_response_missing_responses(self, client):
         question_1 = {
-            "type": "multiple choice", 
+            "type": "multiple choice",
             "title": "question 1",
             "question": "question 1",
             "options": ["A", "B", "C", "D"],
             "correct_answer": "A",
             "adaptive_pathway": {
                 "type": None,
-                "max_attempts": 1,
+                "attempts": 1,
                 "on_next": None
             }
-        }   
+        }
 
         question_2 = {
-            "type": "multiple choice", 
+            "type": "multiple choice",
             "title": "question 2",
             "question": "question 2",
             "options": ["A", "B", "C", "D"],
             "correct_answer": "A",
             "adaptive_pathway": {
                 "type": None,
-                "max_attempts": 1,
+                "attempts": 1,
                 "on_next": None
             }
-        }  
+        }
 
         question_3 = {
-            "type": "multiple choice", 
+            "type": "multiple choice",
             "title": "question 3",
             "question": "question 3",
             "options": ["A", "B", "C", "D"],
             "correct_answer": "A",
             "adaptive_pathway": {
                 "type": None,
-                "max_attempts": 1,
+                "attempts": 1,
                 "on_next": None
             }
-        }  
+        }
 
         question_4 = {
-            "type": "multiple choice", 
+            "type": "multiple choice",
             "title": "question 4",
             "question": "question 4",
             "options": ["A", "B", "C", "D"],
             "correct_answer": "A",
             "adaptive_pathway": {
                 "type": None,
-                "max_attempts": 1,
+                "attempts": 1,
                 "on_next": None
             }
-        }  
-    
+        }
+
         question_5 = {
-            "type": "multiple choice", 
+            "type": "multiple choice",
             "title": "question 5",
             "question": "question 5",
             "options": ["A", "B", "C", "D"],
             "correct_answer": "A",
             "adaptive_pathway": {
                 "type": None,
-                "max_attempts": 1,
+                "attempts": 1,
                 "on_next": None
             }
-        }  
+        }
 
         # register user
         register_response = client.post('/api/auth/register', json=register_data)
-        user_id = register_response.get_json()["user_id"]  
+        user_id = register_response.get_json()["user_id"]
 
         # confirm and login
         client.post(f'/api/auth/confirm/{user_id}')
@@ -592,7 +592,7 @@ class TestGetResponse():
         # create classroom
         class_id = client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_data).get_json()["classroom_id"]
 
-        # create tutorial 
+        # create tutorial
         tute_id = client.post(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'},json=tutorial_data).get_json()["tutorial_id"]
 
         # create content
@@ -623,7 +623,7 @@ class TestGetResponse():
             "response": "C",
             "attempt": 1
         }
-    
+
         client.post(f'/api/tutorial/{tute_id}/content/{q2_id}/response', headers={'Authorization': f'Bearer {token}'},json=response2)
         client.post(f'/api/tutorial/{tute_id}/content/{q3_id}/response', headers={'Authorization': f'Bearer {token}'},json=response3)
         client.post(f'/api/tutorial/{tute_id}/content/{q4_id}/response', headers={'Authorization': f'Bearer {token}'},json=response4)
@@ -649,73 +649,73 @@ class TestGetResponse():
 
     def test_get_response_multiple_attempts_(self, client):
         question_1 = {
-            "type": "multiple choice", 
+            "type": "multiple choice",
             "title": "question 1",
             "question": "question 1",
             "options": ["A", "B", "C", "D"],
             "correct_answer": "A",
             "adaptive_pathway": {
                 "type": None,
-                "max_attempts": 1,
+                "attempts": 1,
                 "on_next": None
             }
-        }   
+        }
 
         question_2 = {
-            "type": "multiple choice", 
+            "type": "multiple choice",
             "title": "question 2",
             "question": "question 2",
             "options": ["A", "B", "C", "D"],
             "correct_answer": "A",
             "adaptive_pathway": {
                 "type": None,
-                "max_attempts": 2,
+                "attempts": 2,
                 "on_next": None
             }
-        }  
+        }
 
         question_3 = {
-            "type": "multiple choice", 
+            "type": "multiple choice",
             "title": "question 3",
             "question": "question 3",
             "options": ["A", "B", "C", "D"],
             "correct_answer": "A",
             "adaptive_pathway": {
                 "type": None,
-                "max_attempts": 1,
+                "attempts": 1,
                 "on_next": None
             }
-        }  
+        }
 
         question_4 = {
-            "type": "multiple choice", 
+            "type": "multiple choice",
             "title": "question 4",
             "question": "question 4",
             "options": ["A", "B", "C", "D"],
             "correct_answer": "A",
             "adaptive_pathway": {
                 "type": None,
-                "max_attempts": 1,
+                "attempts": 1,
                 "on_next": None
             }
-        }  
-    
+        }
+
         question_5 = {
-            "type": "multiple choice", 
+            "type": "multiple choice",
             "title": "question 5",
             "question": "question 5",
             "options": ["A", "B", "C", "D"],
             "correct_answer": "A",
             "adaptive_pathway": {
                 "type": None,
-                "max_attempts": 1,
+                "attempts": 1,
                 "on_next": None
             }
-        }  
+        }
 
         # register user
         register_response = client.post('/api/auth/register', json=register_data)
-        user_id = register_response.get_json()["user_id"]  
+        user_id = register_response.get_json()["user_id"]
 
         # confirm and login
         client.post(f'/api/auth/confirm/{user_id}')
@@ -725,7 +725,7 @@ class TestGetResponse():
         # create classroom
         class_id = client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_data).get_json()["classroom_id"]
 
-        # create tutorial 
+        # create tutorial
         tute_id = client.post(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'},json=tutorial_data).get_json()["tutorial_id"]
 
         # create content
@@ -762,7 +762,7 @@ class TestGetResponse():
             "response": "C",
             "attempt": 1
         }
-    
+
         response5 = {
             "time_taken": 50,
             "response": "B",
@@ -821,27 +821,27 @@ class TestGetResponse():
 
     def test_get_response_adaptive_pathways(self, client):
         question_1 = {
-            "type": "multiple choice", 
+            "type": "multiple choice",
             "title": "question 1",
             "question": "question 1",
             "options": ["A", "B", "C", "D"],
             "correct_answer": "A",
             "adaptive_pathway": {
                 "type": "none",
-                "max_attempts": 1,
+                "attempts": 1,
                 "on_next": None
             }
-        }   
+        }
 
         question_2 = {
-            "type": "multiple choice", 
+            "type": "multiple choice",
             "title": "question 2",
             "question": "question 2",
             "options": ["A", "B", "C", "D"],
             "correct_answer": "B",
             "adaptive_pathway": {
                 "type": "individual answers",
-                "max_attempts": 1,
+                "attempts": 1,
                 "pathways": {
                     "A": None,
                     "B": None,
@@ -849,76 +849,76 @@ class TestGetResponse():
                     "D": None,
                 }
             }
-        }  
+        }
 
         question_3 = {
-            "type": "multiple choice", 
+            "type": "multiple choice",
             "title": "question 3",
             "question": "question 3",
             "options": ["A", "B", "C", "D"],
             "correct_answer": "A",
             "adaptive_pathway": {
                 "type": "none",
-                "max_attempts": 1,
+                "attempts": 1,
                 "on_next": None
             }
-        }  
+        }
 
         question_4 = {
-            "type": "multiple choice", 
+            "type": "multiple choice",
             "title": "question 4",
             "question": "question 4",
             "options": ["A", "B", "C", "D"],
             "correct_answer": "A",
             "adaptive_pathway": {
                 "type": "none",
-                "max_attempts": 1,
+                "attempts": 1,
                 "on_next": None
             }
-        }  
-    
+        }
+
         question_5 = {
-            "type": "multiple choice", 
+            "type": "multiple choice",
             "title": "question 5",
             "question": "question 5",
             "options": ["A", "B", "C", "D"],
             "correct_answer": "A",
             "adaptive_pathway": {
                 "type": "none",
-                "max_attempts": 1,
+                "attempts": 1,
                 "on_next": None
             }
-        }  
+        }
 
         question_6 = {
-            "type": "multiple choice", 
+            "type": "multiple choice",
             "title": "question 6",
             "question": "question 6",
             "options": ["A", "B", "C", "D"],
             "correct_answer": "A",
             "adaptive_pathway": {
                 "type": "correct and incorrect",
-                "max_attempts": 1,
+                "attempts": 1,
                 "on_next": None
             }
-        }  
+        }
 
         question_7 = {
-            "type": "multiple choice", 
+            "type": "multiple choice",
             "title": "question 6",
             "question": "question 6",
             "options": ["A", "B", "C", "D"],
             "correct_answer": "A",
             "adaptive_pathway": {
                 "type": "none",
-                "max_attempts": 1,
+                "attempts": 1,
                 "on_next": None
             }
-        }  
+        }
 
         # register user
         register_response = client.post('/api/auth/register', json=register_data)
-        user_id = register_response.get_json()["user_id"]  
+        user_id = register_response.get_json()["user_id"]
 
         # confirm and login
         client.post(f'/api/auth/confirm/{user_id}')
@@ -928,7 +928,7 @@ class TestGetResponse():
         # create classroom
         class_id = client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_data).get_json()["classroom_id"]
 
-        # create tutorial 
+        # create tutorial
         tute_id = client.post(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'},json=tutorial_data).get_json()["tutorial_id"]
 
         # create content
@@ -973,7 +973,7 @@ class TestGetResponse():
             "response": "C",
             "attempt": 1
         }
-    
+
         second_path_2 = {
             "time_taken": 50,
             "response": "C",
@@ -991,7 +991,7 @@ class TestGetResponse():
             "response": "C",
             "attempt": 1
         }
-    
+
         third_path_2 = {
             "time_taken": 50,
             "response": "D",
@@ -1081,7 +1081,7 @@ class TestSaveProgress():
         user_id = login_res.get_json()['user_id']
         token = login_res.get_json()['token']
 
-        # Create classroom 
+        # Create classroom
         class_res = client.post('/api/classroom', headers={'Authorization': f'Bearer {token}'},json=classroom_data)
         class_id = class_res.get_json()["classroom_id"]
 
@@ -1116,30 +1116,30 @@ class TestSaveProgress():
         tute_id1 = client.post(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'},json=tutorial_data1).get_json()["tutorial_id"]
         tute_id2 = client.post(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'},json=tutorial_data2).get_json()["tutorial_id"]
         tute_id3 = client.post(f'/api/classrooms/{class_id}/tutorials', headers={'Authorization': f'Bearer {token}'},json=tutorial_data3).get_json()["tutorial_id"]
-        
+
 
         question_1 = {
-            "type": "multiple choice", 
+            "type": "multiple choice",
             "title": "question 1",
             "question": "question 1",
             "options": ["A", "B", "C", "D"],
             "correct_answer": "A",
             "adaptive_pathway": {
                 "type": None,
-                "max_attempts": 1,
+                "attempts": 1,
                 "on_next": None
             }
-        }   
+        }
 
         question_2 = {
-            "type": "multiple choice", 
+            "type": "multiple choice",
             "title": "question 2",
             "question": "question 2",
             "options": ["A", "B", "C", "D"],
             "correct_answer": "B",
             "adaptive_pathway": {
                 "type": "individual answers",
-                "max_attempts": 1,
+                "attempts": 1,
                 "pathways": {
                     "A": None,
                     "B": None,
@@ -1147,20 +1147,20 @@ class TestSaveProgress():
                     "D": None,
                 }
             }
-        }  
+        }
 
         question_3 = {
-            "type": "multiple choice", 
+            "type": "multiple choice",
             "title": "question 3",
             "question": "question 3",
             "options": ["A", "B", "C", "D"],
             "correct_answer": "A",
             "adaptive_pathway": {
                 "type": None,
-                "max_attempts": 1,
+                "attempts": 1,
                 "on_next": None
             }
-        }  
+        }
 
         # insert content
         tute1_content1 = client.post(f'/api/tutorial/{tute_id1}/content', headers={'Authorization': f'Bearer {token}'},json=question_3).get_json()["content_id"]

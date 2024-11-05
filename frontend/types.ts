@@ -169,9 +169,9 @@ export type TutorialContent = {
   options?: string[]; // multiple choice section
   correct_answer?: string; // multiple choice section
   content?: object[]; // content section
-  map?: object;
-  image_url?: string;
-  answer_region?: string;
+  map?: object; // hotspot section
+  image_url?: string; // hotspot section
+  answer_region?: string; // hotspot section
   adaptive_pathway: AdaptiveData;
 };
 
@@ -205,6 +205,7 @@ export type Hotspot = {
   question: string;
   image_url: string;
   map: Map;
+  answer_region: string;
   adaptive_pathway: AdaptiveData;
 };
 
