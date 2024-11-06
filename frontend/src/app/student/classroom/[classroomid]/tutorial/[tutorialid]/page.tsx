@@ -31,7 +31,7 @@ const StudentTutorialPage = ({
   const [nextContentId, setNextContentId] = useState<string>("");
   const [startTime, setStartTime] = useState<Dayjs | null>(null);
   const [hasNoAttempts, setHasNoAttempts] = useState(false);
-  const isNonMobile = useMediaQuery('(min-width:800px)');
+  const isNonMobile = useMediaQuery("(min-width:800px)");
 
   // Fetch classroom
   useEffect(() => {
@@ -46,6 +46,20 @@ const StudentTutorialPage = ({
   // Initialise section order
   useEffect(() => {
     const initializeOrderWithFirstQuestion = async () => {
+      // UPDATED CODE ONCE ROUTE IS FIXED
+      /**
+       * try {
+       *  const content = await = fetchQuestionContent(
+       *    params.tutorialid,
+       *    tutorial.current_conntent
+       *  );
+       *
+       *  setOrder([content]);
+       * } catch (error) {
+       *    console.error("Error initializing order with first question:", error);
+       * }
+       */
+      // REPLACE THIS
       try {
         if (tutorial?.order && tutorial.order.length > 0) {
           const firstQuestionId = tutorial.order[0];
@@ -59,6 +73,7 @@ const StudentTutorialPage = ({
       } catch (error) {
         console.error("Error initializing order with first question:", error);
       }
+      // TO HERE
     };
 
     initializeOrderWithFirstQuestion();
@@ -152,13 +167,13 @@ const StudentTutorialPage = ({
         }}
       >
         <Box>
-          { isNonMobile &&
+          {isNonMobile && (
             <Sidebar>
               {order.map((question, index) => (
                 <MenuItem key={index}>{question.title}</MenuItem>
               ))}
             </Sidebar>
-          }
+          )}
           <Button
             variant="contained"
             sx={{ backgroundColor: "#8d5dd7", mt: "16px", width: "100%" }}
@@ -179,6 +194,6 @@ const StudentTutorialPage = ({
       </Box>
     </Box>
   );
-}
+};
 
 export default StudentTutorialPage;

@@ -13,9 +13,12 @@ const TutorialsTabPanel: React.FC<{
   const [tutorials, setTutorials] = useState<TutorialSummary[]>([]);
 
   useEffect(() => {
-    if (classroom._id)
-      fetchTutorials(classroom._id, setTutorials);
+    if (classroom._id) fetchTutorials(classroom._id, setTutorials);
   }, [classroom._id]);
+
+  useEffect(() => {
+    console.log(tutorials);
+  }, [tutorials]);
 
   return (
     <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, paddingTop: 1 }}>
