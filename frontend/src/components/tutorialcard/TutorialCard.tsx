@@ -101,8 +101,9 @@ const TutorialCard: React.FC<{
               tutorial.progress_state === "complete"
             ) {
               // TODO: add push to review route
+            } else {
+              router.push(`${pathname}/tutorial/${tutorial.tutorial_id}`);
             }
-            router.push(`${pathname}/tutorial/${tutorial.tutorial_id}`);
           }
         }}
         sx={{
