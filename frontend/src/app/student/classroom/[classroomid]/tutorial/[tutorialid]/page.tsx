@@ -9,7 +9,7 @@ import {
   fetchTutorial,
   fetchTutorialProgress,
   saveProgress,
-} from "@/src/fetchHelpers";
+} from "@/src/helpers/apiHelpers";
 import { useRouter } from "next/navigation";
 import { Classroom, ID, Order, Tutorial, TutorialContent } from "@/types";
 import { Box } from "@mui/material";

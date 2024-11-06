@@ -16,7 +16,7 @@ import ClassroomAddModal from "@/src/components/classroompage/ClassroomAddModal"
 import { useAppContext } from "@/src/context";
 
 import { ClassroomSummary } from "@/types";
-import { fetchClassrooms } from "@/src/fetchHelpers";
+import { fetchClassrooms } from "@/src/helpers/apiHelpers";
 
 /**
  * A student dashboard that displays a student's classes.

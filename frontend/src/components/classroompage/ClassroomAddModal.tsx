@@ -5,7 +5,7 @@ import ClassroomCreateModal from "./ClassroomCreateModal";
 import axios from "axios";
 import config from "@/src/config.json";
 import { useAppContext } from "@/src/context";
-import { fetchRole } from "@/src/fetchHelpers";
+import { fetchRole } from "@/src/helpers/apiHelpers";
 
 const style = {
   position: "absolute" as const,
@@ -40,23 +40,28 @@ const ClassroomArchiveModal: React.FC<{
 
   const joinClassroom = async () => {
     try {
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem("token");
 
-      await axios.put(`${config.BASE_URL}/api/classrooms/join`, {
-        join_code: joinCode,
-      }, {
-        headers: { Authorization: `Bearer ${token}`}
-      });
+      await axios.put(
+        `${config.BASE_URL}/api/classrooms/join`,
+        {
+          join_code: joinCode,
+        },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
 
       // Update classroom context.
-      const userId = localStorage.getItem('userId');
-    
-      const res = await axios.get(`${config.BASE_URL}/api/users/${userId}/classrooms`);
+      const userId = localStorage.getItem("userId");
+
+      const res = await axios.get(
+        `${config.BASE_URL}/api/users/${userId}/classrooms`
+      );
       setClassrooms(res.data);
 
       setJoinCode("");
       closeModal();
-
     } catch (error) {
       console.log(error);
     }
@@ -71,10 +76,7 @@ const ClassroomArchiveModal: React.FC<{
 
   return (
     <Box>
-      <Modal
-        open={open}
-        onClose={closeModal}
-      >
+      <Modal open={open} onClose={closeModal}>
         <Box sx={style}>
           <Typography variant="h5">Join a classroom</Typography>
           <RegexTextField

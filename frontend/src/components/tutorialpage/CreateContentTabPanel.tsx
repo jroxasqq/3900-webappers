@@ -11,7 +11,7 @@ import SectionQuestionAnswer from "./contentbox/SectionQuestionAnswer";
 
 import { AdaptiveData, SectionsData, Tutorial } from "@/types";
 import SaveContent from "./contentbox/SaveContent";
-import { fetchContent, setOrderTitles } from "@/src/fetchHelpers";
+import { fetchContent, setOrderTitles } from "@/src/helpers/apiHelpers";
 
 /**
  * A tab panel for editing and creating tutorial sections

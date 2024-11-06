@@ -4,7 +4,7 @@ import { Box, Input, Typography } from "@mui/material";
 import { SectionsData } from "@/types";
 import config from "@/src/config.json";
 import axios from "axios";
-import { fetchContent } from "@/src/fetchHelpers";
+import { fetchContent } from "@/src/helpers/apiHelpers";
 
 type ContentBoxProps = {
   children: ReactNode | Iterable<ReactNode>;
@@ -15,7 +15,7 @@ type ContentBoxProps = {
   setSectionTitle?: (_: string) => void;
   sectionsData?: SectionsData;
   setSectionsData?: (_: SectionsData) => void;
-}
+};
 
 /**
  * A container for displaying tutorial sections for educators
@@ -28,7 +28,9 @@ const ContentBox: React.FC<ContentBoxProps> = (props) => {
   };
 
   const updateTitle = async () => {
-    const titleInput = document.getElementById("content-box-title") as HTMLInputElement;
+    const titleInput = document.getElementById(
+      "content-box-title"
+    ) as HTMLInputElement;
     const isDuplicateTitle =
       props.titles &&
       props.titles.includes(titleInput.value.trim()) &&
@@ -51,8 +53,7 @@ const ContentBox: React.FC<ContentBoxProps> = (props) => {
       if (props.tutorialId && props.setSectionsData)
         fetchContent(props.tutorialId, props.setSectionsData);
 
-      if (props.setSectionTitle)
-        props.setSectionTitle(titleInput.value);
+      if (props.setSectionTitle) props.setSectionTitle(titleInput.value);
     } else {
       titleInput.value = "";
     }
@@ -60,12 +61,11 @@ const ContentBox: React.FC<ContentBoxProps> = (props) => {
 
   // When title input is changed and 'enter' is pressed, the sidebar should be updated too.
   const handleTitleChange = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter")
-      updateTitle();
+    if (e.key === "Enter") updateTitle();
   };
 
   useEffect(() => {
-    if (props.sectionsData && props.role === 'educator') {
+    if (props.sectionsData && props.role === "educator") {
       const titleInput = document.getElementById(
         "content-box-title"
       ) as HTMLInputElement;

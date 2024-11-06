@@ -1,8 +1,8 @@
-import { Box, Paper, Tab, Tabs, Typography } from "@mui/material"
+import { Box, Paper, Tab, Tabs, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
 import SummaryTabPanel from "./SummaryTabPanel";
 import IndividualTabPanel from "./IndividualTabPanel";
-import { fetchNumSubmissions } from "@/src/fetchHelpers";
+import { fetchNumSubmissions } from "@/src/helpers/apiHelpers";
 import { usePathname } from "next/navigation";
 
 const style = {
@@ -19,15 +19,14 @@ const style = {
  * A tab panel for displaying tutorial analytics
  */
 const AnalyticsTabPanel: React.FC<{
-  tutorialId: string,
+  tutorialId: string;
 }> = ({ tutorialId }) => {
   const [tab, setTab] = useState("Summary");
   const [submissions, setSubmissions] = useState<number>();
-  const pathnameList = usePathname().split('/');
-
+  const pathnameList = usePathname().split("/");
 
   useEffect(() => {
-    const classroomId = pathnameList[pathnameList.indexOf('classroom') + 1];
+    const classroomId = pathnameList[pathnameList.indexOf("classroom") + 1];
     fetchNumSubmissions(classroomId, tutorialId, setSubmissions);
   }, [tutorialId]);
 
@@ -36,25 +35,28 @@ const AnalyticsTabPanel: React.FC<{
   };
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+    <Box
+      sx={{ display: "flex", flexDirection: "column", alignItems: "center" }}
+    >
       <Paper sx={style}>
         <Typography variant="h5">
           {submissions &&
-            `${submissions} ${submissions === 1 ? "submission" : "submissions"}`
-          }
+            `${submissions} ${
+              submissions === 1 ? "submission" : "submissions"
+            }`}
         </Typography>
         <Tabs value={tab} onChange={handleChangeTab} centered>
           <Tab label="Summary" value="Summary" />
           <Tab label="Individual" value="Individual" />
         </Tabs>
       </Paper>
-      {tab == "Summary" ?
+      {tab == "Summary" ? (
         <SummaryTabPanel tutorialId={tutorialId} />
-      :
+      ) : (
         <IndividualTabPanel tutorialId={tutorialId} />
-      }
+      )}
     </Box>
-  )
-}
+  );
+};
 
 export default AnalyticsTabPanel;

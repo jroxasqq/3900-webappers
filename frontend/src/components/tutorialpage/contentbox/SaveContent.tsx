@@ -1,20 +1,20 @@
-import { useEffect, useState } from 'react';
-import { Box, Button, Typography } from '@mui/material'
-import axios from 'axios';
+import { useEffect, useState } from "react";
+import { Box, Button, Typography } from "@mui/material";
+import axios from "axios";
 
-import { AdaptiveData, SectionsData } from '@/types';
-import config from '@/src/config.json';
-import { fetchContent } from '@/src/fetchHelpers';
+import { AdaptiveData, SectionsData } from "@/types";
+import config from "@/src/config.json";
+import { fetchContent } from "@/src/helpers/apiHelpers";
 
 type SaveContentProps = {
-  tutorialId: string,
-  selected: string,
-  sectionTitle: string,
-  sectionType: string,
-  sectionContent: object,
-  adaptiveData: AdaptiveData,
-  setSectionsData: (_: SectionsData) => void,
-}
+  tutorialId: string;
+  selected: string;
+  sectionTitle: string;
+  sectionType: string;
+  sectionContent: object;
+  adaptiveData: AdaptiveData;
+  setSectionsData: (_: SectionsData) => void;
+};
 
 /**
  * An button for saving a tutorial section
@@ -26,57 +26,67 @@ const SaveContent: React.FC<SaveContentProps> = ({
   sectionType,
   sectionContent,
   adaptiveData,
-  setSectionsData
+  setSectionsData,
 }) => {
   const [savedMessage, setSavedMessage] = useState("");
 
   const handleSave = async () => {
     try {
-      const auth = { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } };
+      const auth = {
+        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+      };
 
       const body = {
         type: sectionType,
         title: sectionTitle,
         ...sectionContent,
-        adaptive_pathway: adaptiveData
+        adaptive_pathway: adaptiveData,
       };
 
       // Update content data in the backend.
-      await axios.put(`${config.BASE_URL}/api/tutorial/${tutorialId}/content/${selected}`, body, auth);
+      await axios.put(
+        `${config.BASE_URL}/api/tutorial/${tutorialId}/content/${selected}`,
+        body,
+        auth
+      );
 
       fetchContent(tutorialId, setSectionsData);
     } catch (error) {
       console.log(error);
     }
-    setSavedMessage('Changes saved');
+    setSavedMessage("Changes saved");
   };
 
   useEffect(() => {
-    setSavedMessage('Any changes made are unsaved');
+    setSavedMessage("Any changes made are unsaved");
   }, [sectionType, sectionContent, adaptiveData]);
 
   return (
-    <Box sx={{
-      marginTop: '2em',
-      display: 'flex',
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: '1em'
-    }}>
+    <Box
+      sx={{
+        marginTop: "2em",
+        display: "flex",
+        flexDirection: "row",
+        alignItems: "center",
+        gap: "1em",
+      }}
+    >
       <Button
         sx={{
-          width: 'fit-content',
+          width: "fit-content",
         }}
-        variant='contained'
+        variant="contained"
         onClick={handleSave}
       >
         Save
       </Button>
-      <Typography sx={{ color: (savedMessage === 'Changes saved') ? 'green' : 'red' }}>
+      <Typography
+        sx={{ color: savedMessage === "Changes saved" ? "green" : "red" }}
+      >
         {savedMessage}
       </Typography>
     </Box>
-  )
-}
+  );
+};
 
 export default SaveContent;

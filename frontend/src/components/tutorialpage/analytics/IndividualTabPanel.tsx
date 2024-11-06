@@ -5,7 +5,7 @@ import IndividualSubmission from "./IndividualSubmission";
 import { UserStats } from "@/types";
 import axios from "axios";
 import config from "@/src/config.json";
-import { formatMinutesSeconds } from "@/src/dateHelpers";
+import { formatMinutesSeconds } from "@/src/helpers/dateHelpers";
 import { usePathname } from "next/navigation";
 
 const style = {

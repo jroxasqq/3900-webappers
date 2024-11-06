@@ -2,7 +2,7 @@ import { Classroom, TutorialSummary } from "@/types";
 import { Box } from "@mui/material";
 import TutorialCard from "../tutorialcard/TutorialCard";
 import { useEffect, useState } from "react";
-import { fetchTutorials } from "@/src/fetchHelpers";
+import { fetchTutorials } from "@/src/helpers/apiHelpers";
 
 /**
  * A tab panel that displays a classroom's tutorials

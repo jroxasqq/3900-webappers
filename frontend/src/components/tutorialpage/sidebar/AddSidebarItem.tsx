@@ -2,7 +2,7 @@ import { MenuItem } from "@mui/material";
 import axios from "axios";
 
 import config from "@/src/config.json";
-import { fetchContent } from "@/src/fetchHelpers";
+import { fetchContent } from "@/src/helpers/apiHelpers";
 import { SectionsData } from "@/types";
 
 /**
@@ -11,55 +11,58 @@ import { SectionsData } from "@/types";
 const AddSidebarItem = ({
   tutorialId,
   titles,
-  setSectionsData
+  setSectionsData,
 }: {
-  tutorialId: string,
-  titles: string[],
-  setSectionsData: (_: SectionsData) => void,
+  tutorialId: string;
+  titles: string[];
+  setSectionsData: (_: SectionsData) => void;
 }) => {
   const handleClick = async () => {
-
     // Find unique name for the new section.
-    const name = 'Untitled Section';
+    const name = "Untitled Section";
     let counter = 1;
     while (true) {
-      if (titles.includes(`${name} ${counter}`))
-        counter++
-      else
-        break
+      if (titles.includes(`${name} ${counter}`)) counter++;
+      else break;
     }
 
     try {
-      const auth = { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } };
+      const auth = {
+        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+      };
 
       const body = {
-        type: 'multiple choice',
+        type: "multiple choice",
         title: `${name} ${counter}`,
-        question: '',
-        options: ['Option 1'],
-        correct_answer: 'Option 1',
+        question: "",
+        options: ["Option 1"],
+        correct_answer: "Option 1",
         adaptive_pathway: {
-          type: 'none',
-          on_next: 'End'
-        }
+          type: "none",
+          on_next: "End",
+        },
       };
 
       // Add new content to the backend.
-      await axios.post(`${config.BASE_URL}/api/tutorial/${tutorialId}/content`, body, auth);
+      await axios.post(
+        `${config.BASE_URL}/api/tutorial/${tutorialId}/content`,
+        body,
+        auth
+      );
 
       fetchContent(tutorialId, setSectionsData);
     } catch (error) {
       console.log(error);
     }
-  }
+  };
 
   return (
     <>
       <MenuItem
         sx={{
-          backgroundColor: 'gray',
-          padding: '0.8em 1.5em',
-          justifyContent: 'center'
+          backgroundColor: "gray",
+          padding: "0.8em 1.5em",
+          justifyContent: "center",
         }}
         onClick={handleClick}
       >
@@ -67,7 +70,7 @@ const AddSidebarItem = ({
       </MenuItem>
       <hr />
     </>
-  )
-}
+  );
+};
 
 export default AddSidebarItem;

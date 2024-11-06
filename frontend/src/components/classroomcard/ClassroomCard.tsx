@@ -15,7 +15,7 @@ import { ClassroomSummary } from "@/types";
 import ClassroomCardMenu from "./ClassroomCardMenu";
 import ClassroomArchivedCardMenu from "./ClassroomArchivedCardMenu";
 import { useRouter } from "next/navigation";
-import { fetchRole } from "@/src/fetchHelpers";
+import { fetchRole } from "@/src/helpers/apiHelpers";
 import { useAppContext } from "@/src/context";
 
 /**

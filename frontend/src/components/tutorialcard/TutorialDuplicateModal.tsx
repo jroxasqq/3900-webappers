@@ -1,11 +1,20 @@
-import { ClassroomSummary, TutorialSummary } from '@/types';
-import { Box, Button, FormControl, InputLabel, MenuItem, Modal, Select, Typography } from '@mui/material';
-import axios from 'axios';
+import { ClassroomSummary, TutorialSummary } from "@/types";
+import {
+  Box,
+  Button,
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Modal,
+  Select,
+  Typography,
+} from "@mui/material";
+import axios from "axios";
 
-import config from '@/src/config.json';
-import { useEffect, useState } from 'react';
-import { fetchUnarchivedClassrooms } from '@/src/fetchHelpers';
-import { modalStyle } from '@/src/styles';
+import config from "@/src/config.json";
+import { useEffect, useState } from "react";
+import { fetchUnarchivedClassrooms } from "@/src/helpers/apiHelpers";
+import { modalStyle } from "@/src/styles";
 
 /**
  * A modal for duplicating a tutorial into a chosen classroom
@@ -13,11 +22,11 @@ import { modalStyle } from '@/src/styles';
 const TutorialDuplicateModal = ({
   tutorial,
   open,
-  closeModal
+  closeModal,
 }: {
-  tutorial: TutorialSummary,
-  open: boolean,
-  closeModal: () => void
+  tutorial: TutorialSummary;
+  open: boolean;
+  closeModal: () => void;
 }) => {
   const [targetClassroom, setTargetClassroom] = useState<string>("");
   const [userClassrooms, setUserClassrooms] = useState<ClassroomSummary[]>([]);
@@ -30,12 +39,18 @@ const TutorialDuplicateModal = ({
     e.stopPropagation();
     if (targetClassroom === "") return;
     try {
-      const auth = { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } };
+      const auth = {
+        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+      };
       const body = {
-        classroom_id: targetClassroom
+        classroom_id: targetClassroom,
       };
 
-      await axios.post(`${config.BASE_URL}/api/tutorial/${tutorial.tutorial_id}/duplicate`, body, auth);
+      await axios.post(
+        `${config.BASE_URL}/api/tutorial/${tutorial.tutorial_id}/duplicate`,
+        body,
+        auth
+      );
 
       // Reload the page.
       window.location.reload();
@@ -45,14 +60,11 @@ const TutorialDuplicateModal = ({
   };
 
   return (
-    <Modal
-      open={open}
-      onClose={closeModal}
-    >
-      <Box sx={{ ...modalStyle, display: 'flex', flexDirection: 'column', gap: 2 }}>
-        <Typography variant="h6">
-          Copy {tutorial.title} into
-        </Typography>
+    <Modal open={open} onClose={closeModal}>
+      <Box
+        sx={{ ...modalStyle, display: "flex", flexDirection: "column", gap: 2 }}
+      >
+        <Typography variant="h6">Copy {tutorial.title} into</Typography>
         <FormControl fullWidth>
           <InputLabel>Classroom</InputLabel>
           <Select
@@ -60,33 +72,31 @@ const TutorialDuplicateModal = ({
             label="Classroom"
             onChange={(e) => setTargetClassroom(e.target.value)}
           >
-            { userClassrooms.map(c =>
-                <MenuItem key={c.classroom_id} value={c.classroom_id}>
-                  {c.code} {c.name} {c.term}
-                </MenuItem>
-              )
-            }
+            {userClassrooms.map((c) => (
+              <MenuItem key={c.classroom_id} value={c.classroom_id}>
+                {c.code} {c.name} {c.term}
+              </MenuItem>
+            ))}
           </Select>
         </FormControl>
         <Box
           sx={{
             paddingTop: 3,
-            display: 'flex',
-            justifyContent: 'end',
-            gap: 2
+            display: "flex",
+            justifyContent: "end",
+            gap: 2,
           }}
         >
-          <Button variant="outlined" onClick={closeModal}>Cancel</Button>
-          <Button
-            variant="contained"
-            onClick={duplicateTutorial}
-          >
+          <Button variant="outlined" onClick={closeModal}>
+            Cancel
+          </Button>
+          <Button variant="contained" onClick={duplicateTutorial}>
             Duplicate
           </Button>
         </Box>
       </Box>
     </Modal>
-  )
-}
+  );
+};
 
 export default TutorialDuplicateModal;

@@ -7,7 +7,7 @@ import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import config from "@/src/config.json";
-import { fetchRole } from "@/src/fetchHelpers";
+import { fetchRole } from "@/src/helpers/apiHelpers";
 import { useAppContext } from "@/src/context";
 
 /**
