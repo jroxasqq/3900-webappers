@@ -14,6 +14,9 @@ import FormButton from "@/src/components/forms/FormButton";
 import BackLink from "@/src/components/forms/BackLink";
 import ConfirmCodeInput from "@/src/components/forms/ConfirmCodeInput";
 
+/**
+ * A page for register confirmation using a one-time pin.
+ */
 const RegisterConfirmation = () => {
   const email = localStorage.getItem('email');
   const [code, setCode] = useState('');

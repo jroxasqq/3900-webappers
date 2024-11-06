@@ -13,6 +13,9 @@ import EmailInput from '@/src/components/forms/EmailInput';
 import PasswordInput from '@/src/components/forms/PasswordInput';
 import FormButton from '@/src/components/forms/FormButton';
 
+/**
+ * A login page for all users.
+ */
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

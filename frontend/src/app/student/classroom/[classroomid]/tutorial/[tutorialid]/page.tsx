@@ -18,13 +18,12 @@ import dayjs, { Dayjs } from "dayjs";
 
 /**
  * Student Tutorial Completion Page
- * - Page where students progress and answer tutorials
  */
-export default function Page({
+const StudentTutorialPage = ({
   params,
 }: {
   params: { classroomid: string; tutorialid: string };
-}) {
+}) => {
   const router = useRouter();
   const [tutorial, setTutorial] = useState<Tutorial | null>(null);
   const [classroom, setClassroom] = useState<Classroom | null>(null);
@@ -178,3 +177,5 @@ export default function Page({
     </Box>
   );
 }
+
+export default StudentTutorialPage;

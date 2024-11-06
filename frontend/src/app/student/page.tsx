@@ -21,7 +21,7 @@ import { fetchClassrooms } from "@/src/fetchHelpers";
 /**
  * A student dashboard that displays a student's classes.
  */
-export default function StudentDashboard() {
+const StudentDashboard = () => {
   const { classrooms, setClassrooms } = useAppContext();
 
   // Fetch accessible classrooms for display
@@ -66,3 +66,5 @@ export default function StudentDashboard() {
     </Box>
   );
 }
+
+export default StudentDashboard;

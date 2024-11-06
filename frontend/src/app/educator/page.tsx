@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from 'react';
-import { Accordion, AccordionDetails, AccordionSummary, Box, Typography } from '@mui/material'
+import { Accordion, AccordionDetails, AccordionSummary, Box, Typography } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
 import ClassroomCard from "@/src/components/classroomcard/ClassroomCard"
@@ -12,7 +12,10 @@ import { useAppContext } from '@/src/context';
 import { ClassroomSummary } from '@/types';
 import { fetchClassrooms } from '@/src/fetchHelpers';
 
-export default function EducatorDashboard() {
+/**
+ * An educator dashboard that displays a educator's classes.
+ */
+const EducatorDashboard = () => {
   const { classrooms , setClassrooms } = useAppContext();
 
   useEffect(() => {
@@ -50,3 +53,5 @@ export default function EducatorDashboard() {
     </Box>
   );
 }
+
+export default EducatorDashboard;

@@ -11,6 +11,9 @@ import { Tutorial } from '@/types';
 import { useEffect } from 'react';
 import { fetchTutorial } from '@/src/fetchHelpers';
 
+/**
+ * A page for educators to edit tutorial content settings and view analytics.
+ */
 const CreateTutorial = ({ params }: { params: { tutorialid: string } }) => {
   const [tab, setTab] = useState("Content");
   const handleChangeTab = (_: React.SyntheticEvent, newValue: string) => {

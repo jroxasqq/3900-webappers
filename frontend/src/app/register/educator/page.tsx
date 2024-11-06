@@ -16,6 +16,9 @@ import PasswordInput from '@/src/components/forms/PasswordInput';
 import FormButton from "@/src/components/forms/FormButton";
 import NameInput from "@/src/components/forms/NameInput";
 
+/**
+ * A registration page for educators.
+ */
 const EducatorRegistration = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
