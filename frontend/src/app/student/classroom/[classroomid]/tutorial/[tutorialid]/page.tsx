@@ -2,7 +2,7 @@
 
 import Navbar from "@/src/components/navbar/Navbar";
 import Sidebar from "@/src/components/tutorialpage/Sidebar";
-import { Button, MenuItem, Typography } from "@mui/material";
+import { Button, MenuItem, Typography, useMediaQuery } from "@mui/material";
 import {
   fetchClassroom,
   fetchQuestionContent,
@@ -31,6 +31,7 @@ const StudentTutorialPage = ({
   const [nextContentId, setNextContentId] = useState<string>("");
   const [startTime, setStartTime] = useState<Dayjs | null>(null);
   const [hasNoAttempts, setHasNoAttempts] = useState(false);
+  const isNonMobile = useMediaQuery('(min-width:800px)');
 
   // Fetch classroom
   useEffect(() => {
@@ -145,17 +146,19 @@ const StudentTutorialPage = ({
       <Box
         sx={{
           display: "flex",
-          flexDirection: "row",
+          flexDirection: isNonMobile ? "row" : "column",
           gap: "3em",
           padding: "3em 1.5em",
         }}
       >
         <Box>
-          <Sidebar>
-            {order.map((question, index) => (
-              <MenuItem key={index}>{question.title}</MenuItem>
-            ))}
-          </Sidebar>
+          { isNonMobile &&
+            <Sidebar>
+              {order.map((question, index) => (
+                <MenuItem key={index}>{question.title}</MenuItem>
+              ))}
+            </Sidebar>
+          }
           <Button
             variant="contained"
             sx={{ backgroundColor: "#8d5dd7", mt: "16px", width: "100%" }}

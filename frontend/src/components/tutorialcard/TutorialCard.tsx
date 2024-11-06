@@ -100,7 +100,7 @@ const TutorialCard: React.FC<{
             router.push(`${pathname}/tutorial/${tutorial.tutorial_id}`);
           }
         }}
-        sx={{ marginLeft: 1, marginBottom: 1, width: "23vw", position: 'relative' }}
+        sx={{ marginLeft: 1, marginBottom: 1, width: "23vw", minWidth: 300, position: 'relative' }}
         className="card"
       >
         { role === "student" &&

@@ -1,5 +1,5 @@
 import { Hotspot, MCQ, Order, TutorialContent } from "@/types";
-import { Box, Typography } from "@mui/material";
+import { Box, Typography, useMediaQuery } from "@mui/material";
 import React, { useState } from "react";
 import StudentContentDisplay from "./StudentContentDisplay";
 import StudentMCQSection from "./answerSectionTypes/StudentMCQSection";
@@ -27,6 +27,7 @@ const StudentContentBox: React.FC<StudentContentBoxProps> = ({
 }) => {
   const [responseData, setResponseData] = useState({});
   const [reattemptMessage, setReattemptMessage] = useState("");
+  const isNonMobile = useMediaQuery('(min-width:800px)');
 
   if (!currSection) {
     return (
@@ -58,7 +59,7 @@ const StudentContentBox: React.FC<StudentContentBoxProps> = ({
   return (
     <Box
       sx={{
-        width: "65em",
+        width: isNonMobile ? "65vw": "100%",
         // minHeight: "25em",
         paddingBottom: "1em",
         backgroundColor: "#8d5dd7",
