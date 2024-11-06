@@ -383,8 +383,6 @@ export const fetchQuestionContent = async (
       `${config.BASE_URL}/api/tutorial/${tutorialId}/content/${questionId}`,
       auth
     );
-    console.log("responses");
-    console.log(response.data);
     return response.data;
   } catch (error) {
     console.error("Error fetching question content:", error);
@@ -407,8 +405,6 @@ export const fetchNextSection = async (
 ): Promise<Order> => {
   try {
     const token = localStorage.getItem("token");
-    console.log("response data in fetch");
-    console.log(responseData);
 
     const response = await axios.post(
       `${config.BASE_URL}/api/tutorial/${tutorialId}/content/${contentId}/response`,
@@ -417,7 +413,6 @@ export const fetchNextSection = async (
         headers: { Authorization: `Bearer ${token}` },
       }
     );
-    console.log(response);
     return response.data.next_id;
   } catch (error) {
     console.error("Error fetching next section:", error);
@@ -467,14 +462,14 @@ export const saveProgress = async (
   try {
     const reqBody = { state: state };
     const token = localStorage.getItem("token");
-    const res = await axios.post(
+    await axios.post(
       `${config.BASE_URL}/api/tutorial/${tutorialId}/content/${contentId}`,
       reqBody,
       {
         headers: { Authorization: `Bearer ${token}` },
       }
     );
-    console.log(res.data.message);
+    return;
   } catch (error) {
     console.log("Error saving progress:", error);
     throw error;
@@ -505,8 +500,6 @@ export const fetchNumSubmissions = async (
       }
     );
 
-    console.log(res.data);
-
     setSubmissions(
       res.data.filter(
         (submission: { state: string }) => submission.state === "complete"
@@ -517,9 +510,12 @@ export const fetchNumSubmissions = async (
   }
 };
 
-export const fetchTutorialContentResponsesForStudent = async (
-  tutorial_id: string
-) => {
+/**
+ * Returns a list of answer responses for a student
+ * @param {tutorial_id}
+ * @returns Array of objects
+ */
+export const fetchTutorialStudentResponses = async (tutorial_id: string) => {
   try {
     const token = localStorage.getItem("token");
 
@@ -536,6 +532,11 @@ export const fetchTutorialContentResponsesForStudent = async (
   }
 };
 
+/**
+ * Returns a list of content section ids completed by a student
+ * @param tutorial_id
+ * @returns
+ */
 export const fetchTutorialProgress = async (tutorial_id: string) => {
   try {
     const token = localStorage.getItem("token");
@@ -547,7 +548,6 @@ export const fetchTutorialProgress = async (tutorial_id: string) => {
       }
     );
 
-    console.log(res.data);
     return res.data;
   } catch (error) {
     console.log(error);
