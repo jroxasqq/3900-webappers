@@ -11,13 +11,7 @@ import {
   saveProgress,
 } from "@/src/fetchHelpers";
 import { useRouter } from "next/navigation";
-import {
-  Classroom,
-  Order,
-  ProgressSection,
-  Tutorial,
-  TutorialContent,
-} from "@/types";
+import { Classroom, ID, Order, Tutorial, TutorialContent } from "@/types";
 import { Box } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import StudentContentBox from "@/src/components/tutorialpage/contentbox/StudentContentBox";
@@ -50,36 +44,20 @@ const StudentTutorialPage = ({
     fetchTutorial(params.tutorialid, setTutorial);
   }, [params.tutorialid]);
 
-  // useEffect(() => {
-  //   console.log("ORDER");
-  //   console.log(order);
-  // }, [order]);
-
-  // useEffect(() => {
-  //   if (tutorial !== null) {
-  //     console.log(tutorial);
-  //     console.log(tutorial.current_content);
-  //   }
-  // }, [tutorial]);
-
+  // Fetch progress for sidebar
   useEffect(() => {
     const fetchOrderedContent = async () => {
       try {
-        const prevResponses: ProgressSection[] = await fetchTutorialProgress(
+        const prevResponses: ID[] = await fetchTutorialProgress(
           params.tutorialid
         );
 
         const initialOrder: TutorialContent[] = await Promise.all(
           prevResponses.map(async (e) => {
-            const content = await fetchQuestionContent(
-              params.tutorialid,
-              e.content_id
-            );
+            const content = await fetchQuestionContent(params.tutorialid, e);
             return content;
           })
         );
-
-        console.log("Fetched contents:", initialOrder);
 
         setOrder(initialOrder);
       } catch (error) {
@@ -127,7 +105,7 @@ const StudentTutorialPage = ({
     }
   };
 
-  // Iniitalise start time when there is a new question.
+  // Initialise start time when there is a new question.
   useEffect(() => {
     setStartTime(dayjs());
   }, [order]);

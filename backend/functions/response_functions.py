@@ -176,7 +176,6 @@ def get_ordered_content(db, tutorial_id, secret_key, blacklist):
     # Get the ordered list of content_ids
     content_ids = tutorial.get("order", [])
     ordered_content = []
-    found_last_response = False
 
     # Fetch each content item in order
     for content_id in content_ids:
@@ -192,14 +191,8 @@ def get_ordered_content(db, tutorial_id, secret_key, blacklist):
         })
 
         # Build content item with response details if available
-        content_data = {
-            "content_id": str(content_id),
-        }
+        content_data = str(content_id)
         
         ordered_content.append(content_data)
-
-        # Stop after the last responded-to section
-        if response is None:
-            break  # Exit loop once we reach the first unanswered section
 
     return jsonify(ordered_content), 200
