@@ -97,6 +97,7 @@ const AdaptiveTypeIndividualAnswers: React.FC<AdaptiveTypeIndividualAnswersProps
               <Typography sx={{ width: '5em' }} noWrap>{option}</Typography>
               <Select
                 sx={{ width: '35%' }}
+                id='pathway-type-select'
                 value={getValue(option)}
                 onChange={(e) => handleChangePathway(e, option)}
               >
@@ -117,6 +118,7 @@ const AdaptiveTypeIndividualAnswers: React.FC<AdaptiveTypeIndividualAnswersProps
         <Typography sx={{ width: '5em' }}>Attempts</Typography>
         <Select
           sx={{ width: '35%' }}
+          id='pathway-type-select'
           value={attempts}
           onChange={(e) => setAttempts(e.target.value)}
         >
