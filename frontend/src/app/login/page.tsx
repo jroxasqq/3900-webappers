@@ -21,7 +21,7 @@ const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
-  const { role, setRole } = useAppContext();
+  const { setRole } = useAppContext();
 
   const router = useRouter();
 
