@@ -7,7 +7,7 @@ backend/__pycache__/
 # pytest cache
 backend/.pytest_cache/
 backend/tests/__pycache__/
-backend/function/__pycache__/
+backend/functions/__pycache__/
 
 # python virtual environment
 backend/venv/

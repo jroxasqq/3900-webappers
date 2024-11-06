@@ -64,8 +64,9 @@ export type Tutorial = {
   visibility: string;
   creator_id: string;
   classroom_id: string;
-  order: Order[];
+  order: string[];
   has_opened: Dayjs;
+  current_content: string;
 };
 
 export type User = {
@@ -225,4 +226,11 @@ export type HotspotRequest = {
   time_taken: number;
   answer: string;
   attempt: number;
+};
+
+export type StudentResponse = {
+  content_id: string;
+  is_correct: boolean;
+  time_taken: number;
+  title: string;
 };

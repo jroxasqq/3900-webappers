@@ -16,10 +16,6 @@ const TutorialsTabPanel: React.FC<{
     if (classroom._id) fetchTutorials(classroom._id, setTutorials);
   }, [classroom._id]);
 
-  useEffect(() => {
-    console.log(tutorials);
-  }, [tutorials]);
-
   return (
     <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, paddingTop: 1 }}>
       {tutorials !== undefined ? (

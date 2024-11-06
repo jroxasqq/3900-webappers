@@ -371,7 +371,7 @@ export const setOrderTitles = async (
  */
 export const fetchQuestionContent = async (
   tutorialId: string,
-  questionId: Order
+  questionId: string
 ) => {
   const token = localStorage.getItem("token");
   const auth = {
@@ -383,6 +383,8 @@ export const fetchQuestionContent = async (
       `${config.BASE_URL}/api/tutorial/${tutorialId}/content/${questionId}`,
       auth
     );
+    console.log("responses");
+    console.log(response.data);
     return response.data;
   } catch (error) {
     console.error("Error fetching question content:", error);
@@ -510,6 +512,25 @@ export const fetchNumSubmissions = async (
         (submission: { state: string }) => submission.state === "complete"
       ).length
     );
+  } catch (error) {
+    console.log(error);
+  }
+};
+
+export const fetchTutorialContentResponsesForStudent = async (
+  tutorial_id: string
+) => {
+  try {
+    const token = localStorage.getItem("token");
+
+    const res = await axios.get(
+      `${config.BASE_URL}/api/tutorial/${tutorial_id}/content/response`,
+      {
+        headers: { Authorization: `Bearer ${token}` },
+      }
+    );
+
+    return res.data;
   } catch (error) {
     console.log(error);
   }
