@@ -146,7 +146,7 @@ def get_response(db, tutorial_id, secret_key, blacklist):
 
     return jsonify(responses), 200
 
-def get_ordered_content_up_to_last_response(db, tutorial_id, secret_key, blacklist):
+def get_ordered_content(db, tutorial_id, secret_key, blacklist):
     # Extract and validate the token
     auth_header = request.headers.get('Authorization')
     if auth_header:
