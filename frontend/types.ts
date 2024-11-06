@@ -228,9 +228,6 @@ export type HotspotRequest = {
   attempt: number;
 };
 
-export type StudentResponse = {
+export type ProgressSection = {
   content_id: string;
-  is_correct: boolean;
-  time_taken: number;
-  title: string;
 };

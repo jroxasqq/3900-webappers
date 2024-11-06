@@ -7,14 +7,14 @@ import {
   fetchClassroom,
   fetchQuestionContent,
   fetchTutorial,
-  fetchTutorialContentResponsesForStudent,
+  fetchTutorialProgress,
   saveProgress,
 } from "@/src/fetchHelpers";
 import { useRouter } from "next/navigation";
 import {
   Classroom,
   Order,
-  StudentResponse,
+  ProgressSection,
   Tutorial,
   TutorialContent,
 } from "@/types";
@@ -63,45 +63,31 @@ const StudentTutorialPage = ({
   // }, [tutorial]);
 
   useEffect(() => {
-    const initialiseAndFetchContent = async () => {
+    const fetchOrderedContent = async () => {
       try {
-        const progressIds: string[] = [];
-
-        // Initialize progress IDs
-        const previousResponses = await fetchTutorialContentResponsesForStudent(
+        const prevResponses: ProgressSection[] = await fetchTutorialProgress(
           params.tutorialid
         );
 
-        if (previousResponses.length === 0 && tutorial !== null) {
-          const content = await fetchQuestionContent(
-            params.tutorialid,
-            tutorial.current_content
-          );
-          setOrder([content]);
-        } else {
-          previousResponses.forEach((res: StudentResponse) => {
-            progressIds.push(res.content_id);
-          });
-          console.log("Progress IDs:", progressIds);
+        const initialOrder: TutorialContent[] = await Promise.all(
+          prevResponses.map(async (e) => {
+            const content = await fetchQuestionContent(
+              params.tutorialid,
+              e.content_id
+            );
+            return content;
+          })
+        );
 
-          // Fetch question content based on progress IDs
-          const initialOrder: TutorialContent[] = await Promise.all(
-            progressIds.map(async (id) => {
-              const content = await fetchQuestionContent(params.tutorialid, id);
-              return content;
-            })
-          );
+        console.log("Fetched contents:", initialOrder);
 
-          console.log("Fetched contents:", initialOrder);
-
-          setOrder(initialOrder);
-        }
+        setOrder(initialOrder);
       } catch (error) {
         console.log(error);
       }
     };
 
-    initialiseAndFetchContent();
+    fetchOrderedContent();
   }, [tutorial]);
 
   /**
