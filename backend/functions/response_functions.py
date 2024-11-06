@@ -1,7 +1,6 @@
 from flask import jsonify, request
 from bson import ObjectId
 from functions.helpers import verify_token
-
 def insert_response(db, tutorial_id, content_id, secret_key, blacklist):
     response_data = request.json or {}  # Use empty dict if no data
     next_id = None
@@ -31,55 +30,55 @@ def insert_response(db, tutorial_id, content_id, secret_key, blacklist):
     if not content:
         return jsonify({"error": "content does not exist"}), 404
 
-    # Determine if section type is "content" and skip response data handling if so
-    if content.get("type") == "content":
-        next_id = content.get("adaptive_pathway", {}).get("on_next")
-        return jsonify({
-            "next_id": next_id,
-            "message": "Content-only section, no answer required"
-        }), 201
-
-    # For question sections, process response data normally
-    if not response_data:
-        return jsonify({"error": "response data is missing"}), 400
-    
+    # Handle content sections by defaulting is_correct to True
     is_correct = True
 
-    # check what type of question it is 
-    if content.get("type") == "multiple choice":
-        is_correct = response_data.get("response") == content.get("correct_answer")
-    if content.get("type") == "hotspot":
-        is_correct = response_data.get("answer") == content.get("answer_region")
+    # If the section type is "content", proceed with inserting a default response
+    if content.get("type") == "content":
+        next_id = content.get("adaptive_pathway", {}).get("on_next")
+        response_data.update({
+            "tutorial_id": tutorial_id,
+            "content_id": content_id,
+            "user_id": payload.get("user_id"),
+            "is_correct": is_correct,
+            "time_taken": response_data.get("time_taken", 0) 
+        })
 
-    # Get pathway and determine next question
-    path = content.get("adaptive_pathway")
-    is_max_attempt = response_data.get("attempt") >= (path.get("attempts") or 1)
-    
-    if path.get("type") == "correct and incorrect":
-        if is_correct:
-            next_id = path.get("on_correct")
-        elif not is_correct and not is_max_attempt:
-            next_id = content_id
-        else:
-            next_id = path.get("on_incorrect")
-    elif path.get("type") == "individual answers":
-        next_id = path.get("pathways").get(response_data.get("response"))
-        if not is_correct and not is_max_attempt:
-            next_id = content_id
-    elif path.get("type") == "none":
-        next_id = path.get("on_next") if is_correct or is_max_attempt else content_id
+    else:
+        # Process response data for question sections
+        if not response_data:
+            return jsonify({"error": "response data is missing"}), 400
 
-    # Insert or update response in DB
-    response_data["tutorial_id"] = tutorial_id
-    response_data["content_id"] = content_id
-    response_data["user_id"] = payload.get("user_id")
-    response_data["is_correct"] = is_correct
-    
-    # FOR if we want to increment time taken instead of updating it 
-    # update_query = {
-    #     "$set": {key: response_data[key] for key in response_data if key != "time_taken"},  # Set other fields except time_taken
-    #     "$inc": {"time_taken": response_data.get("time_taken", 0)}  # Increment time_taken
-    # }
+        # Determine correctness for question sections based on type
+        if content.get("type") == "multiple choice":
+            is_correct = response_data.get("response") == content.get("correct_answer")
+        elif content.get("type") == "hotspot":
+            is_correct = response_data.get("answer") == content.get("answer_region")
+
+        # Handle adaptive pathway to determine the next section
+        path = content.get("adaptive_pathway")
+        is_max_attempt = response_data.get("attempt", 0) >= (path.get("attempts") or 1)
+        
+        if path.get("type") == "correct and incorrect":
+            if is_correct:
+                next_id = path.get("on_correct")
+            elif not is_correct and not is_max_attempt:
+                next_id = content_id
+            else:
+                next_id = path.get("on_incorrect")
+        elif path.get("type") == "individual answers":
+            next_id = path.get("pathways").get(response_data.get("response"))
+            if not is_correct and not is_max_attempt:
+                next_id = content_id
+        elif path.get("type") == "none":
+            next_id = path.get("on_next") if is_correct or is_max_attempt else content_id
+
+        response_data.update({
+            "tutorial_id": tutorial_id,
+            "content_id": content_id,
+            "user_id": payload.get("user_id"),
+            "is_correct": is_correct
+        })
 
     # Upsert the response (update if exists, insert if not)
     db.responses.update_one(
