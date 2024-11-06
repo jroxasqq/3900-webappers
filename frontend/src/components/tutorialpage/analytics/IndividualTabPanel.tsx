@@ -25,7 +25,16 @@ const IndividualTabPanel: React.FC<{
 }> = ({ tutorialId }) => {
   const [selectedId, setSelectedId] = useState<GridRowId>("");
   const [rows, setRows] = useState<UserStats[]>([]);
+  const [loading, setLoading] = useState(true);
   const pathnameList = usePathname().split('/');
+
+  // const { data, loading } = useDemoData({
+  //   dataSet: 'Commodity',
+  //   rowLength: 4,
+  //   maxColumns: 6,
+  // });
+
+  // console.log(data);
 
   const formatString = (str: string) => {
     str = str.split('_').join(' ');
@@ -56,6 +65,7 @@ const IndividualTabPanel: React.FC<{
           };
 
           setRows([...rows, newRow]);
+          setLoading(false);
         }
       } catch (error) {
         console.log(error);
@@ -88,12 +98,12 @@ const IndividualTabPanel: React.FC<{
             <DataGrid
               slots={{ toolbar: GridToolbar }}
               rows={rows}
+              loading={loading}
               columns={columns}
               initialState={{ pagination: { paginationModel } }}
               pageSizeOptions={[5, 10, 15, 20]}
               sx={{ border: 0 }}
-              onRowSelectionModelChange={(selected) => setSelectedId(selected[0] ?? "")}
-              rowSelectionModel={[selectedId]}
+              onRowClick={(e) => setSelectedId(e.id)}
               columnVisibilityModel={{
                 id: false,
               }}

@@ -13,7 +13,10 @@ import dayjs from "dayjs";
 
 import config from "@/src/config.json";
 
-export default function Page({ params }: { params: { classroomid: string } }) {
+/**
+ * A page for an educator to view a specific classroom's tutorials and members.
+ */
+const EducatorClassroomPage = ({ params }: { params: { classroomid: string } }) => {
   const router = useRouter();
 
   const [classroom, setClassroom] = useState<Classroom>({
@@ -90,3 +93,5 @@ export default function Page({ params }: { params: { classroomid: string } }) {
     </Box>
   );
 }
+
+export default EducatorClassroomPage;

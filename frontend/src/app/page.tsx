@@ -1,10 +1,12 @@
 
 import { redirect } from "next/navigation";
 
-export default function Home() {
+const Home = () => {
   return (
     <div>
       {redirect('login')}
     </div>
   );
 }
+
+export default Home;

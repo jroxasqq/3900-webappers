@@ -2,7 +2,7 @@
 
 import Navbar from "@/src/components/navbar/Navbar";
 import Sidebar from "@/src/components/tutorialpage/Sidebar";
-import { Button, MenuItem, Typography } from "@mui/material";
+import { Button, MenuItem, Typography, useMediaQuery } from "@mui/material";
 import {
   fetchClassroom,
   fetchQuestionContent,
@@ -18,13 +18,12 @@ import dayjs, { Dayjs } from "dayjs";
 
 /**
  * Student Tutorial Completion Page
- * - Page where students progress and answer tutorials
  */
-export default function Page({
+const StudentTutorialPage = ({
   params,
 }: {
   params: { classroomid: string; tutorialid: string };
-}) {
+}) => {
   const router = useRouter();
   const [tutorial, setTutorial] = useState<Tutorial | null>(null);
   const [classroom, setClassroom] = useState<Classroom | null>(null);
@@ -32,6 +31,7 @@ export default function Page({
   const [nextContentId, setNextContentId] = useState<string>("");
   const [startTime, setStartTime] = useState<Dayjs | null>(null);
   const [hasNoAttempts, setHasNoAttempts] = useState(false);
+  const isNonMobile = useMediaQuery('(min-width:800px)');
 
   // Fetch classroom
   useEffect(() => {
@@ -146,17 +146,19 @@ export default function Page({
       <Box
         sx={{
           display: "flex",
-          flexDirection: "row",
+          flexDirection: isNonMobile ? "row" : "column",
           gap: "3em",
           padding: "3em 1.5em",
         }}
       >
         <Box>
-          <Sidebar>
-            {order.map((question, index) => (
-              <MenuItem key={index}>{question.title}</MenuItem>
-            ))}
-          </Sidebar>
+          { isNonMobile &&
+            <Sidebar>
+              {order.map((question, index) => (
+                <MenuItem key={index}>{question.title}</MenuItem>
+              ))}
+            </Sidebar>
+          }
           <Button
             variant="contained"
             sx={{ backgroundColor: "#8d5dd7", mt: "16px", width: "100%" }}
@@ -178,3 +180,5 @@ export default function Page({
     </Box>
   );
 }
+
+export default StudentTutorialPage;

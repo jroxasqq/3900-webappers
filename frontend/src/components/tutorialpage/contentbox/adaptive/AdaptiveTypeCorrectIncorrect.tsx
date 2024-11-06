@@ -91,6 +91,7 @@ const AdaptiveTypeCorrectIncorrect: React.FC<AdaptiveDataCorrectIncorrectProps> 
         <Typography sx={{ width: '5em' }}>Correct</Typography>
         <Select
           sx={{ width: '35%' }}
+          id='pathway-type-select'
           value={getCorrectValue()}
           onChange={handleChangeCorrect}
         >
@@ -110,6 +111,7 @@ const AdaptiveTypeCorrectIncorrect: React.FC<AdaptiveDataCorrectIncorrectProps> 
         <Typography sx={{ width: '5em' }}>Incorrect</Typography>
         <Select
           sx={{ width: '35%' }}
+          id='pathway-type-select'
           value={getIncorrectValue()}
           onChange={handleChangeIncorrect}
         >
@@ -128,6 +130,7 @@ const AdaptiveTypeCorrectIncorrect: React.FC<AdaptiveDataCorrectIncorrectProps> 
         <Typography sx={{ width: '5em' }}>Attempts</Typography>
         <Select
           sx={{ width: '35%' }}
+          id='pathway-type-select'
           value={attempts}
           onChange={(e) => setAttempts(e.target.value)}
         >

@@ -13,7 +13,7 @@ import { fetchClassroom } from "@/src/fetchHelpers";
  * - Page for specific classroom
  * - Used to access tutorials created by educators
  */
-export default function Page({ params }: { params: { classroomid: string } }) {
+const StudentClassroomPage = ({ params }: { params: { classroomid: string } }) => {
   const [classroom, setClassroom] = useState<Classroom>({
     _id: "",
     educators: [],
@@ -63,3 +63,5 @@ export default function Page({ params }: { params: { classroomid: string } }) {
     </Box>
   );
 }
+
+export default StudentClassroomPage;

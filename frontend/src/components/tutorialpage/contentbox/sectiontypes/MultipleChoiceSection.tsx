@@ -100,6 +100,7 @@ const MultipleChoiceSection = ({
             ':before': { borderBottomColor: 'white' },
             ':after': { borderBottomColor: 'white' }
           }}
+          id='new-option-input'
           placeholder="Type a new option here, then press 'enter'"
           onChange={(e) => setNewOption(e.target.value)}
           onKeyDown={(e) => handleAddOption(e)}

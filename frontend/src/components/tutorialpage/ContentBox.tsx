@@ -106,6 +106,7 @@ const ContentBox: React.FC<ContentBoxProps> = (props) => {
             ":before": { borderBottomColor: "#8d5dd7" },
             ":after": { borderBottomColor: "#8d5dd7" },
           }}
+          id="content-box-title"
           placeholder="Title value must be unique"
           onKeyDown={handleTitleChange}
           onBlur={() => updateTitle()}

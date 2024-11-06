@@ -18,6 +18,7 @@ import axios from "axios";
 import config from "@/src/config.json";
 import { useRouter } from "next/navigation";
 import { fetchUser } from "@/src/fetchHelpers";
+import { useAppContext } from "@/src/context";
 
 /**
  * A navbar with a logo and user avatar
@@ -28,6 +29,7 @@ const Navbar: React.FC<{
   hasPlus?: boolean
 }> = ({ openPlusModal, headerText, hasPlus = true }) => {
   const router = useRouter();
+  const { setRole } = useAppContext();
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [user, setUser] = useState({
@@ -66,6 +68,7 @@ const Navbar: React.FC<{
       // Remove token and userId value.
       localStorage.removeItem("token");
       localStorage.removeItem("userId");
+      setRole("");
 
       // Redirect to login page.
       router.push(`/login`);
