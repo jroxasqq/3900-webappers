@@ -146,3 +146,54 @@ def get_response(db, tutorial_id, secret_key, blacklist):
             })
 
     return jsonify(responses), 200
+
+def get_ordered_content(db, tutorial_id, secret_key, blacklist):
+    # Extract and validate the token
+    auth_header = request.headers.get('Authorization')
+    if auth_header:
+        token = auth_header.split(" ")[1]
+    else:
+        return jsonify({"error": "token is missing"}), 401
+
+    payload = verify_token(token, secret_key)
+    if payload is None:
+        return jsonify({"error": "invalid token"}), 401
+
+    if blacklist.find_one({"token": token}) is not None:
+        return jsonify({"error": "invalid token"}), 401
+
+    # Convert user_id and tutorial_id to ObjectId
+    try:
+        user_id = ObjectId(payload.get("user_id"))
+        tutorial_id = ObjectId(tutorial_id)
+    except Exception:
+        return jsonify({"error": "invalid id format"}), 400
+
+    # Fetch the tutorial and check if it exists
+    tutorial = db.tutorials.find_one({"_id": tutorial_id})
+    if not tutorial:
+        return jsonify({"error": "Tutorial not found"}), 404
+
+    # Get the ordered list of content_ids
+    content_ids = tutorial.get("order", [])
+    ordered_content = []
+
+    # Fetch each content item in order
+    for content_id in content_ids:
+        content = db.content.find_one({"_id": ObjectId(content_id)})
+        if content is None:
+            continue 
+
+        response = db.responses.find_one({
+            "user_id": str(user_id),
+            "tutorial_id": str(tutorial_id),
+            "content_id": str(content_id)
+        })
+
+        content_data = {
+            "content_id": str(content_id),
+        }
+        
+        ordered_content.append(content_data)
+
+    return jsonify(ordered_content), 200

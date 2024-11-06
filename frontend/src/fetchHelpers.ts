@@ -535,3 +535,21 @@ export const fetchTutorialContentResponsesForStudent = async (
     console.log(error);
   }
 };
+
+export const fetchTutorialProgress = async (tutorial_id: string) => {
+  try {
+    const token = localStorage.getItem("token");
+
+    const res = await axios.get(
+      `${config.BASE_URL}/api/tutorial/${tutorial_id}/content/progress`,
+      {
+        headers: { Authorization: `Bearer ${token}` },
+      }
+    );
+
+    console.log(res.data);
+    return res.data;
+  } catch (error) {
+    console.log(error);
+  }
+};
