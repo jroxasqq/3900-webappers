@@ -29,10 +29,6 @@ const StudentDashboard = () => {
     fetchClassrooms(setClassrooms);
   }, [setClassrooms]);
 
-  useEffect(() => {
-    console.log("Updated classrooms:", classrooms);
-  }, [classrooms]);
-
   const [addOpen, setAddOpen] = useState(false);
 
   return (
@@ -65,6 +61,6 @@ const StudentDashboard = () => {
       </Accordion>
     </Box>
   );
-}
+};
 
 export default StudentDashboard;
