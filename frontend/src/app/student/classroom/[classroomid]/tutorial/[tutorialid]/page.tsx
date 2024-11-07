@@ -60,13 +60,6 @@ const StudentTutorialPage = ({
     fetchTutorial(params.tutorialid, setTutorial);
   }, [params.tutorialid]);
 
-  // useEffect(() => {
-  //   console.log(tutorial);
-  // }, [tutorial]);
-  // useEffect(() => {
-  //   console.log(classroom);
-  // }, [classroom]);
-
   // Fetch progress for sidebar
   useEffect(() => {
     const fetchOrderedContent = async () => {
