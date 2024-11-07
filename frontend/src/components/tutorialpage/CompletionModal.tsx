@@ -24,6 +24,15 @@ interface CompletionModelProps {
   classroomid: ID;
 }
 
+/**
+ * A modal that appears at the end of a tutorial to give the student
+ * a summary of thier performance.
+ * @param {open} - boolean to open modal
+ * @param {onClose} - function to close modal
+ * @param {response} - information to render
+ * @param {classroomid} - classroom id
+ * @returns
+ */
 const CompletionModal: React.FC<CompletionModelProps> = ({
   open,
   onClose,
