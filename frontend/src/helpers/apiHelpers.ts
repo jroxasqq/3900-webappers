@@ -525,7 +525,7 @@ export const fetchTutorialStudentResponses = async (tutorial_id: string) => {
         headers: { Authorization: `Bearer ${token}` },
       }
     );
-
+    console.log(res.data);
     return res.data;
   } catch (error) {
     console.log(error);

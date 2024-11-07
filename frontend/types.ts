@@ -218,6 +218,20 @@ export type ContentRequest = {
   time_taken?: number;
 };
 
+export type StudentResponseSummary = {
+  content_id: ID;
+  is_correct: boolean;
+  time_taken: number;
+  title: string;
+};
+
+export type ResponseSummary = {
+  questionAmount: number;
+  correct: number;
+  timeTaken: number;
+  title: string;
+};
+
 export type MCQRequest = {
   time_taken: number;
   response: string;
