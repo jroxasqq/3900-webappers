@@ -16,6 +16,7 @@ import { Box } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import StudentContentBox from "@/src/components/tutorialpage/contentbox/StudentContentBox";
 import dayjs, { Dayjs } from "dayjs";
+import CompletionModal from "@/src/components/tutorialpage/CompletionModal";
 
 /**
  * Student Tutorial Completion Page
@@ -23,16 +24,21 @@ import dayjs, { Dayjs } from "dayjs";
 const StudentTutorialPage = ({
   params,
 }: {
-  params: { classroomid: string; tutorialid: string };
+  params: { classroomid: ID; tutorialid: ID };
 }) => {
   const router = useRouter();
   const [tutorial, setTutorial] = useState<Tutorial | null>(null);
   const [classroom, setClassroom] = useState<Classroom | null>(null);
   const [order, setOrder] = useState<TutorialContent[]>([]);
-  const [nextContentId, setNextContentId] = useState<string>("");
+  const [nextContentId, setNextContentId] = useState<ID>("");
   const [startTime, setStartTime] = useState<Dayjs | null>(null);
   const [hasNoAttempts, setHasNoAttempts] = useState(false);
   const isNonMobile = useMediaQuery("(min-width:800px)");
+
+  // Completion Modal States
+  const [open, setOpen] = useState<boolean>(false);
+  const handleOpen = () => setOpen(true);
+  const handleClose = () => setOpen(false);
 
   // Fetch classroom
   useEffect(() => {
@@ -81,7 +87,7 @@ const StudentTutorialPage = ({
           order[order.length - 1]._id,
           "complete"
         );
-        router.push(`/student/classroom/${params.classroomid}/`);
+        handleOpen();
         return;
       }
       const nextContent = await fetchQuestionContent(
@@ -140,6 +146,7 @@ const StudentTutorialPage = ({
         minHeight: "100vh",
       }}
     >
+      {open && <CompletionModal open={open} onClose={handleClose} />}
       <Box sx={{ backgroundColor: "white" }}>
         <Navbar
           openPlusModal={() => {}}
