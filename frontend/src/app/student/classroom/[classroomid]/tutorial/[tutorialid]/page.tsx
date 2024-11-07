@@ -8,10 +8,19 @@ import {
   fetchQuestionContent,
   fetchTutorial,
   fetchTutorialProgress,
+  fetchTutorialStudentResponses,
   saveProgress,
 } from "@/src/helpers/apiHelpers";
 import { useRouter } from "next/navigation";
-import { Classroom, ID, Order, Tutorial, TutorialContent } from "@/types";
+import {
+  Classroom,
+  ID,
+  Order,
+  ResponseSummary,
+  StudentResponseSummary,
+  Tutorial,
+  TutorialContent,
+} from "@/types";
 import { Box } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import StudentContentBox from "@/src/components/tutorialpage/contentbox/StudentContentBox";
@@ -33,6 +42,7 @@ const StudentTutorialPage = ({
   const [nextContentId, setNextContentId] = useState<ID>("");
   const [startTime, setStartTime] = useState<Dayjs | null>(null);
   const [hasNoAttempts, setHasNoAttempts] = useState(false);
+  const [response, setResponse] = useState<ResponseSummary>();
   const isNonMobile = useMediaQuery("(min-width:800px)");
 
   // Completion Modal States
@@ -49,6 +59,13 @@ const StudentTutorialPage = ({
   useEffect(() => {
     fetchTutorial(params.tutorialid, setTutorial);
   }, [params.tutorialid]);
+
+  // useEffect(() => {
+  //   console.log(tutorial);
+  // }, [tutorial]);
+  // useEffect(() => {
+  //   console.log(classroom);
+  // }, [classroom]);
 
   // Fetch progress for sidebar
   useEffect(() => {
@@ -87,6 +104,29 @@ const StudentTutorialPage = ({
           order[order.length - 1]._id,
           "complete"
         );
+        const res: StudentResponseSummary[] =
+          await fetchTutorialStudentResponses(params.tutorialid);
+
+        const questionAmount: number = res.length;
+        let correct: number = 0;
+        let totalTime: number = 0;
+
+        res.forEach((q) => {
+          if (q.is_correct) {
+            correct += 1;
+          }
+          totalTime += q.time_taken;
+        });
+        if (tutorial !== null) {
+          const resSummary: ResponseSummary = {
+            questionAmount: questionAmount,
+            correct: correct,
+            timeTaken: totalTime,
+            title: tutorial.title,
+          };
+          console.log(resSummary);
+          setResponse(resSummary);
+        }
         handleOpen();
         return;
       }
@@ -146,7 +186,14 @@ const StudentTutorialPage = ({
         minHeight: "100vh",
       }}
     >
-      {open && <CompletionModal open={open} onClose={handleClose} />}
+      {response !== undefined && open && (
+        <CompletionModal
+          open={open}
+          onClose={handleClose}
+          response={response}
+          classroomid={params.classroomid}
+        />
+      )}
       <Box sx={{ backgroundColor: "white" }}>
         <Navbar
           openPlusModal={() => {}}

@@ -11,17 +11,30 @@ import {
   TableCell,
   Button,
 } from "@mui/material";
+import { useRouter } from "next/navigation";
+
 import SportsScoreIcon from "@mui/icons-material/SportsScore";
+import { ID, ResponseSummary } from "@/types";
+import { formatMinutesSeconds } from "@/src/helpers/dateHelpers";
 
 interface CompletionModelProps {
   open: boolean;
   onClose: () => void;
+  response: ResponseSummary;
+  classroomid: ID;
 }
 
-const CompletionModal: React.FC<CompletionModelProps> = ({ open, onClose }) => {
+const CompletionModal: React.FC<CompletionModelProps> = ({
+  open,
+  onClose,
+  response,
+  classroomid,
+}) => {
+  const router = useRouter();
+
   const handleClick = () => {
     onClose();
-    // router.push(`/student/classroom/${params.classroomid}/`);
+    router.push(`/student/classroom/${classroomid}/`);
   };
 
   return (
@@ -78,10 +91,16 @@ const CompletionModal: React.FC<CompletionModelProps> = ({ open, onClose }) => {
             flexDirection: "column",
           }}
         >
-          <Typography>{`You've completed Tutorial TUTORIAL NAME!`}</Typography>
+          <Typography>
+            {`You've completed tutorial `}
+            <strong>{response.title}</strong>
+            {`!`}
+          </Typography>
 
           <Box sx={{ my: "10px" }}>
-            <Typography>Your Results:</Typography>
+            <Typography>
+              <strong>Your Results:</strong>
+            </Typography>
             <TableContainer>
               <Table sx={{ minWidth: "70%" }}>
                 <TableHead>
@@ -95,9 +114,16 @@ const CompletionModal: React.FC<CompletionModelProps> = ({ open, onClose }) => {
                 </TableHead>
                 <TableBody>
                   <TableRow>
-                    <TableCell>Correct</TableCell>
-                    <TableCell>Total</TableCell>
-                    <TableCell>Time</TableCell>
+                    <TableCell>{`${response.correct}/${response.questionAmount}`}</TableCell>
+                    <TableCell>{`${formatMinutesSeconds(
+                      response.timeTaken
+                    )}`}</TableCell>
+                    <TableCell>{`${parseFloat(
+                      (
+                        (response.correct / response.questionAmount) *
+                        100
+                      ).toFixed(2)
+                    )}%`}</TableCell>
                   </TableRow>
                 </TableBody>
               </Table>
