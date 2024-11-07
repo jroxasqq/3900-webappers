@@ -221,9 +221,23 @@ def get_tutorial(db, tutorial_id, secret_key):
     tutorial = db.tutorials.find_one({"_id": obj_tutorial_id})
     if not tutorial:
         return jsonify({"error": "Tutorial not found"}), 404
+    
+    # Determine progress and current content for user
+    progress_document = db.tutorial_progress.find_one({
+        "user_id": payload.get("user_id"),
+        "tutorial_id": tutorial_id
+    })
+    
+    progress_state = progress_document["state"] if progress_document else "not_started"
+    if progress_state == "in_progress":
+        current_content = progress_document["content_id"]
+    else:
+        current_content = tutorial.get("order")[0] if tutorial.get("order") else None
 
     # Convert ObjectId to string
     tutorial['_id'] = str(tutorial['_id'])
+    tutorial['progress_state'] = progress_state
+    tutorial['current_content'] = current_content
 
     return jsonify(tutorial), 200
 

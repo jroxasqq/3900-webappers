@@ -17,7 +17,7 @@ import { deepPurple } from "@mui/material/colors";
 import axios from "axios";
 import config from "@/src/config.json";
 import { useRouter } from "next/navigation";
-import { fetchUser } from "@/src/fetchHelpers";
+import { fetchUser } from "@/src/helpers/apiHelpers";
 import { useAppContext } from "@/src/context";
 
 /**
@@ -26,7 +26,7 @@ import { useAppContext } from "@/src/context";
 const Navbar: React.FC<{
   openPlusModal: () => void;
   headerText?: string;
-  hasPlus?: boolean
+  hasPlus?: boolean;
 }> = ({ openPlusModal, headerText, hasPlus = true }) => {
   const router = useRouter();
   const { setRole } = useAppContext();
@@ -91,7 +91,7 @@ const Navbar: React.FC<{
               onClick={openPlusModal}
               sx={{
                 color: "light-grey",
-                visibility: hasPlus ? "visible" : "hidden"
+                visibility: hasPlus ? "visible" : "hidden",
               }}
             >
               <AddIcon fontSize="large" />

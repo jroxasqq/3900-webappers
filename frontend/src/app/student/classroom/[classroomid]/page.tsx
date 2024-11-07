@@ -6,14 +6,18 @@ import Navbar from "@/src/components/navbar/Navbar";
 import { Classroom } from "@/types";
 import { Box, Tab, Tabs } from "@mui/material";
 import React, { useEffect, useState } from "react";
-import { fetchClassroom } from "@/src/fetchHelpers";
+import { fetchClassroom } from "@/src/helpers/apiHelpers";
 
 /**
  * Student Classroom Page
  * - Page for specific classroom
  * - Used to access tutorials created by educators
  */
-const StudentClassroomPage = ({ params }: { params: { classroomid: string } }) => {
+const StudentClassroomPage = ({
+  params,
+}: {
+  params: { classroomid: string };
+}) => {
   const [classroom, setClassroom] = useState<Classroom>({
     _id: "",
     educators: [],
@@ -62,6 +66,6 @@ const StudentClassroomPage = ({ params }: { params: { classroomid: string } }) =
       )}
     </Box>
   );
-}
+};
 
 export default StudentClassroomPage;

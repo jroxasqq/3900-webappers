@@ -158,6 +158,10 @@ def insert_response(tutorial_id, content_id):
 def get_response(tutorial_id):
     return r.get_response(get_db(), tutorial_id, SECRET_KEY, blacklist)
 
+@app.route('/api/tutorial/<tutorial_id>/content/progress', methods=["GET"])
+def get_ordered_content(tutorial_id):
+    return r.get_ordered_content(get_db(), tutorial_id, SECRET_KEY, blacklist)
+
 #-------------------------------------------------------------------------------------#
 #------------------------------------ DATA ROUTES ------------------------------------#
 #-------------------------------------------------------------------------------------#

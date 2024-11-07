@@ -11,7 +11,7 @@ import SectionQuestionAnswer from "./contentbox/SectionQuestionAnswer";
 
 import { AdaptiveData, SectionsData, Tutorial } from "@/types";
 import SaveContent from "./contentbox/SaveContent";
-import { fetchContent, setOrderTitles } from "@/src/fetchHelpers";
+import { fetchContent, setOrderTitles } from "@/src/helpers/apiHelpers";
 
 /**
  * A tab panel for editing and creating tutorial sections
@@ -49,8 +49,6 @@ const CreateContentTabPanel = ({ tutorial }: { tutorial: Tutorial }) => {
     }
   }, [selected]);
 
-  useEffect(() => console.log(sectionsData), [sectionsData]);
-
   return (
     <Box
       sx={{
@@ -74,34 +72,35 @@ const CreateContentTabPanel = ({ tutorial }: { tutorial: Tutorial }) => {
             key={s}
           />
         ))}
-        {!hasOpened && <AddSidebarItem
-          tutorialId={tutorial._id}
-          titles={titles}
-          setSectionsData={setSectionsData}
-        />
-        }
+        {!hasOpened && (
+          <AddSidebarItem
+            tutorialId={tutorial._id}
+            titles={titles}
+            setSectionsData={setSectionsData}
+          />
+        )}
       </Sidebar>
       {selected && (
         <ContentBox
           tutorialId={tutorial._id}
           selected={selected}
-          role={hasOpened ? 'student' : 'educator'}
+          role={hasOpened ? "student" : "educator"}
           titles={titles}
           setSectionTitle={setSectionTitle}
           sectionsData={sectionsData}
           setSectionsData={setSectionsData}
         >
-          {hasOpened &&
+          {hasOpened && (
             <Typography
               sx={{
-                marginBottom: '1em',
-                color: 'red',
-                fontSize: '1.2em'
+                marginBottom: "1em",
+                color: "red",
+                fontSize: "1.2em",
               }}
             >
               This classroom has been opened, any changes will not be saved.
             </Typography>
-          }
+          )}
           <SectionQuestionAnswer
             sectionType={sectionType}
             setSectionType={setSectionType}
@@ -117,7 +116,7 @@ const CreateContentTabPanel = ({ tutorial }: { tutorial: Tutorial }) => {
             setAdaptiveData={setAdaptiveData}
             sectionsData={sectionsData}
           />
-          {!hasOpened &&
+          {!hasOpened && (
             <SaveContent
               tutorialId={tutorial._id}
               selected={selected}
@@ -127,7 +126,7 @@ const CreateContentTabPanel = ({ tutorial }: { tutorial: Tutorial }) => {
               adaptiveData={adaptiveData}
               setSectionsData={setSectionsData}
             />
-          }
+          )}
         </ContentBox>
       )}
     </Box>

@@ -16,7 +16,7 @@ import ClassroomAddModal from "@/src/components/classroompage/ClassroomAddModal"
 import { useAppContext } from "@/src/context";
 
 import { ClassroomSummary } from "@/types";
-import { fetchClassrooms } from "@/src/fetchHelpers";
+import { fetchClassrooms } from "@/src/helpers/apiHelpers";
 
 /**
  * A student dashboard that displays a student's classes.
@@ -28,10 +28,6 @@ const StudentDashboard = () => {
   useEffect(() => {
     fetchClassrooms(setClassrooms);
   }, [setClassrooms]);
-
-  useEffect(() => {
-    console.log("Updated classrooms:", classrooms);
-  }, [classrooms]);
 
   const [addOpen, setAddOpen] = useState(false);
 
@@ -65,6 +61,6 @@ const StudentDashboard = () => {
       </Accordion>
     </Box>
   );
-}
+};
 
 export default StudentDashboard;

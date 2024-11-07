@@ -11,8 +11,8 @@ import {
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 
 import { TutorialSummary } from "@/types";
-import { fetchNumSubmissions, fetchRole } from "@/src/fetchHelpers";
-import { formatDate, formatTime } from "@/src/dateHelpers";
+import { fetchNumSubmissions, fetchRole } from "@/src/helpers/apiHelpers";
+import { formatDate, formatTime } from "@/src/helpers/dateHelpers";
 import { usePathname, useRouter } from "next/navigation";
 import TutorialCardMenu from "./TutorialCardMenu";
 import dayjs from "dayjs";
@@ -29,11 +29,11 @@ const TutorialCard: React.FC<{
   const [menu, setMenu] = useState<null | HTMLElement>(null);
   const { role, setRole } = useAppContext();
   const [submissions, setSubmissions] = useState<number>();
-  const pathnameList = usePathname().split('/');
+  const pathnameList = usePathname().split("/");
 
   useEffect(() => {
     if (!role) fetchRole(setRole);
-    const classroomId = pathnameList[pathnameList.indexOf('classroom') + 1];
+    const classroomId = pathnameList[pathnameList.indexOf("classroom") + 1];
 
     fetchNumSubmissions(classroomId, tutorial.tutorial_id, setSubmissions);
   }, [role, setRole, tutorial.tutorial_id]);
@@ -49,18 +49,18 @@ const TutorialCard: React.FC<{
 
   const capitalise = (str: string) => {
     return String(str).charAt(0).toUpperCase() + String(str).slice(1);
-  }
+  };
 
   // format progress status
-  const formatProgress= (progressString: string) => {
+  const formatProgress = (progressString: string) => {
     // turns underscore to space
-    const str = progressString.split('_').join(' ');
+    const str = progressString.split("_").join(" ");
     // capitalise first letter
     return capitalise(str);
-  }
+  };
 
   // format tutorial status
-  const formatStatus= () => {
+  const formatStatus = () => {
     let statusString = capitalise(tutorial.status) + ", ";
     const release = dayjs(tutorial.release_date);
     const deadline = dayjs(tutorial.deadline);
@@ -75,13 +75,15 @@ const TutorialCard: React.FC<{
       if (deadline.isSame(dayjs(0))) {
         statusString += "no release date or deadline";
       } else if (release.isAfter(dayjs())) {
-        statusString += `releasing ${formatDate(release)} ${formatTime(release)}`;
+        statusString += `releasing ${formatDate(release)} ${formatTime(
+          release
+        )}`;
       } else {
         statusString += `due ${formatDate(deadline)} ${formatTime(deadline)}`;
       }
     }
     return statusString;
-  }
+  };
 
   // Routing
   const router = useRouter();
@@ -94,23 +96,35 @@ const TutorialCard: React.FC<{
           if (role === "educator") {
             router.push(`${pathname}/tutorial/${tutorial.tutorial_id}/create`);
           } else {
-            if (tutorial.status === "closed" || tutorial.progress_state === "complete") {
+            if (
+              tutorial.status === "closed" ||
+              tutorial.progress_state === "complete"
+            ) {
               // TODO: add push to review route
+            } else {
+              router.push(`${pathname}/tutorial/${tutorial.tutorial_id}`);
             }
-            router.push(`${pathname}/tutorial/${tutorial.tutorial_id}`);
           }
         }}
-        sx={{ marginLeft: 1, marginBottom: 1, width: "23vw", minWidth: 300, position: 'relative' }}
+        sx={{
+          marginLeft: 1,
+          marginBottom: 1,
+          width: "23vw",
+          minWidth: 300,
+          position: "relative",
+        }}
         className="card"
       >
-        { role === "student" &&
+        {role === "student" && (
           <ProgressStatusIcon progressStatus={tutorial.progress_state} />
-        }
+        )}
         <CardHeader
-          action={ role === 'educator' &&
-            <IconButton onClick={openMenu}>
-              <MoreVertIcon style={{ color: "white" }} />
-            </IconButton>
+          action={
+            role === "educator" && (
+              <IconButton onClick={openMenu}>
+                <MoreVertIcon style={{ color: "white" }} />
+              </IconButton>
+            )
           }
           sx={{
             backgroundColor: `${tutorial.colour}`,
@@ -124,10 +138,9 @@ const TutorialCard: React.FC<{
               {tutorial.title}
             </Typography>
             <Typography variant="subtitle2" component="div">
-              {role === 'educator'
+              {role === "educator"
                 ? `${submissions}/${totalStudents} completed`
-                : formatProgress(tutorial.progress_state)
-              }
+                : formatProgress(tutorial.progress_state)}
             </Typography>
             <Typography variant="subtitle2" component="div">
               {formatStatus()}

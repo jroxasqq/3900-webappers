@@ -2,7 +2,7 @@ import React from "react";
 import { Button } from "@mui/material";
 import NavigateNextIcon from "@mui/icons-material/NavigateNext";
 import { AdaptiveData, AnswerRequestType, Order } from "@/types";
-import { fetchNextSection } from "@/src/fetchHelpers";
+import { fetchNextSection } from "@/src/helpers/apiHelpers";
 import dayjs, { Dayjs } from "dayjs";
 
 interface NextSectionButtonProps {
@@ -57,7 +57,9 @@ const NextSectionButton: React.FC<NextSectionButtonProps> = ({
 
           // Set the appropriate re-attempt message.
           setReattemptMessage(
-            `Incorrect, ${adaptiveData.attempts - responseData.attempt} attempt(s) remaining`
+            `Incorrect, ${
+              adaptiveData.attempts - responseData.attempt
+            } attempt(s) remaining`
           );
         }
       }

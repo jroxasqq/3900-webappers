@@ -4,7 +4,7 @@ import { ClassroomSummary } from "@/types";
 import ClassroomEditModal from "./ClassroomEditModal";
 import ClassroomDeleteModal from "./ClassroomDeleteModal";
 import ClassroomArchiveModal from "./ClassroomArchiveModal";
-import { fetchRole, leaveClassroom } from "@/src/fetchHelpers";
+import { fetchRole, leaveClassroom } from "@/src/helpers/apiHelpers";
 import { useAppContext } from "@/src/context";
 
 /**
@@ -29,7 +29,7 @@ const ClassroomCardMenu: React.FC<{
   const handleLeave = () => {
     const userId = localStorage.getItem("userId") || "";
     leaveClassroom(classroom.classroom_id, userId, classrooms, setClassrooms);
-  }
+  };
 
   return (
     <Menu

@@ -7,10 +7,11 @@ import {
   fetchClassroom,
   fetchQuestionContent,
   fetchTutorial,
+  fetchTutorialProgress,
   saveProgress,
-} from "@/src/fetchHelpers";
+} from "@/src/helpers/apiHelpers";
 import { useRouter } from "next/navigation";
-import { Classroom, Order, Tutorial, TutorialContent } from "@/types";
+import { Classroom, ID, Order, Tutorial, TutorialContent } from "@/types";
 import { Box } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import StudentContentBox from "@/src/components/tutorialpage/contentbox/StudentContentBox";
@@ -31,7 +32,7 @@ const StudentTutorialPage = ({
   const [nextContentId, setNextContentId] = useState<string>("");
   const [startTime, setStartTime] = useState<Dayjs | null>(null);
   const [hasNoAttempts, setHasNoAttempts] = useState(false);
-  const isNonMobile = useMediaQuery('(min-width:800px)');
+  const isNonMobile = useMediaQuery("(min-width:800px)");
 
   // Fetch classroom
   useEffect(() => {
@@ -43,26 +44,29 @@ const StudentTutorialPage = ({
     fetchTutorial(params.tutorialid, setTutorial);
   }, [params.tutorialid]);
 
-  // Initialise section order
+  // Fetch progress for sidebar
   useEffect(() => {
-    const initializeOrderWithFirstQuestion = async () => {
+    const fetchOrderedContent = async () => {
       try {
-        if (tutorial?.order && tutorial.order.length > 0) {
-          const firstQuestionId = tutorial.order[0];
+        const prevResponses: ID[] = await fetchTutorialProgress(
+          params.tutorialid
+        );
 
-          const content = await fetchQuestionContent(
-            params.tutorialid,
-            firstQuestionId
-          );
-          setOrder([content]);
-        }
+        const initialOrder: TutorialContent[] = await Promise.all(
+          prevResponses.map(async (e) => {
+            const content = await fetchQuestionContent(params.tutorialid, e);
+            return content;
+          })
+        );
+
+        setOrder(initialOrder);
       } catch (error) {
-        console.error("Error initializing order with first question:", error);
+        console.log(error);
       }
     };
 
-    initializeOrderWithFirstQuestion();
-  }, [tutorial, params.tutorialid]);
+    fetchOrderedContent();
+  }, [tutorial]);
 
   /**
    * Fetch content id of next section and update order state
@@ -101,7 +105,7 @@ const StudentTutorialPage = ({
     }
   };
 
-  // Iniitalise start time when there is a new question.
+  // Initialise start time when there is a new question.
   useEffect(() => {
     setStartTime(dayjs());
   }, [order]);
@@ -152,13 +156,13 @@ const StudentTutorialPage = ({
         }}
       >
         <Box>
-          { isNonMobile &&
+          {isNonMobile && (
             <Sidebar>
               {order.map((question, index) => (
                 <MenuItem key={index}>{question.title}</MenuItem>
               ))}
             </Sidebar>
-          }
+          )}
           <Button
             variant="contained"
             sx={{ backgroundColor: "#8d5dd7", mt: "16px", width: "100%" }}
@@ -179,6 +183,6 @@ const StudentTutorialPage = ({
       </Box>
     </Box>
   );
-}
+};
 
 export default StudentTutorialPage;

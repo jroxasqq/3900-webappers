@@ -1,8 +1,8 @@
 import { SectionsData, UserStats } from "@/types";
 import { Box, IconButton, Paper, Typography } from "@mui/material";
-import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
+import ArrowBackIosIcon from "@mui/icons-material/ArrowBackIos";
 import { useEffect, useState } from "react";
-import { fetchContent } from "@/src/fetchHelpers";
+import { fetchContent } from "@/src/helpers/apiHelpers";
 
 const style = {
   width: "80vw",
@@ -16,10 +16,10 @@ const style = {
  * Displays a list of student's responses to a specific tutorial
  */
 const IndividualSubmission: React.FC<{
-    student: UserStats,
-    back: () => void,
-    tutorialId: string,
-  }> = ({ student, back, tutorialId }) => {
+  student: UserStats;
+  back: () => void;
+  tutorialId: string;
+}> = ({ student, back, tutorialId }) => {
   const [sectionsData, setSectionsData] = useState({} as SectionsData);
 
   // Retreive the tutorial questions
@@ -29,22 +29,24 @@ const IndividualSubmission: React.FC<{
   }, []);
 
   return (
-    <Box sx={{ display: "flex", flexDirection: 'column', alignItems: "center" }}>
-      <Paper sx={ style }>
-          <IconButton onClick={back}>
-            <ArrowBackIosIcon />
-          </IconButton>
+    <Box
+      sx={{ display: "flex", flexDirection: "column", alignItems: "center" }}
+    >
+      <Paper sx={style}>
+        <IconButton onClick={back}>
+          <ArrowBackIosIcon />
+        </IconButton>
         <Box>
           <Typography variant="h5">
-          {student.name} - {student.zid}
+            {student.name} - {student.zid}
           </Typography>
           <Typography variant="button">
-          {`Score: ${student.score} - Status: ${student.progress_status} - Time Taken: ${student.time}`}
+            {`Score: ${student.score} - Status: ${student.progress_status} - Time Taken: ${student.time}`}
           </Typography>
         </Box>
       </Paper>
     </Box>
-  )
-}
+  );
+};
 
 export default IndividualSubmission;
