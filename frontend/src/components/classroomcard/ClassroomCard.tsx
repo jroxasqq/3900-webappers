@@ -15,7 +15,7 @@ import { ClassroomSummary } from "@/types";
 import ClassroomCardMenu from "./ClassroomCardMenu";
 import ClassroomArchivedCardMenu from "./ClassroomArchivedCardMenu";
 import { useRouter } from "next/navigation";
-import { fetchRole } from "@/src/fetchHelpers";
+import { fetchRole } from "@/src/helpers/apiHelpers";
 import { useAppContext } from "@/src/context";
 
 /**
@@ -48,7 +48,7 @@ const ClassroomCard: React.FC<{
         onClick={() =>
           router.push(`${role}/classroom/${classroom.classroom_id}`)
         }
-        sx={{ marginLeft: 1, marginBottom: 1, width: "23vw" }}
+        sx={{ marginLeft: 1, marginBottom: 1, width: "23vw", minWidth: 300 }}
         className="card"
       >
         <CardHeader

@@ -2,36 +2,53 @@
 
 import Navbar from "@/src/components/navbar/Navbar";
 import Sidebar from "@/src/components/tutorialpage/Sidebar";
-import { Button, MenuItem, Typography } from "@mui/material";
+import { Button, MenuItem, Typography, useMediaQuery } from "@mui/material";
 import {
   fetchClassroom,
   fetchQuestionContent,
   fetchTutorial,
+  fetchTutorialProgress,
+  fetchTutorialStudentResponses,
   saveProgress,
-} from "@/src/fetchHelpers";
+} from "@/src/helpers/apiHelpers";
 import { useRouter } from "next/navigation";
-import { Classroom, Order, Tutorial, TutorialContent } from "@/types";
+import {
+  Classroom,
+  ID,
+  Order,
+  ResponseSummary,
+  StudentResponseSummary,
+  Tutorial,
+  TutorialContent,
+} from "@/types";
 import { Box } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import StudentContentBox from "@/src/components/tutorialpage/contentbox/StudentContentBox";
 import dayjs, { Dayjs } from "dayjs";
+import CompletionModal from "@/src/components/tutorialpage/CompletionModal";
 
 /**
  * Student Tutorial Completion Page
- * - Page where students progress and answer tutorials
  */
-export default function Page({
+const StudentTutorialPage = ({
   params,
 }: {
-  params: { classroomid: string; tutorialid: string };
-}) {
+  params: { classroomid: ID; tutorialid: ID };
+}) => {
   const router = useRouter();
   const [tutorial, setTutorial] = useState<Tutorial | null>(null);
   const [classroom, setClassroom] = useState<Classroom | null>(null);
   const [order, setOrder] = useState<TutorialContent[]>([]);
-  const [nextContentId, setNextContentId] = useState<string>("");
+  const [nextContentId, setNextContentId] = useState<ID>("");
   const [startTime, setStartTime] = useState<Dayjs | null>(null);
   const [hasNoAttempts, setHasNoAttempts] = useState(false);
+  const [response, setResponse] = useState<ResponseSummary>();
+  const isNonMobile = useMediaQuery("(min-width:800px)");
+
+  // Completion Modal States
+  const [open, setOpen] = useState<boolean>(false);
+  const handleOpen = () => setOpen(true);
+  const handleClose = () => setOpen(false);
 
   // Fetch classroom
   useEffect(() => {
@@ -43,26 +60,29 @@ export default function Page({
     fetchTutorial(params.tutorialid, setTutorial);
   }, [params.tutorialid]);
 
-  // Initialise section order
+  // Fetch progress for sidebar
   useEffect(() => {
-    const initializeOrderWithFirstQuestion = async () => {
+    const fetchOrderedContent = async () => {
       try {
-        if (tutorial?.order && tutorial.order.length > 0) {
-          const firstQuestionId = tutorial.order[0];
+        const prevResponses: ID[] = await fetchTutorialProgress(
+          params.tutorialid
+        );
 
-          const content = await fetchQuestionContent(
-            params.tutorialid,
-            firstQuestionId
-          );
-          setOrder([content]);
-        }
+        const initialOrder: TutorialContent[] = await Promise.all(
+          prevResponses.map(async (e) => {
+            const content = await fetchQuestionContent(params.tutorialid, e);
+            return content;
+          })
+        );
+
+        setOrder(initialOrder);
       } catch (error) {
-        console.error("Error initializing order with first question:", error);
+        console.log(error);
       }
     };
 
-    initializeOrderWithFirstQuestion();
-  }, [tutorial, params.tutorialid]);
+    fetchOrderedContent();
+  }, [tutorial]);
 
   /**
    * Fetch content id of next section and update order state
@@ -77,7 +97,30 @@ export default function Page({
           order[order.length - 1]._id,
           "complete"
         );
-        router.push(`/student/classroom/${params.classroomid}/`);
+        const res: StudentResponseSummary[] =
+          await fetchTutorialStudentResponses(params.tutorialid);
+
+        const questionAmount: number = res.length;
+        let correct: number = 0;
+        let totalTime: number = 0;
+
+        res.forEach((q) => {
+          if (q.is_correct) {
+            correct += 1;
+          }
+          totalTime += q.time_taken;
+        });
+        if (tutorial !== null) {
+          const resSummary: ResponseSummary = {
+            questionAmount: questionAmount,
+            correct: correct,
+            timeTaken: totalTime,
+            title: tutorial.title,
+          };
+          console.log(resSummary);
+          setResponse(resSummary);
+        }
+        handleOpen();
         return;
       }
       const nextContent = await fetchQuestionContent(
@@ -101,7 +144,7 @@ export default function Page({
     }
   };
 
-  // Iniitalise start time when there is a new question.
+  // Initialise start time when there is a new question.
   useEffect(() => {
     setStartTime(dayjs());
   }, [order]);
@@ -136,6 +179,14 @@ export default function Page({
         minHeight: "100vh",
       }}
     >
+      {response !== undefined && open && (
+        <CompletionModal
+          open={open}
+          onClose={handleClose}
+          response={response}
+          classroomid={params.classroomid}
+        />
+      )}
       <Box sx={{ backgroundColor: "white" }}>
         <Navbar
           openPlusModal={() => {}}
@@ -146,17 +197,19 @@ export default function Page({
       <Box
         sx={{
           display: "flex",
-          flexDirection: "row",
+          flexDirection: isNonMobile ? "row" : "column",
           gap: "3em",
           padding: "3em 1.5em",
         }}
       >
         <Box>
-          <Sidebar>
-            {order.map((question, index) => (
-              <MenuItem key={index}>{question.title}</MenuItem>
-            ))}
-          </Sidebar>
+          {isNonMobile && (
+            <Sidebar>
+              {order.map((question, index) => (
+                <MenuItem key={index}>{question.title}</MenuItem>
+              ))}
+            </Sidebar>
+          )}
           <Button
             variant="contained"
             sx={{ backgroundColor: "#8d5dd7", mt: "16px", width: "100%" }}
@@ -177,4 +230,6 @@ export default function Page({
       </Box>
     </Box>
   );
-}
+};
+
+export default StudentTutorialPage;

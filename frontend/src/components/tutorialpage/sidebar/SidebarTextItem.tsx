@@ -1,23 +1,23 @@
-import { useState } from 'react';
+import { useState } from "react";
 import { Box, IconButton, MenuItem, Typography } from "@mui/material";
 import { Close } from "@mui/icons-material";
-import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
+import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
+import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 
-import { sectionData, SectionsData } from '@/types';
-import ContentDeleteModal from './ContentDeleteModal';
-import { editTutorial } from '@/src/fetchHelpers';
+import { sectionData, SectionsData } from "@/types";
+import ContentDeleteModal from "./ContentDeleteModal";
+import { editTutorial } from "@/src/helpers/apiHelpers";
 
 type SidebarTextItemProps = {
-  tutorialId?: string,
-  sectionId: string,
-  section: sectionData,
-  selected: string,
-  setSelected: (_: string) => void,
-  sectionsData?: SectionsData,
-  setSectionsData?: (_: SectionsData) => void
-  role?: string
-}
+  tutorialId?: string;
+  sectionId: string;
+  section: sectionData;
+  selected: string;
+  setSelected: (_: string) => void;
+  sectionsData?: SectionsData;
+  setSectionsData?: (_: SectionsData) => void;
+  role?: string;
+};
 
 /**
  * A button for adding a section to a tutorial
@@ -30,7 +30,7 @@ const SidebarTextItem: React.FC<SidebarTextItemProps> = ({
   setSelected,
   sectionsData,
   setSectionsData,
-  role = 'student'
+  role = "student",
 }) => {
   const [openDelete, setOpenDelete] = useState(false);
 
@@ -38,19 +38,19 @@ const SidebarTextItem: React.FC<SidebarTextItemProps> = ({
   const reorder = (order: string[]) => {
     const newSectionsData: SectionsData = {};
     if (!sectionsData || !setSectionsData || !tutorialId) return;
-    for(const id of order) {
-        if(sectionsData.hasOwnProperty(id)) {
-          newSectionsData[id] = sectionsData[id];
-        }
+    for (const id of order) {
+      if (sectionsData.hasOwnProperty(id)) {
+        newSectionsData[id] = sectionsData[id];
+      }
     }
     setSectionsData(newSectionsData);
     const body = {
-      order
-    }
+      order,
+    };
     editTutorial(tutorialId, body);
-  }
+  };
 
-  const moveUp = (e: { stopPropagation: () => void; }) => {
+  const moveUp = (e: { stopPropagation: () => void }) => {
     e.stopPropagation();
     if (!sectionsData || !setSectionsData) return;
 
@@ -67,9 +67,9 @@ const SidebarTextItem: React.FC<SidebarTextItemProps> = ({
 
     // perform reorder using new order
     reorder(order);
-  }
+  };
 
-  const moveDown = (e: { stopPropagation: () => void; }) => {
+  const moveDown = (e: { stopPropagation: () => void }) => {
     e.stopPropagation();
     if (!sectionsData || !setSectionsData) return;
 
@@ -78,7 +78,7 @@ const SidebarTextItem: React.FC<SidebarTextItemProps> = ({
     const currPos = order.indexOf(sectionId);
 
     // return if last element
-    if (currPos === (order.length - 1)) return;
+    if (currPos === order.length - 1) return;
 
     // swap section and section after it
     order[currPos] = order[currPos + 1];
@@ -86,37 +86,43 @@ const SidebarTextItem: React.FC<SidebarTextItemProps> = ({
 
     // perform reorder using new order
     reorder(order);
-  }
+  };
 
   return (
     <>
       <MenuItem
         sx={{
-          backgroundColor: (selected === sectionId) ? 'lightgray' : 'white',
-          padding: '0.8em 0 0.8em 1.5em',
-          justifyContent: 'space-between'
+          backgroundColor: selected === sectionId ? "lightgray" : "white",
+          padding: "0.8em 0 0.8em 1.5em",
+          justifyContent: "space-between",
         }}
         onClick={() => setSelected(sectionId)}
       >
         <Typography noWrap>{section.sectionTitle}</Typography>
-        {(role === 'educator' && sectionsData && Object.keys(sectionsData).length > 1)
-          ?
-          <Box sx={{ display: 'flex', justifyContent: 'end', }}>
-            { Object.keys(sectionsData)[0] != sectionId &&
+        {role === "educator" &&
+        sectionsData &&
+        Object.keys(sectionsData).length > 1 ? (
+          <Box sx={{ display: "flex", justifyContent: "end" }}>
+            {Object.keys(sectionsData)[0] != sectionId && (
               <IconButton onClick={moveUp}>
                 <KeyboardArrowUpIcon />
               </IconButton>
-            }
-            { Object.keys(sectionsData).at(-1) != sectionId &&
+            )}
+            {Object.keys(sectionsData).at(-1) != sectionId && (
               <IconButton onClick={moveDown}>
                 <KeyboardArrowDownIcon />
               </IconButton>
-            }
+            )}
             <IconButton>
-              <Close onClick={(e) => { e.stopPropagation(); setOpenDelete(true) }}/>
+              <Close
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setOpenDelete(true);
+                }}
+              />
             </IconButton>
-            { openDelete &&
-              <ContentDeleteModal 
+            {openDelete && (
+              <ContentDeleteModal
                 tutorialId={tutorialId}
                 sectionId={sectionId}
                 section={section}
@@ -124,15 +130,17 @@ const SidebarTextItem: React.FC<SidebarTextItemProps> = ({
                 setSectionsData={setSectionsData}
                 setSelected={setSelected}
                 open={openDelete}
-                closeModal={() => setOpenDelete(false)} />
-            }
+                closeModal={() => setOpenDelete(false)}
+              />
+            )}
           </Box>
-          : <></>
-        }
-      </MenuItem >
+        ) : (
+          <></>
+        )}
+      </MenuItem>
       <hr />
     </>
-  )
-}
+  );
+};
 
 export default SidebarTextItem;

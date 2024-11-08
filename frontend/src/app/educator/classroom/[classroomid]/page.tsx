@@ -6,14 +6,21 @@ import TutorialsTabPanel from "@/src/components/classroompage/TutorialsTabPanel"
 import MembersTabPanel from "@/src/components/classroompage/MembersTabPanel";
 import { Classroom } from "@/types";
 import Navbar from "@/src/components/navbar/Navbar";
-import { fetchClassroom } from "@/src/fetchHelpers";
+import { fetchClassroom } from "@/src/helpers/apiHelpers";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import dayjs from "dayjs";
 
 import config from "@/src/config.json";
 
-export default function Page({ params }: { params: { classroomid: string } }) {
+/**
+ * A page for an educator to view a specific classroom's tutorials and members.
+ */
+const EducatorClassroomPage = ({
+  params,
+}: {
+  params: { classroomid: string };
+}) => {
   const router = useRouter();
 
   const [classroom, setClassroom] = useState<Classroom>({
@@ -40,26 +47,32 @@ export default function Page({ params }: { params: { classroomid: string } }) {
   };
 
   const handleInitialiseTutorial = async () => {
-    const token = localStorage.getItem('token');
+    const token = localStorage.getItem("token");
     const auth = { headers: { Authorization: `Bearer ${token}` } };
 
     const tutorialBody = {
-      title: 'Untitled Tutorial',
-      description: 'This is a default tutorial',
+      title: "Untitled Tutorial",
+      description: "This is a default tutorial",
       deadline: dayjs(0),
       release_date: dayjs(0),
-      status: 'closed',
-      visibility: 'only me',
-      colour: '#6b39ab',
+      status: "closed",
+      visibility: "only me",
+      colour: "#6b39ab",
       has_opened: dayjs(0),
     };
 
     try {
       // Create an empty tutorial in the backend.
-      type resType = { data: { tutorial_id: string, message: string } };
-      const res: resType = await axios.post(`${config.BASE_URL}/api/classrooms/${params.classroomid}/tutorials`, tutorialBody, auth);
+      type resType = { data: { tutorial_id: string; message: string } };
+      const res: resType = await axios.post(
+        `${config.BASE_URL}/api/classrooms/${params.classroomid}/tutorials`,
+        tutorialBody,
+        auth
+      );
 
-      router.push(`./${params.classroomid}/tutorial/${res.data.tutorial_id}/create`);
+      router.push(
+        `./${params.classroomid}/tutorial/${res.data.tutorial_id}/create`
+      );
     } catch (error) {
       console.log(error);
     }
@@ -89,4 +102,6 @@ export default function Page({ params }: { params: { classroomid: string } }) {
       )}
     </Box>
   );
-}
+};
+
+export default EducatorClassroomPage;

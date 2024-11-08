@@ -57,6 +57,7 @@ const AdaptiveTypeNone: React.FC<AdaptiveTypeNoneProps> = ({
   return (
     <Select
       sx={{ width: '35%' }}
+      id='pathway-type-select'
       value={getValue()}
       onChange={handleChange}
     >

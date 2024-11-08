@@ -1,8 +1,14 @@
 import { Dayjs } from "dayjs";
 import { Map } from "react-img-mapper";
 
+export type ID = string;
+
+export type Question = "multiple choice" | "drag and drop" | "hotspot";
+
+export type Order = Question | "content" | "End";
+
 export type ClassroomSummary = {
-  classroom_id: string;
+  classroom_id: ID;
   code: string;
   name: string;
   term: string;
@@ -11,7 +17,7 @@ export type ClassroomSummary = {
 };
 
 export type Classroom = {
-  _id: string;
+  _id: ID;
   educators: string[];
   course_code: string;
   name: string;
@@ -24,12 +30,8 @@ export type Classroom = {
   archived: boolean;
 };
 
-export type Question = "multiple choice" | "drag and drop" | "hotspot";
-
-export type Order = Question | "content" | "End";
-
 export type TutorialSummary = {
-  tutorial_id: string;
+  tutorial_id: ID;
   title: string;
   status: string;
   submissions: number[];
@@ -54,7 +56,7 @@ export type TutorialRequest = {
 };
 
 export type Tutorial = {
-  _id: string;
+  _id: ID;
   title: string;
   description: string;
   deadline: Dayjs;
@@ -63,23 +65,24 @@ export type Tutorial = {
   colour: string;
   visibility: string;
   creator_id: string;
-  classroom_id: string;
-  order: Order[];
+  classroom_id: ID;
+  order: string[];
   has_opened: Dayjs;
+  current_content: string;
 };
 
 export type User = {
+  _id: ID;
   email: string;
   name: string;
   role: string;
   z_id: string;
-  _id: string;
 };
 
 export type UserStats = {
   name: string;
   zid: string;
-  id: string;
+  id: ID;
   progress_status: string;
   score: string;
   time: string;
@@ -161,8 +164,8 @@ export type sectionData = {
 };
 
 export type TutorialContent = {
-  _id: string;
-  tutorial_id: string;
+  _id: ID;
+  tutorial_id: ID;
   type: string;
   title: string;
   question?: string; // question sections
@@ -187,8 +190,8 @@ export type Content = {
 };
 
 export type MCQ = {
-  _id: string;
-  tutorial_id: string;
+  _id: ID;
+  tutorial_id: ID;
   type: string;
   title: string;
   question: string;
@@ -198,7 +201,7 @@ export type MCQ = {
 };
 
 export type Hotspot = {
-  _id: string;
+  _id: ID;
   tutorial_id: string;
   type: string;
   title: string;
@@ -213,6 +216,20 @@ export type AnswerRequestType = ContentRequest | MCQRequest | HotspotRequest;
 
 export type ContentRequest = {
   time_taken?: number;
+};
+
+export type StudentResponseSummary = {
+  content_id: ID;
+  is_correct: boolean;
+  time_taken: number;
+  title: string;
+};
+
+export type ResponseSummary = {
+  questionAmount: number;
+  correct: number;
+  timeTaken: number;
+  title: string;
 };
 
 export type MCQRequest = {

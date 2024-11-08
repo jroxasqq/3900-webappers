@@ -1,21 +1,30 @@
 import { Tutorial, TutorialRequest } from "@/types";
-import { Box, Button, FormControlLabel, FormLabel, Paper, Radio, RadioGroup, Typography } from "@mui/material";
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
-import dayjs, { Dayjs } from 'dayjs';
+import {
+  Box,
+  Button,
+  FormControlLabel,
+  FormLabel,
+  Paper,
+  Radio,
+  RadioGroup,
+  Typography,
+} from "@mui/material";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { DateTimePicker } from "@mui/x-date-pickers/DateTimePicker";
+import dayjs, { Dayjs } from "dayjs";
 import { SetStateAction, useEffect, useState } from "react";
 import { MuiColorInput } from "mui-color-input";
 import RegexTextField from "../forms/RegexTextField";
 import OpenConfirmModal from "./OpenConfirmModal";
-import { editTutorial } from "@/src/fetchHelpers";
+import { editTutorial } from "@/src/helpers/apiHelpers";
 
 /**
  * A tab panel that displays a tutorial's settings form
  */
 const SettingsTabPanel: React.FC<{
-  tutorial: Tutorial,
-  setTutorial: (_: Tutorial) => void,
+  tutorial: Tutorial;
+  setTutorial: (_: Tutorial) => void;
 }> = ({ tutorial, setTutorial }) => {
   const tutorialId = tutorial._id;
 
@@ -27,9 +36,13 @@ const SettingsTabPanel: React.FC<{
   const [title, setTitle] = useState(tutorial.title);
   const [colour, setColour] = useState(tutorial.colour);
   const [status, setStatus] = useState(tutorial.status);
-  const [release, setRelease] = useState<null|Dayjs>(!releaseDayjs.isSame(dayjs(0)) ? releaseDayjs : null);
-  const [deadline, setDeadline] = useState<null|Dayjs>(!deadlineDayjs.isSame(dayjs(0)) ? deadlineDayjs: null);
-  const [hasOpened, setHasOpened] = useState(hasOpenedDayjs)
+  const [release, setRelease] = useState<null | Dayjs>(
+    !releaseDayjs.isSame(dayjs(0)) ? releaseDayjs : null
+  );
+  const [deadline, setDeadline] = useState<null | Dayjs>(
+    !deadlineDayjs.isSame(dayjs(0)) ? deadlineDayjs : null
+  );
+  const [hasOpened, setHasOpened] = useState(hasOpenedDayjs);
 
   // error states for input
   const [titleError, setTitleError] = useState(false);
@@ -38,11 +51,10 @@ const SettingsTabPanel: React.FC<{
   // open confirmation modal controls
   const [confirmOpen, setConfirmOpen] = useState(false);
 
-
   // check valid dates when release and deadline change
   useEffect(() => {
     checkDatesError();
-  }, [release, deadline])
+  }, [release, deadline]);
 
   const checkDatesError = () => {
     if (status === "schedule" && (release === null || deadline === null)) {
@@ -52,7 +64,7 @@ const SettingsTabPanel: React.FC<{
       setDatesError(false);
       return false;
     }
-  }
+  };
 
   // confirm valid changes and ask for confirmation when trying to open
   const confirmChanges = () => {
@@ -60,16 +72,16 @@ const SettingsTabPanel: React.FC<{
       setRelease(null);
       setDeadline(null);
     }
-    
+
     if (status === "open") {
       // has_opened
       setConfirmOpen(true);
-    } else if (hasOpened.isSame(dayjs(0))){
+    } else if (hasOpened.isSame(dayjs(0))) {
       saveChanges(dayjs(0));
     } else {
       saveChanges(null);
     }
-  }
+  };
 
   // API call to save changes
   const saveChanges = (has_opened: Dayjs | null) => {
@@ -79,25 +91,24 @@ const SettingsTabPanel: React.FC<{
       release_date: release ?? dayjs(0),
       status,
       colour,
-    }
+    };
     if (has_opened) {
       body.has_opened = has_opened;
       setHasOpened(has_opened);
     }
     editTutorial(tutorialId, body);
     setTutorial({ ...tutorial, ...body } as Tutorial);
-  }
-
+  };
 
   return (
     <Box sx={{ display: "flex", justifyContent: "center" }}>
-      { confirmOpen &&
-        <OpenConfirmModal 
+      {confirmOpen && (
+        <OpenConfirmModal
           open={confirmOpen}
           closeModal={() => setConfirmOpen(false)}
           saveChanges={saveChanges}
         />
-      }
+      )}
       <Paper
         sx={{
           width: "45vw",
@@ -116,12 +127,21 @@ const SettingsTabPanel: React.FC<{
           }}
         >
           <Typography variant="h5">Tutorial Settings</Typography>
-          <Box sx={{
-            display: "flex",
-            flexDirection: "column",
-            gap: 3,
-          }}>
-            <Box sx={{ display: "flex", flexDirection: "column", maxWidth: 300, gap: 1 }}>
+          <Box
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              gap: 3,
+            }}
+          >
+            <Box
+              sx={{
+                display: "flex",
+                flexDirection: "column",
+                maxWidth: 300,
+                gap: 1,
+              }}
+            >
               <FormLabel>Tutorial Title</FormLabel>
               <RegexTextField
                 label=""
@@ -136,56 +156,83 @@ const SettingsTabPanel: React.FC<{
             </Box>
             <Box>
               <FormLabel>Status </FormLabel>
-              {!hasOpened.isSame(dayjs(0)) &&
-                <Typography variant="caption" >
-                  (tutorial has been previously released and is visible to everyone)
+              {!hasOpened.isSame(dayjs(0)) && (
+                <Typography variant="caption">
+                  (tutorial has been previously released and is visible to
+                  everyone)
                 </Typography>
-              }
+              )}
               <RadioGroup
                 name="radio-buttons-group"
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
               >
-                <FormControlLabel value="open" control={<Radio />} label="Open" />
-                <FormControlLabel value="closed" control={<Radio />} label="Closed" />
-                <FormControlLabel value="schedule" control={<Radio />} label="Schedule deadline and release" />
-                { status == "schedule" &&
+                <FormControlLabel
+                  value="open"
+                  control={<Radio />}
+                  label="Open"
+                />
+                <FormControlLabel
+                  value="closed"
+                  control={<Radio />}
+                  label="Closed"
+                />
+                <FormControlLabel
+                  value="schedule"
+                  control={<Radio />}
+                  label="Schedule deadline and release"
+                />
+                {status == "schedule" && (
                   <Box>
-                    <Box sx={{ display: 'flex', gap: 2, paddingTop: 1 }}>
+                    <Box sx={{ display: "flex", gap: 2, paddingTop: 1 }}>
                       <LocalizationProvider dateAdapter={AdapterDayjs}>
                         <DateTimePicker
-                          label='Release'
+                          label="Release"
                           minDateTime={dayjs()}
-                          onChange={(date: SetStateAction<dayjs.Dayjs | null>) => setRelease(date)}
+                          onChange={(
+                            date: SetStateAction<dayjs.Dayjs | null>
+                          ) => setRelease(date)}
                           value={release}
-                          
                         />
                         <DateTimePicker
-                          label='Deadline'
+                          label="Deadline"
                           minDateTime={release ? dayjs(release) : dayjs()}
-                          onChange={(date: SetStateAction<dayjs.Dayjs | null>) => setDeadline(date)}
+                          onChange={(
+                            date: SetStateAction<dayjs.Dayjs | null>
+                          ) => setDeadline(date)}
                           value={deadline}
                         />
                       </LocalizationProvider>
                     </Box>
-                    {datesError &&
-                        <Typography variant="caption" color="error">
-                          Enter release and schedule dates.
-                        </Typography>
-                      }
+                    {datesError && (
+                      <Typography variant="caption" color="error">
+                        Enter release and schedule dates.
+                      </Typography>
+                    )}
                   </Box>
-                }
+                )}
               </RadioGroup>
-            </Box>
-            <Box sx={{ display: "flex", flexDirection: "column", maxWidth: 300, gap: 1 }}>
-              <FormLabel>Card Colour</FormLabel>
-              <MuiColorInput format="hex" value={colour} onChange={(hex) => setColour(hex)} />
             </Box>
             <Box
               sx={{
-                display: 'flex',
-                alignSelf: 'end',
-                gap: 2
+                display: "flex",
+                flexDirection: "column",
+                maxWidth: 300,
+                gap: 1,
+              }}
+            >
+              <FormLabel>Card Colour</FormLabel>
+              <MuiColorInput
+                format="hex"
+                value={colour}
+                onChange={(hex) => setColour(hex)}
+              />
+            </Box>
+            <Box
+              sx={{
+                display: "flex",
+                alignSelf: "end",
+                gap: 2,
               }}
             >
               <Button variant="outlined">Cancel</Button>

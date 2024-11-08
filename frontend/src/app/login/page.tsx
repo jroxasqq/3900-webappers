@@ -12,11 +12,16 @@ import Logo from '@/src/components/forms/Logo';
 import EmailInput from '@/src/components/forms/EmailInput';
 import PasswordInput from '@/src/components/forms/PasswordInput';
 import FormButton from '@/src/components/forms/FormButton';
+import { useAppContext } from '@/src/context';
 
+/**
+ * A login page for all users.
+ */
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
+  const { setRole } = useAppContext();
 
   const router = useRouter();
 
@@ -39,6 +44,7 @@ const Login = () => {
       localStorage.setItem('userId', res.data.user_id);
 
       // Redirect to different pages based on type of user logged in.
+      setRole(res.data.role);
       router.push(`/${res.data.role}`);
     } catch (error) {
       if (error instanceof AxiosError)

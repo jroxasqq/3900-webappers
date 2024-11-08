@@ -1,6 +1,6 @@
 import pytest
 from server import SECRET_KEY
-from helpers import create_token 
+from functions.helpers import create_token 
 
 register_data = {
     "name": "John Doe",

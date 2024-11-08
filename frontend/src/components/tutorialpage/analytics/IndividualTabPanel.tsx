@@ -1,11 +1,11 @@
 import { Box, Paper } from "@mui/material";
-import { DataGrid, GridColDef, GridRowId, GridToolbar } from '@mui/x-data-grid';
+import { DataGrid, GridColDef, GridRowId, GridToolbar } from "@mui/x-data-grid";
 import { useEffect, useState } from "react";
 import IndividualSubmission from "./IndividualSubmission";
 import { UserStats } from "@/types";
 import axios from "axios";
 import config from "@/src/config.json";
-import { formatMinutesSeconds } from "@/src/dateHelpers";
+import { formatMinutesSeconds } from "@/src/helpers/dateHelpers";
 import { usePathname } from "next/navigation";
 
 const style = {
@@ -21,25 +21,33 @@ const style = {
  * A tab panel for displaying tutorial analytics for individual students
  */
 const IndividualTabPanel: React.FC<{
-  tutorialId: string,
+  tutorialId: string;
 }> = ({ tutorialId }) => {
   const [selectedId, setSelectedId] = useState<GridRowId>("");
   const [rows, setRows] = useState<UserStats[]>([]);
-  const pathnameList = usePathname().split('/');
+  const [loading, setLoading] = useState(true);
+  const pathnameList = usePathname().split("/");
 
+  // const { data, loading } = useDemoData({
+  //   dataSet: 'Commodity',
+  //   rowLength: 4,
+  //   maxColumns: 6,
+  // });
+
+  // console.log(data);
   const formatString = (str: string) => {
-    str = str.split('_').join(' ');
+    str = str.split("_").join(" ");
     return String(str).charAt(0).toUpperCase() + String(str).slice(1);
-  }
-  
+  };
+
   useEffect(() => {
     const fetchData = async () => {
       try {
         const token = localStorage.getItem("token");
-        const classroomId = pathnameList[pathnameList.indexOf('classroom') + 1];
-    
+        const classroomId = pathnameList[pathnameList.indexOf("classroom") + 1];
+
         const res = await axios.get(
-          `${config.BASE_URL}/api/classroom/${classroomId}/tutorial/${tutorialId}/data?view=individual`, 
+          `${config.BASE_URL}/api/classroom/${classroomId}/tutorial/${tutorialId}/data?view=individual`,
           {
             headers: { Authorization: `Bearer ${token}` },
           }
@@ -52,56 +60,59 @@ const IndividualTabPanel: React.FC<{
             zid: student.z_id,
             progress_status: formatString(student.state),
             score: `${student.score}%`,
-            time: formatMinutesSeconds(student.total_time_taken)
+            time: formatMinutesSeconds(student.total_time_taken),
           };
 
           setRows([...rows, newRow]);
+          setLoading(false);
         }
       } catch (error) {
         console.log(error);
       }
-    }
+    };
     fetchData();
   }, []);
 
   const columns: GridColDef[] = [
-    { field: 'id', headerName: 'id' },
-    { field: 'name', headerName: 'Name', flex: 1 },
-    { field: 'zid', headerName: 'zID', flex: 0.8 },
-    { field: 'progress_status', headerName: 'Status', flex: 0.6  },
-    { field: 'score', headerName: 'Score', flex: 0.5 },
-    { field: 'time', headerName: 'Time', flex: 0.5  },
+    { field: "id", headerName: "id" },
+    { field: "name", headerName: "Name", flex: 1 },
+    { field: "zid", headerName: "zID", flex: 0.8 },
+    { field: "progress_status", headerName: "Status", flex: 0.6 },
+    { field: "score", headerName: "Score", flex: 0.5 },
+    { field: "time", headerName: "Time", flex: 0.5 },
   ];
 
   const paginationModel = { page: 0, pageSize: 10 };
 
   return (
-    <Box sx={{ display: "flex", flexDirection: 'column', alignItems: "center" }}>
-        { selectedId ?
-          <IndividualSubmission
-            student={rows.find(s => s.id === selectedId) as UserStats}
-            back={() => setSelectedId("")}
-            tutorialId={tutorialId}
+    <Box
+      sx={{ display: "flex", flexDirection: "column", alignItems: "center" }}
+    >
+      {selectedId ? (
+        <IndividualSubmission
+          student={rows.find((s) => s.id === selectedId) as UserStats}
+          back={() => setSelectedId("")}
+          tutorialId={tutorialId}
+        />
+      ) : (
+        <Paper sx={style}>
+          <DataGrid
+            slots={{ toolbar: GridToolbar }}
+            rows={rows}
+            loading={loading}
+            columns={columns}
+            initialState={{ pagination: { paginationModel } }}
+            pageSizeOptions={[5, 10, 15, 20]}
+            sx={{ border: 0 }}
+            onRowClick={(e) => setSelectedId(e.id)}
+            columnVisibilityModel={{
+              id: false,
+            }}
           />
-          :
-          <Paper sx={style}>
-            <DataGrid
-              slots={{ toolbar: GridToolbar }}
-              rows={rows}
-              columns={columns}
-              initialState={{ pagination: { paginationModel } }}
-              pageSizeOptions={[5, 10, 15, 20]}
-              sx={{ border: 0 }}
-              onRowSelectionModelChange={(selected) => setSelectedId(selected[0] ?? "")}
-              rowSelectionModel={[selectedId]}
-              columnVisibilityModel={{
-                id: false,
-              }}
-            />
-          </Paper>
-        }
+        </Paper>
+      )}
     </Box>
-  )
-}
+  );
+};
 
 export default IndividualTabPanel;

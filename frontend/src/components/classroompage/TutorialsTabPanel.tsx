@@ -2,7 +2,7 @@ import { Classroom, TutorialSummary } from "@/types";
 import { Box } from "@mui/material";
 import TutorialCard from "../tutorialcard/TutorialCard";
 import { useEffect, useState } from "react";
-import { fetchTutorials } from "@/src/fetchHelpers";
+import { fetchTutorials } from "@/src/helpers/apiHelpers";
 
 /**
  * A tab panel that displays a classroom's tutorials
@@ -13,8 +13,7 @@ const TutorialsTabPanel: React.FC<{
   const [tutorials, setTutorials] = useState<TutorialSummary[]>([]);
 
   useEffect(() => {
-    if (classroom._id)
-      fetchTutorials(classroom._id, setTutorials);
+    if (classroom._id) fetchTutorials(classroom._id, setTutorials);
   }, [classroom._id]);
 
   return (
