@@ -2,7 +2,7 @@ import { SectionsData, UserStats } from "@/types";
 import { Box, IconButton, Paper, Typography } from "@mui/material";
 import ArrowBackIosIcon from "@mui/icons-material/ArrowBackIos";
 import { useEffect, useState } from "react";
-import { fetchContent } from "@/src/helpers/apiHelpers";
+import { fetchFormattedContent } from "@/src/helpers/apiHelpers";
 
 const style = {
   width: "80vw",
@@ -24,14 +24,12 @@ const IndividualSubmission: React.FC<{
 
   // Retreive the tutorial questions
   useEffect(() => {
-    fetchContent(tutorialId, setSectionsData);
+    fetchFormattedContent(tutorialId, setSectionsData);
     // TODO: display answers using student review components
   }, []);
 
   return (
-    <Box
-      sx={{ display: "flex", flexDirection: "column", alignItems: "center" }}
-    >
+    <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
       <Paper sx={style}>
         <IconButton onClick={back}>
           <ArrowBackIosIcon />

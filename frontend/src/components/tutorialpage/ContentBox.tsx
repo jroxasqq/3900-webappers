@@ -4,7 +4,7 @@ import { Box, Input, Typography } from "@mui/material";
 import { SectionsData } from "@/types";
 import config from "@/src/config.json";
 import axios from "axios";
-import { fetchContent } from "@/src/helpers/apiHelpers";
+import { fetchFormattedContent } from "@/src/helpers/apiHelpers";
 
 type ContentBoxProps = {
   children: ReactNode | Iterable<ReactNode>;
@@ -28,9 +28,7 @@ const ContentBox: React.FC<ContentBoxProps> = (props) => {
   };
 
   const updateTitle = async () => {
-    const titleInput = document.getElementById(
-      "content-box-title"
-    ) as HTMLInputElement;
+    const titleInput = document.getElementById("content-box-title") as HTMLInputElement;
     const isDuplicateTitle =
       props.titles &&
       props.titles.includes(titleInput.value.trim()) &&
@@ -51,7 +49,7 @@ const ContentBox: React.FC<ContentBoxProps> = (props) => {
 
       // Fetching contenting will re-render the sidebar.
       if (props.tutorialId && props.setSectionsData)
-        fetchContent(props.tutorialId, props.setSectionsData);
+        fetchFormattedContent(props.tutorialId, props.setSectionsData);
 
       if (props.setSectionTitle) props.setSectionTitle(titleInput.value);
     } else {
@@ -66,9 +64,7 @@ const ContentBox: React.FC<ContentBoxProps> = (props) => {
 
   useEffect(() => {
     if (props.sectionsData && props.role === "educator") {
-      const titleInput = document.getElementById(
-        "content-box-title"
-      ) as HTMLInputElement;
+      const titleInput = document.getElementById("content-box-title") as HTMLInputElement;
       titleInput.value = props.sectionsData[props.selected].sectionTitle;
     }
   }, [props.selected]);

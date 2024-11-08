@@ -4,7 +4,7 @@ import axios from "axios";
 
 import { AdaptiveData, SectionsData } from "@/types";
 import config from "@/src/config.json";
-import { fetchContent } from "@/src/helpers/apiHelpers";
+import { fetchFormattedContent } from "@/src/helpers/apiHelpers";
 
 type SaveContentProps = {
   tutorialId: string;
@@ -50,7 +50,7 @@ const SaveContent: React.FC<SaveContentProps> = ({
         auth
       );
 
-      fetchContent(tutorialId, setSectionsData);
+      fetchFormattedContent(tutorialId, setSectionsData);
     } catch (error) {
       console.log(error);
     }
@@ -80,9 +80,7 @@ const SaveContent: React.FC<SaveContentProps> = ({
       >
         Save
       </Button>
-      <Typography
-        sx={{ color: savedMessage === "Changes saved" ? "green" : "red" }}
-      >
+      <Typography sx={{ color: savedMessage === "Changes saved" ? "green" : "red" }}>
         {savedMessage}
       </Typography>
     </Box>
