@@ -6,7 +6,6 @@ RUN corepack enable
 WORKDIR /app
 COPY package*.json ./
 RUN pnpm install
-RUN ls -la
 COPY . .
 
 EXPOSE 3000

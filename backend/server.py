@@ -1707,4 +1707,4 @@ def get_tutorial_responses(classroom_id, tutorial_id):
     return jsonify(res), 200
 
 if __name__ == "__main__":
-    app.run(port=4000, debug=True)
+    app.run(host='0.0.0.0', port=4000, debug=True)
