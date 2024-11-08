@@ -221,6 +221,7 @@ export type ContentRequest = {
 export type StudentResponseSummary = {
   content_id: ID;
   is_correct: boolean;
+  response: string;
   time_taken: number;
   title: string;
 };

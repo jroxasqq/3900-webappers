@@ -41,7 +41,7 @@ def insert_response(db, tutorial_id, content_id, secret_key, blacklist):
             "content_id": content_id,
             "user_id": payload.get("user_id"),
             "is_correct": is_correct,
-            "time_taken": response_data.get("time_taken", 0) 
+            "time_taken": response_data.get("time_taken", 0)
         })
 
     else:
@@ -58,7 +58,7 @@ def insert_response(db, tutorial_id, content_id, secret_key, blacklist):
         # Handle adaptive pathway to determine the next section
         path = content.get("adaptive_pathway")
         is_max_attempt = response_data.get("attempt", 0) >= (path.get("attempts") or 1)
-        
+
         if path.get("type") == "correct and incorrect":
             if is_correct:
                 next_id = path.get("on_correct")
@@ -141,6 +141,7 @@ def get_response(db, tutorial_id, secret_key, blacklist):
                 "title": content["title"],
                 "content_id": str(content_id),
                 "is_correct": response["is_correct"],
+                "response": response["response"] if ("response" in response) else "",
                 "time_taken": response["time_taken"]
             })
 
@@ -194,6 +195,6 @@ def get_ordered_content(db, tutorial_id, secret_key, blacklist):
         ordered_content.append(content_data)
 
         if response is None:
-            break 
+            break
 
     return jsonify(ordered_content), 200
