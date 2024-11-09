@@ -75,9 +75,7 @@ const TutorialCard: React.FC<{
       if (deadline.isSame(dayjs(0))) {
         statusString += "no release date or deadline";
       } else if (release.isAfter(dayjs())) {
-        statusString += `releasing ${formatDate(release)} ${formatTime(
-          release
-        )}`;
+        statusString += `releasing ${formatDate(release)} ${formatTime(release)}`;
       } else {
         statusString += `due ${formatDate(deadline)} ${formatTime(deadline)}`;
       }
@@ -96,11 +94,8 @@ const TutorialCard: React.FC<{
           if (role === "educator") {
             router.push(`${pathname}/tutorial/${tutorial.tutorial_id}/create`);
           } else {
-            if (
-              tutorial.status === "closed" ||
-              tutorial.progress_state === "complete"
-            ) {
-              // TODO: add push to review route
+            if (tutorial.status === "closed" || tutorial.progress_state === "complete") {
+              router.push(`${pathname}/tutorial/${tutorial.tutorial_id}/review`);
             } else {
               router.push(`${pathname}/tutorial/${tutorial.tutorial_id}`);
             }

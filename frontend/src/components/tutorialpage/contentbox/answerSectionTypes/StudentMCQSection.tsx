@@ -11,7 +11,8 @@ import { useState } from "react";
 
 interface StudentMCQSectionProps {
   currSection: MCQ;
-  setResponseData: (_: (prevResponseData: MCQRequest) => MCQRequest) => void;
+  setResponseData?: (_: (prevResponseData: MCQRequest) => MCQRequest) => void;
+  reviewResponse?: string;
   hasNoAttempts: boolean;
 }
 
@@ -21,33 +22,30 @@ interface StudentMCQSectionProps {
 const StudentMCQSection: React.FC<StudentMCQSectionProps> = ({
   currSection,
   setResponseData,
+  reviewResponse,
   hasNoAttempts,
 }) => {
-  const [value, setValue] = useState<string>("");
+  const [value, setValue] = useState<string>(reviewResponse ? reviewResponse : "");
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setValue(event.target.value);
 
-    setResponseData((prevResponseData: MCQRequest) => ({
-      time_taken: 1,
-      response: event.target.value,
-      attempt: prevResponseData.attempt || 1,
-    }));
+    if (setResponseData) {
+      setResponseData((prevResponseData: MCQRequest) => ({
+        time_taken: 1,
+        response: event.target.value,
+        attempt: prevResponseData.attempt || 1,
+      }));
+    }
   };
 
   return (
     <>
-      <Typography sx={{ fontWeight: "bold", my: "10px" }}>
-        {currSection.question}
-      </Typography>
+      <Typography sx={{ fontWeight: "bold", my: "10px" }}>{currSection.question}</Typography>
 
       {/* MCQ options */}
       <FormControl disabled={hasNoAttempts}>
-        <RadioGroup
-          name="mcq-options-group"
-          value={value}
-          onChange={handleChange}
-        >
+        <RadioGroup name="mcq-options-group" value={value} onChange={handleChange}>
           {currSection.options.map((option, index) => (
             <FormControlLabel
               sx={{
@@ -55,8 +53,8 @@ const StudentMCQSection: React.FC<StudentMCQSectionProps> = ({
                   hasNoAttempts && option === currSection.correct_answer
                     ? "lightgreen"
                     : hasNoAttempts && option === value
-                      ? "lightcoral"
-                      : "",
+                    ? "lightcoral"
+                    : "",
               }}
               key={index}
               value={option}

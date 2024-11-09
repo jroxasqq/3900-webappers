@@ -12,7 +12,7 @@ import { Box } from "@mui/material";
  */
 const StudentContentDisplay: React.FC<{
   sectionContent: object[];
-  setResponseData: (responseData: object) => void;
+  setResponseData?: (responseData: object) => void;
 }> = ({ sectionContent, setResponseData }) => {
   const extensions = [StarterKit, Youtube, Underline, ImageResize];
 
@@ -27,7 +27,10 @@ const StudentContentDisplay: React.FC<{
     if (editor) {
       editor.commands.setContent(generateHTML(sectionContent, extensions));
     }
-    setResponseData({});
+
+    if (setResponseData) {
+      setResponseData({});
+    }
   }, [editor, sectionContent]);
 
   return editor ? (
