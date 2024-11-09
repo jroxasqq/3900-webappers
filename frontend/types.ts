@@ -221,6 +221,7 @@ export type ContentRequest = {
 export type StudentResponseSummary = {
   content_id: ID;
   is_correct: boolean;
+  response: string;
   time_taken: number;
   title: string;
 };
@@ -240,6 +241,6 @@ export type MCQRequest = {
 
 export type HotspotRequest = {
   time_taken: number;
-  answer: string;
+  response: string;
   attempt: number;
 };

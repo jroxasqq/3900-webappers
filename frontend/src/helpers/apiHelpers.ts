@@ -23,19 +23,13 @@ import {
  * @param classroomId - The ID of the classroom to be fetched
  * @param setClassroom - setter to set the new classroom value
  */
-export const fetchClassroom = async (
-  classroomId: string,
-  setClassroom: (_: Classroom) => void
-) => {
+export const fetchClassroom = async (classroomId: string, setClassroom: (_: Classroom) => void) => {
   try {
     const token = localStorage.getItem("token");
 
-    const res = await axios.get(
-      `${config.BASE_URL}/api/classroom/${classroomId}`,
-      {
-        headers: { Authorization: `Bearer ${token}` },
-      }
-    );
+    const res = await axios.get(`${config.BASE_URL}/api/classroom/${classroomId}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
     setClassroom(res.data);
   } catch (error) {
     console.log(error);
@@ -48,15 +42,11 @@ export const fetchClassroom = async (
  *
  * @param setClassrooms - setter to set the new classrooms value
  */
-export const fetchUnarchivedClassrooms = async (
-  setClassrooms: (_: ClassroomSummary[]) => void
-) => {
+export const fetchUnarchivedClassrooms = async (setClassrooms: (_: ClassroomSummary[]) => void) => {
   try {
     const userId = localStorage.getItem("userId");
 
-    const res = await axios.get(
-      `${config.BASE_URL}/api/users/${userId}/classrooms`
-    );
+    const res = await axios.get(`${config.BASE_URL}/api/users/${userId}/classrooms`);
     setClassrooms(res.data.filter((c: ClassroomSummary) => !c.archived));
   } catch (error) {
     console.log(error);
@@ -69,15 +59,11 @@ export const fetchUnarchivedClassrooms = async (
  *
  * @param setClassrooms - setter to set the new classrooms value
  */
-export const fetchClassrooms = async (
-  setClassrooms: (_: ClassroomSummary[]) => void
-) => {
+export const fetchClassrooms = async (setClassrooms: (_: ClassroomSummary[]) => void) => {
   try {
     const userId = localStorage.getItem("userId");
 
-    const res = await axios.get(
-      `${config.BASE_URL}/api/users/${userId}/classrooms`
-    );
+    const res = await axios.get(`${config.BASE_URL}/api/users/${userId}/classrooms`);
     setClassrooms(res.data);
   } catch (error) {
     console.log(error);
@@ -170,18 +156,13 @@ export const leaveClassroom = async (
   try {
     const token = localStorage.getItem("token");
 
-    await axios.delete(
-      `${config.BASE_URL}/api/classrooms/remove_users/${classroomId}`,
-      {
-        headers: { Authorization: `Bearer ${token}` },
-        data: { user_ids: [userId] },
-      }
-    );
+    await axios.delete(`${config.BASE_URL}/api/classrooms/remove_users/${classroomId}`, {
+      headers: { Authorization: `Bearer ${token}` },
+      data: { user_ids: [userId] },
+    });
 
     // Update classroom context.
-    setClassrooms(
-      classrooms.filter((x: ClassroomSummary) => x.classroom_id !== classroomId)
-    );
+    setClassrooms(classrooms.filter((x: ClassroomSummary) => x.classroom_id !== classroomId));
   } catch (error) {
     console.log(error);
   }
@@ -202,10 +183,7 @@ export const fetchTutorials = async (
     const auth = {
       headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
     };
-    const res = await axios.get(
-      `${config.BASE_URL}/api/classrooms/${classroomId}/tutorials`,
-      auth
-    );
+    const res = await axios.get(`${config.BASE_URL}/api/classrooms/${classroomId}/tutorials`, auth);
     setTutorials(res.data);
   } catch (error) {
     console.log(error);
@@ -219,19 +197,13 @@ export const fetchTutorials = async (
  * @param tutorialId - id of the tutorial to fetch details of
  * @param setTutorials - setter to set the new tutorials value
  */
-export const fetchTutorial = async (
-  tutorialId: string,
-  setTutorial: (_: Tutorial) => void
-) => {
+export const fetchTutorial = async (tutorialId: string, setTutorial: (_: Tutorial) => void) => {
   try {
     const token = localStorage.getItem("token");
 
-    const res = await axios.get(
-      `${config.BASE_URL}/api/tutorials/${tutorialId}`,
-      {
-        headers: { Authorization: `Bearer ${token}` },
-      }
-    );
+    const res = await axios.get(`${config.BASE_URL}/api/tutorials/${tutorialId}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
     setTutorial(res.data);
   } catch (error) {
     console.log(error);
@@ -244,10 +216,7 @@ export const fetchTutorial = async (
  * @param tutorialId - the id of the tutorial being edited
  * @param body - updated field values of tutorial
  */
-export const editTutorial = async (
-  tutorialId: string,
-  body: Partial<TutorialRequest>
-) => {
+export const editTutorial = async (tutorialId: string, body: Partial<TutorialRequest>) => {
   try {
     const token = localStorage.getItem("token");
 
@@ -314,26 +283,47 @@ const formatContent = (content: TutorialContent[]) => {
 
 /**
  * Fetches a given tutorial's content and passes it into the
- * given setter.
+ * given setter formatted in the SectionsData type.
  *
  * @param tutorialId - id of the tutorial to fetch content of
  * @param setContent - setter to set the new content value
  */
-export const fetchContent = async (
+export const fetchFormattedContent = async (
   tutorialId: string,
   setContent: (_: SectionsData) => void
 ) => {
   try {
     const token = localStorage.getItem("token");
 
-    const res = await axios.get(
-      `${config.BASE_URL}/api/tutorial/${tutorialId}/content`,
-      {
-        headers: { Authorization: `Bearer ${token}` },
-      }
-    );
+    const res = await axios.get(`${config.BASE_URL}/api/tutorial/${tutorialId}/content`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
 
     setContent(formatContent(res.data));
+  } catch (error) {
+    console.log(error);
+  }
+};
+
+/**
+ * Fetches a given tutorial's content and passes it into the
+ * given setter formatted in the SectionsData type.
+ *
+ * @param tutorialId - id of the tutorial to fetch content of
+ * @param setContent - setter to set the new content value
+ */
+export const fetchRawContent = async (
+  tutorialId: string,
+  setContent: (_: TutorialContent[]) => void
+) => {
+  try {
+    const token = localStorage.getItem("token");
+
+    const res = await axios.get(`${config.BASE_URL}/api/tutorial/${tutorialId}/content`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    setContent(res.data);
   } catch (error) {
     console.log(error);
   }
@@ -353,12 +343,9 @@ export const setOrderTitles = async (
   setTitles: (_: string[]) => void
 ) => {
   const token = localStorage.getItem("token");
-  const res = await axios.get(
-    `${config.BASE_URL}/api/tutorials/${tutorialId}`,
-    {
-      headers: { Authorization: `Bearer ${token}` },
-    }
-  );
+  const res = await axios.get(`${config.BASE_URL}/api/tutorials/${tutorialId}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
   setTitles(res.data.order.map((id: string) => sectionsData[id].sectionTitle));
 };
 
@@ -369,10 +356,7 @@ export const setOrderTitles = async (
  * @param questionId - The ID of the question to fetch
  * @returns Promise resolving to question content data or rejecting with an error
  */
-export const fetchQuestionContent = async (
-  tutorialId: string,
-  questionId: string
-) => {
+export const fetchQuestionContent = async (tutorialId: string, questionId: string) => {
   const token = localStorage.getItem("token");
   const auth = {
     headers: { Authorization: `Bearer ${token}` },
@@ -454,11 +438,7 @@ export const fileToDataUrl = (file: Blob) => {
  * @param contentId - id of content section
  * @param state - "in_progress" or "complete"
  */
-export const saveProgress = async (
-  tutorialId: string,
-  contentId: string,
-  state: string
-) => {
+export const saveProgress = async (tutorialId: string, contentId: string, state: string) => {
   try {
     const reqBody = { state: state };
     const token = localStorage.getItem("token");
@@ -501,9 +481,7 @@ export const fetchNumSubmissions = async (
     );
 
     setSubmissions(
-      res.data.filter(
-        (submission: { state: string }) => submission.state === "complete"
-      ).length
+      res.data.filter((submission: { state: string }) => submission.state === "complete").length
     );
   } catch (error) {
     console.log(error);
@@ -519,13 +497,10 @@ export const fetchTutorialStudentResponses = async (tutorial_id: string) => {
   try {
     const token = localStorage.getItem("token");
 
-    const res = await axios.get(
-      `${config.BASE_URL}/api/tutorial/${tutorial_id}/content/response`,
-      {
-        headers: { Authorization: `Bearer ${token}` },
-      }
-    );
-    console.log(res.data);
+    const res = await axios.get(`${config.BASE_URL}/api/tutorial/${tutorial_id}/content/response`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
     return res.data;
   } catch (error) {
     console.log(error);
@@ -541,12 +516,9 @@ export const fetchTutorialProgress = async (tutorial_id: string) => {
   try {
     const token = localStorage.getItem("token");
 
-    const res = await axios.get(
-      `${config.BASE_URL}/api/tutorial/${tutorial_id}/content/progress`,
-      {
-        headers: { Authorization: `Bearer ${token}` },
-      }
-    );
+    const res = await axios.get(`${config.BASE_URL}/api/tutorial/${tutorial_id}/content/progress`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
 
     return res.data;
   } catch (error) {

@@ -2,7 +2,7 @@ import { sectionData, SectionsData } from "@/types";
 import { Box, Button, Modal, Typography } from "@mui/material";
 import axios from "axios";
 import config from "@/src/config.json";
-import { fetchContent } from "@/src/helpers/apiHelpers";
+import { fetchFormattedContent } from "@/src/helpers/apiHelpers";
 import { modalStyle } from "@/src/styles";
 
 type ContentDeleteModalProps = {
@@ -43,8 +43,7 @@ const ContentDeleteModal: React.FC<ContentDeleteModalProps> = ({
           auth
         );
 
-        if (tutorialId && setSectionsData)
-          fetchContent(tutorialId, setSectionsData);
+        if (tutorialId && setSectionsData) fetchFormattedContent(tutorialId, setSectionsData);
 
         setSelected("");
       } catch (error) {
@@ -64,9 +63,7 @@ const ContentDeleteModal: React.FC<ContentDeleteModalProps> = ({
           {section.sectionTitle}?
         </Typography>
         <br />
-        <Typography variant="subtitle1">
-          This action cannot be undone.
-        </Typography>
+        <Typography variant="subtitle1">This action cannot be undone.</Typography>
         <br />
         <Box
           sx={{

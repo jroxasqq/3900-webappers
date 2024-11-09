@@ -11,7 +11,7 @@ import SectionQuestionAnswer from "./contentbox/SectionQuestionAnswer";
 
 import { AdaptiveData, SectionsData, Tutorial } from "@/types";
 import SaveContent from "./contentbox/SaveContent";
-import { fetchContent, setOrderTitles } from "@/src/helpers/apiHelpers";
+import { fetchFormattedContent, setOrderTitles } from "@/src/helpers/apiHelpers";
 
 /**
  * A tab panel for editing and creating tutorial sections
@@ -28,14 +28,13 @@ const CreateContentTabPanel = ({ tutorial }: { tutorial: Tutorial }) => {
 
   // Retrieve the tutorial if it already exists, so we can edit it.
   useEffect(() => {
-    fetchContent(tutorial._id, setSectionsData);
+    fetchFormattedContent(tutorial._id, setSectionsData);
   }, []);
 
   useEffect(() => {
     if (Object.keys(sectionsData).length !== 0) {
       const newTitles = [];
-      for (const id of Object.keys(sectionsData))
-        newTitles.push(sectionsData[id].sectionTitle);
+      for (const id of Object.keys(sectionsData)) newTitles.push(sectionsData[id].sectionTitle);
       setOrderTitles(tutorial._id, sectionsData, setTitles);
     }
   }, [sectionsData]);

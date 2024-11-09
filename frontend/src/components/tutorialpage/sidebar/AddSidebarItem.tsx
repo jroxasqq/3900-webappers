@@ -2,7 +2,7 @@ import { MenuItem } from "@mui/material";
 import axios from "axios";
 
 import config from "@/src/config.json";
-import { fetchContent } from "@/src/helpers/apiHelpers";
+import { fetchFormattedContent } from "@/src/helpers/apiHelpers";
 import { SectionsData } from "@/types";
 
 /**
@@ -44,13 +44,9 @@ const AddSidebarItem = ({
       };
 
       // Add new content to the backend.
-      await axios.post(
-        `${config.BASE_URL}/api/tutorial/${tutorialId}/content`,
-        body,
-        auth
-      );
+      await axios.post(`${config.BASE_URL}/api/tutorial/${tutorialId}/content`, body, auth);
 
-      fetchContent(tutorialId, setSectionsData);
+      fetchFormattedContent(tutorialId, setSectionsData);
     } catch (error) {
       console.log(error);
     }
