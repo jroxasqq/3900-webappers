@@ -8,7 +8,8 @@ import ImageMapper, { Map } from "react-img-mapper";
 
 interface StudentHotspotSectionProps {
   currSection: Hotspot;
-  setResponseData: (_: (prevResponseData: HotspotRequest) => HotspotRequest) => void;
+  setResponseData?: (_: (prevResponseData: HotspotRequest) => HotspotRequest) => void;
+  reviewResponse?: string;
   hasNoAttempts: boolean;
 }
 
@@ -18,6 +19,7 @@ interface StudentHotspotSectionProps {
 const StudentHotspotSection: React.FC<StudentHotspotSectionProps> = ({
   currSection,
   setResponseData,
+  reviewResponse,
   hasNoAttempts,
 }) => {
   // responsive rendering of image mapper
@@ -56,7 +58,7 @@ const StudentHotspotSection: React.FC<StudentHotspotSectionProps> = ({
     setQuestionMap(currSection.map);
   }, [currSection.map]);
 
-  const [answer, setAnswer] = useState<string>("");
+  const [answer, setAnswer] = useState<string>(reviewResponse ? reviewResponse : "");
 
   useEffect(() => {
     for (const area of currSection.map.areas) {
@@ -73,13 +75,15 @@ const StudentHotspotSection: React.FC<StudentHotspotSectionProps> = ({
   }, [answer, currSection.map]);
 
   useEffect(() => {
-    setResponseData((prevResponseData: HotspotRequest) => {
-      return {
-        time_taken: 1,
-        answer,
-        attempt: prevResponseData.attempt || 1,
-      };
-    });
+    if (setResponseData) {
+      setResponseData((prevResponseData: HotspotRequest) => {
+        return {
+          time_taken: 1,
+          response: answer,
+          attempt: prevResponseData.attempt || 1,
+        };
+      });
+    }
   }, [answer, setResponseData]);
 
   // When attempts run out, show the correct region in green and user's answer.

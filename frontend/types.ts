@@ -241,6 +241,6 @@ export type MCQRequest = {
 
 export type HotspotRequest = {
   time_taken: number;
-  answer: string;
+  response: string;
   attempt: number;
 };

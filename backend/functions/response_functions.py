@@ -53,7 +53,7 @@ def insert_response(db, tutorial_id, content_id, secret_key, blacklist):
         if content.get("type") == "multiple choice":
             is_correct = response_data.get("response") == content.get("correct_answer")
         elif content.get("type") == "hotspot":
-            is_correct = response_data.get("answer") == content.get("answer_region")
+            is_correct = response_data.get("response") == content.get("answer_region")
 
         # Handle adaptive pathway to determine the next section
         path = content.get("adaptive_pathway")
