@@ -171,4 +171,4 @@ def get_tutorial_data(classroom_id, tutorial_id):
     return d.get_tutorial_data(get_db(), classroom_id, tutorial_id, SECRET_KEY, blacklist)
 
 if __name__ == "__main__":
-    app.run(port=4000, debug=True)
+    app.run(host='0.0.0.0', port=4000, debug=True)
