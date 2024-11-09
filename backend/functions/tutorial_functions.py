@@ -1,6 +1,6 @@
 from flask import jsonify, request
 from bson import ObjectId
-from functions.helpers import verify_token
+from functions.helpers import authorise_request
 from datetime import datetime, timezone
 
 def create_tutorial(db, classroom_id, secret_key, blacklist):
@@ -20,26 +20,14 @@ def create_tutorial(db, classroom_id, secret_key, blacklist):
         - Successful: 201 with a success message
         - Unsuccessful: 400,401,404
     """
+    auth_result = authorise_request(secret_key, blacklist)
+    if isinstance(auth_result, tuple): 
+        return auth_result
+    
     response_data = request.json or {}  # Use empty dict if no data
     next_id = None
 
-    # Extract token from Authorization Header
-    auth_header = request.headers.get('Authorization')
-    if auth_header:
-        token = auth_header.split(" ")[1]
-    else:
-        return jsonify({"error": "token is missing"}), 401
-
-    # Verify token
-    payload = verify_token(token, secret_key)
-    if payload is None:
-        return jsonify({"error": "invalid token"}), 401
-
-    # Check if token is blacklisted
-    if blacklist.find_one({"token": token}) is not None:
-        return jsonify({"error": "invalid token"}), 401
-
-    user = db.users.find_one({'_id': ObjectId(payload.get('user_id'))})
+    user = db.users.find_one({'_id': ObjectId(auth_result.get('user_id'))})
     if user['role'] != 'educator':
         return jsonify({"error": "Only educators can create tutorials"}), 401
 
@@ -80,7 +68,7 @@ def create_tutorial(db, classroom_id, secret_key, blacklist):
         "status": status,
         "visibility": visibility,
         "colour": colour,
-        "creator_id": payload.get('user_id'),
+        "creator_id": auth_result.get('user_id'),
         "classroom_id": str(obj_class_id),
         "order": [],
         "has_opened": has_opened,
@@ -103,18 +91,9 @@ def get_classroom_tutorials(db, classroom_id, secret_key, blacklist):
         - Successful: 200 with a list of tutorials
         - Unsuccessful: 400, 401, 404
     """
-    auth_header = request.headers.get('Authorization')
-    if auth_header:
-        token = auth_header.split(" ")[1]
-    else:
-        return jsonify({"error": "token is missing"}), 401
-
-    payload = verify_token(token, secret_key)
-    if payload is None:
-        return jsonify({"error": "invalid token"}), 401
-
-    if blacklist.find_one({"token": token}) is not None:
-        return jsonify({"error": "invalid token"}), 401
+    auth_result = authorise_request(secret_key, blacklist)
+    if isinstance(auth_result, tuple): 
+        return auth_result
 
     try:
         obj_class_id = ObjectId(classroom_id)
@@ -125,7 +104,7 @@ def get_classroom_tutorials(db, classroom_id, secret_key, blacklist):
     if not classroom:
         return jsonify({"error": "Classroom not found"}), 404
 
-    is_educator = payload.get("user_id") in classroom.get("educators")
+    is_educator = auth_result.get("user_id") in classroom.get("educators")
     current_time = datetime.now(timezone.utc).replace(tzinfo=timezone.utc)
     tutorials = db.tutorials.find({"classroom_id": classroom_id})
     tutorial_list = []
@@ -136,18 +115,6 @@ def get_classroom_tutorials(db, classroom_id, secret_key, blacklist):
         has_opened = tutorial.get("has_opened") != "1970-01-01T00:00:00.000Z"
         if not has_opened and not is_educator:
             continue
-        
-        
-        # if has_opened == False:
-        #     if tutorial["visibility"] == "only me":
-        #         if tutorial["creator_id"] == user_id:
-        #             tutorial_list.append(tutorial)
-        #     elif tutorial["visibility"] == "only educators":
-        #         if user_id in classroom.get("educators"):
-        #             tutorial_list.append(tutorial)
-        #     elif tutorial["visibility"] == "all class members":
-        #         tutorial_list.append(tutorial)
-
         # determine status of tutorial 
         status = "closed"
         if tutorial.get("status") == "scheduled" or tutorial.get("status") == "schedule":
@@ -163,10 +130,9 @@ def get_classroom_tutorials(db, classroom_id, secret_key, blacklist):
 
         # Determine progress and current content of tutorial
         progress_document = db.tutorial_progress.find_one({
-            "user_id": payload.get("user_id"),
+            "user_id": auth_result.get("user_id"),
             "tutorial_id": str(tutorial['_id'])
         })
-
 
         progress_state = progress_document["state"] if progress_document else "not_started"
 
@@ -190,7 +156,7 @@ def get_classroom_tutorials(db, classroom_id, secret_key, blacklist):
 
     return jsonify(tutorial_list), 200
 
-def get_tutorial(db, tutorial_id, secret_key):
+def get_tutorial(db, tutorial_id, secret_key, blacklist):
     """
     Retrieves details of a tutorial by its ID
     
@@ -201,15 +167,9 @@ def get_tutorial(db, tutorial_id, secret_key):
         - Successful: 200 with tutorial details
         - Unsuccessful: 400, 401, 404
     """
-    # Extract token and verify
-    auth_header = request.headers.get('Authorization')
-    if not auth_header:
-        return jsonify({"error": "token is missing"}), 401
-
-    token = auth_header.split(" ")[1]
-    payload = verify_token(token, secret_key)
-    if not payload:
-        return jsonify({"error": "Invalid token"}), 401
+    auth_result = authorise_request(secret_key, blacklist)
+    if isinstance(auth_result, tuple): 
+        return auth_result
 
     # Check format of tutorial_id
     try:
@@ -224,7 +184,7 @@ def get_tutorial(db, tutorial_id, secret_key):
     
     # Determine progress and current content for user
     progress_document = db.tutorial_progress.find_one({
-        "user_id": payload.get("user_id"),
+        "user_id": auth_result.get("user_id"),
         "tutorial_id": tutorial_id
     })
     
@@ -241,7 +201,7 @@ def get_tutorial(db, tutorial_id, secret_key):
 
     return jsonify(tutorial), 200
 
-def update_tutorial(db, tutorial_id, secret_key):
+def update_tutorial(db, tutorial_id, secret_key, blacklist):
     """
     Updates details of a tutorial by its ID.
     
@@ -254,15 +214,9 @@ def update_tutorial(db, tutorial_id, secret_key):
         - Unsuccessful: 400, 401, 404
     """
 
-    # Extract token and verify
-    auth_header = request.headers.get('Authorization')
-    if not auth_header:
-        return jsonify({"error": "token is missing"}), 401
-
-    token = auth_header.split(" ")[1]
-    payload = verify_token(token, secret_key)
-    if not payload:
-        return jsonify({"error": "Invalid token"}), 401
+    auth_result = authorise_request(secret_key, blacklist)
+    if isinstance(auth_result, tuple): 
+        return auth_result
 
     # Check format of tutorial_id
     try:
@@ -301,7 +255,7 @@ def update_tutorial(db, tutorial_id, secret_key):
         "message": "tutorial updated successfully"
     }), 200
 
-def delete_tutorial(db, tutorial_id, secret_key):
+def delete_tutorial(db, tutorial_id, secret_key, blacklist):
     """
     Deletes a tutorial and its associated content by its ID
     
@@ -313,15 +267,9 @@ def delete_tutorial(db, tutorial_id, secret_key):
         - Unsuccessful: 400, 401, 404, 500
     """
 
-    # Extract token and verify
-    auth_header = request.headers.get('Authorization')
-    if not auth_header:
-        return jsonify({"error": "token is missing"}), 401
-
-    token = auth_header.split(" ")[1]
-    payload = verify_token(token, secret_key)
-    if not payload:
-        return jsonify({"error": "Invalid token"}), 401
+    auth_result = authorise_request(secret_key, blacklist)
+    if isinstance(auth_result, tuple): 
+        return auth_result
 
     # Check format of tutorial_id
     try:
@@ -344,18 +292,12 @@ def delete_tutorial(db, tutorial_id, secret_key):
 
     return jsonify({"message": "Tutorial deleted successfully"}), 200
 
-def save_progresss(db, tutorial_id, content_id, secret_key):
+def save_progress(db, tutorial_id, content_id, secret_key, blacklist):
+    auth_result = authorise_request(secret_key, blacklist)
+    if isinstance(auth_result, tuple): 
+        return auth_result
+
     progress_data = request.json
-
-    # Extract token and verify
-    auth_header = request.headers.get('Authorization')
-    if not auth_header:
-        return jsonify({"error": "token is missing"}), 401
-
-    token = auth_header.split(" ")[1]
-    payload = verify_token(token, secret_key)
-    if not payload:
-        return jsonify({"error": "Invalid token"}), 401
 
     # Check format of tutorial_id
     try:
@@ -380,7 +322,7 @@ def save_progresss(db, tutorial_id, content_id, secret_key):
     # insert into database or update if already exists
     db.tutorial_progress.update_one(
         {
-            "user_id": payload.get("user_id"),
+            "user_id": auth_result.get("user_id"),
             "tutorial_id": str(tutorial_id),
         },
         {
@@ -395,22 +337,12 @@ def save_progresss(db, tutorial_id, content_id, secret_key):
     return jsonify({"message": "progress updated successfully"}), 201
 
 def duplicate_tutorial(db, tutorial_id, secret_key, blacklist):
+    auth_result = authorise_request(secret_key, blacklist)
+    if isinstance(auth_result, tuple): 
+        return auth_result
+    
     classroom_id = request.json.get("classroom_id")
 
-    # Extract and verify the authorization token
-    auth_header = request.headers.get('Authorization')
-    if auth_header:
-        token = auth_header.split(" ")[1]
-    else:
-        return jsonify({"error": "token is missing"}), 401
-
-    payload = verify_token(token, secret_key)
-    if payload is None:
-        return jsonify({"error": "invalid token"}), 401
-
-    if blacklist.find_one({"token": token}) is not None:
-        return jsonify({"error": "invalid token"}), 401
-    
     # Fetch the tutorial and classroom
     tutorial = db.tutorials.find_one({"_id": ObjectId(tutorial_id)})
     if not tutorial:
@@ -432,7 +364,7 @@ def duplicate_tutorial(db, tutorial_id, secret_key, blacklist):
         "deadline": "1970-01-01T00:00:00.000Z",
         "release_date": "1970-01-01T00:00:00.000Z",
         "visibility": "only educators",
-        "creator_id": payload.get("user_id"),
+        "creator_id": auth_result.get("user_id"),
         "classroom_id": classroom_id,
         "order": []
     })

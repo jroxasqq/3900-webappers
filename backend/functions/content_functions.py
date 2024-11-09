@@ -1,6 +1,6 @@
 from flask import jsonify, request
 from bson import ObjectId
-from functions.helpers import verify_token, replace_id
+from functions.helpers import replace_id, authorise_request
 
 
 def add_content(db, tutorial_id, secret_key, blacklist):
@@ -16,23 +16,11 @@ def add_content(db, tutorial_id, secret_key, blacklist):
         - Successful: 201 with content ID and success message
         - Unsuccessful: 400, 401, 404
     """
+    auth_result = authorise_request(secret_key, blacklist)
+    if isinstance(auth_result, tuple): 
+        return auth_result
+    
     content_data = request.json
-
-    # extract token from authorisation header
-    auth_header = request.headers.get('Authorization')
-    if auth_header:
-        token = auth_header.split(" ")[1]
-    else:
-        return jsonify({"error": "token is missing"}), 401
-
-    # verify token
-    payload = verify_token(token, secret_key)
-    if payload is None:
-        return jsonify({"error": "invalid token"}), 401
-
-    # check if token is blacklisted
-    if blacklist.find_one({"token": token}) is not None:
-        return jsonify({"error": "invalid token"}), 401
 
     # check if all necesary data is present
     keys = ["type", "title", "adaptive_pathway"]
@@ -47,17 +35,8 @@ def add_content(db, tutorial_id, secret_key, blacklist):
     # add new fields
     content_data["tutorial_id"] = tutorial_id
 
-    # # Get the section query parameter
-    # section = request.args.get('section', type=int)
-    # if section is None:
-    #     return jsonify({"error": "section parameter is required and must be an integer"}), 400
-
     # retrieve current "order" of tutorial
     content_order = found_tutorial.get("order", [])
-
-    # # Ensure section index is within bounds
-    # if section < 0 or section > len(content_order):
-    #     return jsonify({"error": "section index out of range"}), 400
 
     # Insert new content into database
     new_id = db.content.insert_one(content_data).inserted_id
@@ -70,7 +49,6 @@ def add_content(db, tutorial_id, secret_key, blacklist):
             {"_id": ObjectId(tutorial_id)},
             {"$set": {"order": content_order}}
     )
-
 
     return jsonify({
         "content_id": str(new_id),
@@ -88,21 +66,9 @@ def get_content(db, tutorial_id, secret_key, blacklist):
         - Successful: 200 with a list of sorted content
         - Unsuccessful: 400, 401, 404
     """
-    # Extract token
-    auth_header = request.headers.get('Authorization')
-    if auth_header:
-        token = auth_header.split(" ")[1]
-    else:
-        return jsonify({"error": "token is missing"}), 401
-
-    # Verify token
-    payload = verify_token(token, secret_key)
-    if payload is None:
-        return jsonify({"error": "invalid token"}), 401
-
-    # Check if token is in blacklist
-    if blacklist.find_one({"token": token}) is not None:
-        return jsonify({"error": "invalid token"}), 401
+    auth_result = authorise_request(secret_key, blacklist)
+    if isinstance(auth_result, tuple): 
+        return auth_result
 
     # Check format of id
     try:
@@ -144,20 +110,11 @@ def update_content(db, tutorial_id, content_id, secret_key, blacklist):
         - Successful: 200 with a success message
         - Unsuccessful: 400, 401, 404
     """
+    auth_result = authorise_request(secret_key, blacklist)
+    if isinstance(auth_result, tuple): 
+        return auth_result
+    
     content_data = request.json
-
-    auth_header = request.headers.get('Authorization')
-    if auth_header:
-        token = auth_header.split(" ")[1]
-    else:
-        return jsonify({"error": "token is missing"}), 401
-
-    payload = verify_token(token, secret_key)
-    if payload is None:
-        return jsonify({"error": "invalid token"}), 401
-
-    if blacklist.find_one({"token": token}) is not None:
-        return jsonify({"error": "invalid token"}), 401
 
     try:
         obj_tutorial_id = ObjectId(tutorial_id)
@@ -196,22 +153,9 @@ def delete_content(db, tutorial_id, content_id, secret_key, blacklist):
         - Successful: 200 with a success message
         - Unsuccessful: 400, 401, 404, 500
     """
-
-    # Extract token
-    auth_header = request.headers.get('Authorization')
-    if auth_header:
-        token = auth_header.split(" ")[1]
-    else:
-        return jsonify({"error": "token is missing"}), 401
-
-    # Verify token
-    payload = verify_token(token, secret_key)
-    if payload is None:
-        return jsonify({"error": "invalid token"}), 401
-
-    # Check if token is in blacklist
-    if blacklist.find_one({"token": token}) is not None:
-        return jsonify({"error": "invalid token"}), 401
+    auth_result = authorise_request(secret_key, blacklist)
+    if isinstance(auth_result, tuple): 
+        return auth_result
 
     # Check format of id
     try:
@@ -269,19 +213,9 @@ def get_tutorial_content(db, tutorial_id, content_id, secret_key, blacklist):
         - Successful: 200 with content details
         - Unsuccessful: 400, 401, 404
     """
-
-    auth_header = request.headers.get('Authorization')
-    if auth_header:
-        token = auth_header.split(" ")[1]
-    else:
-        return jsonify({"error": "token is missing"}), 401
-
-    payload = verify_token(token, secret_key)
-    if payload is None:
-        return jsonify({"error": "invalid token"}), 401
-
-    if blacklist.find_one({"token": token}) is not None:
-        return jsonify({"error": "invalid token"}), 401
+    auth_result = authorise_request(secret_key, blacklist)
+    if isinstance(auth_result, tuple): 
+        return auth_result
 
     try:
         obj_tutorial_id = ObjectId(tutorial_id)

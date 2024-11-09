@@ -292,7 +292,7 @@ def test_get_classrooms_invalid_token(client):
 
     # Assert response was successful
     assert get_response.status_code == 401
-    assert get_response.get_json()["error"] == "Invalid token"
+    assert get_response.get_json()["error"] == "invalid token"
 
 ########################################
 #                                      #
@@ -482,7 +482,7 @@ def test_update_classroom_invalid_token(client):
     # Put request
     put_response = client.put(f'/api/classroom/{classroom_id}', headers={'Authorization': f'Bearer {invalid_token}'},json=updated_data)
     assert put_response.status_code == 401
-    assert put_response.get_json()["error"] == "Invalid token"
+    assert put_response.get_json()["error"] == "invalid token"
 
 # Invalid classroom ID format
 def test_update_classroom_invalid_classroomid_format(client):

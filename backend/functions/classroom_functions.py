@@ -1,8 +1,12 @@
 from flask import jsonify, request
 from bson import ObjectId
-from functions.helpers import verify_token, generate_join_code
+from functions.helpers import generate_join_code, authorise_request
 
-def get_user_classrooms(user_id, db):
+def get_user_classrooms(user_id, db, secret_key, blacklist):
+    auth_result = authorise_request(secret_key, blacklist)
+    if isinstance(auth_result, tuple): 
+        return auth_result
+
     # Convert id to ObjectID
     try:
         obj_user_id = ObjectId(user_id)
@@ -34,24 +38,17 @@ def get_user_classrooms(user_id, db):
 
     return jsonify(classroom_list), 200
 
-def join_classroom(db, secret_key):
-
-    auth_header = request.headers.get('Authorization')
-    if auth_header:
-        token = auth_header.split(" ")[1]
-    else:
-        return jsonify({"error": "token is missing"}), 401
+def join_classroom(db, secret_key, blacklist):
+    auth_result = authorise_request(secret_key, blacklist)
+    if isinstance(auth_result, tuple): 
+        return auth_result
+    
+    user_id = auth_result.get('user_id')
 
     data = request.json
     join_code = data.get('join_code')
     if not join_code:
         return jsonify({"error": "join_code is missing"}), 400
-
-    payload = verify_token(token, secret_key)
-    if payload is None:
-        return jsonify({"error": "invalid token"}), 401
-
-    user_id = payload.get('user_id')
 
     # Convert id to ObjectID
     try:
@@ -90,7 +87,12 @@ def join_classroom(db, secret_key):
 
     return jsonify(response)
 
-def remove_users(db, classroom_id):
+def remove_users(db, classroom_id, secret_key, blacklist):
+
+    auth_result = authorise_request(secret_key, blacklist)
+    if isinstance(auth_result, tuple): 
+        return auth_result
+
     data = request.json
     user_ids = data.get('user_ids', [])
     invalid_ids = []
@@ -143,20 +145,9 @@ def remove_users(db, classroom_id):
 
 def create_classroom(db, blacklist, secret_key):
 
-    # Extract token from Authorization Header
-    auth_header = request.headers.get('Authorization')
-    if auth_header:
-        token = auth_header.split(" ")[1]
-    else:
-        return jsonify({"error": "token is missing"}), 401
-
-    payload = verify_token(token, secret_key)
-    if payload is None:
-        return jsonify({"error": "invalid token"}), 401
-
-    # check if token is blacklisted
-    if blacklist.find_one({"token": token}) is not None:
-        return jsonify({"error": "invalid token"}), 401
+    auth_result = authorise_request(secret_key, blacklist)
+    if isinstance(auth_result, tuple): 
+        return auth_result
 
     classroom_data = request.json
     if not classroom_data:
@@ -166,7 +157,7 @@ def create_classroom(db, blacklist, secret_key):
     name = classroom_data.get('name')
     term = classroom_data.get('term')
     colour = classroom_data.get('colour')
-    creator_id = payload.get('user_id')
+    creator_id = auth_result.get('user_id')
 
     if not course_code or not name or not term or not colour:
         return jsonify({"error": "missing required fields"}), 400
@@ -202,16 +193,10 @@ def create_classroom(db, blacklist, secret_key):
         "message": "classroom created successfully"
     }), 201
 
-def get_classroom(db, classroom_id, secret_key):
-    # Extract token and verify
-    auth_header = request.headers.get('Authorization')
-    if not auth_header:
-        return jsonify({"error": "token is missing"}), 401
-
-    token = auth_header.split(" ")[1]
-    payload = verify_token(token, secret_key)
-    if not payload:
-        return jsonify({"error": "Invalid token"}), 401
+def get_classroom(db, classroom_id, secret_key, blacklist):
+    auth_result = authorise_request(secret_key, blacklist)
+    if isinstance(auth_result, tuple): 
+        return auth_result
 
     # Check format
     try:
@@ -229,16 +214,10 @@ def get_classroom(db, classroom_id, secret_key):
 
     return jsonify(classroom), 200
 
-def update_classroom(db, classroom_id, secret_key):
-    # Extract token and verify
-    auth_header = request.headers.get('Authorization')
-    if not auth_header:
-        return jsonify({"error": "token is missing"}), 401
-
-    token = auth_header.split(" ")[1]
-    payload = verify_token(token, secret_key)
-    if not payload:
-        return jsonify({"error": "Invalid token"}), 401
+def update_classroom(db, classroom_id, secret_key, blacklist):
+    auth_result = authorise_request(secret_key, blacklist)
+    if isinstance(auth_result, tuple): 
+        return auth_result
 
     # Check format
     try:
@@ -275,17 +254,10 @@ def update_classroom(db, classroom_id, secret_key):
         "message": "classroom updated successfully"
     }), 200
 
-def delete_classroom(db, classroom_id, secret_key):
-
-    # Extract token and verify
-    auth_header = request.headers.get('Authorization')
-    if not auth_header:
-        return jsonify({"error": "token is missing"}), 401
-
-    token = auth_header.split(" ")[1]
-    payload = verify_token(token, secret_key)
-    if not payload:
-        return jsonify({"error": "Invalid token"}), 401
+def delete_classroom(db, classroom_id, secret_key, blacklist):
+    auth_result = authorise_request(secret_key, blacklist)
+    if isinstance(auth_result, tuple): 
+        return auth_result
 
     # Check format of classroom_id
     try:
