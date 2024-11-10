@@ -117,7 +117,6 @@ const StudentTutorialPage = ({
             timeTaken: totalTime,
             title: tutorial.title,
           };
-          console.log(resSummary);
           setResponse(resSummary);
         }
         handleOpen();
