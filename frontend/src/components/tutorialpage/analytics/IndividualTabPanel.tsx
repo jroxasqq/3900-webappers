@@ -1,5 +1,14 @@
 import { Box, Paper } from "@mui/material";
-import { DataGrid, GridColDef, GridRowId, GridToolbar } from "@mui/x-data-grid";
+import {
+  DataGrid,
+  GridColDef,
+  GridRowId,
+  GridToolbarColumnsButton,
+  GridToolbarContainer,
+  GridToolbarDensitySelector,
+  GridToolbarExport,
+  GridToolbarFilterButton
+} from "@mui/x-data-grid";
 import { useEffect, useState } from "react";
 import IndividualSubmission from "./IndividualSubmission";
 import { UserStats } from "@/types";
@@ -16,6 +25,27 @@ const style = {
   flexDirection: "column",
   gap: 3,
 };
+
+const Toolbar = () => {
+  return (
+    <GridToolbarContainer>
+      <GridToolbarColumnsButton />
+      <GridToolbarFilterButton />
+      <GridToolbarDensitySelector
+        slotProps={{ tooltip: { title: 'Change density' } }}
+      />
+      <Box sx={{ flexGrow: 1 }} />
+      <GridToolbarExport
+        slotProps={{
+          tooltip: { title: 'Export data' },
+        }}
+        csvOptions={{
+          fileName: 'individual_data',
+        }}
+      />
+    </GridToolbarContainer>
+    )
+}
 
 /**
  * A tab panel for displaying tutorial analytics for individual students
@@ -90,7 +120,7 @@ const IndividualTabPanel: React.FC<{
       ) : (
         <Paper sx={style}>
           <DataGrid
-            slots={{ toolbar: GridToolbar }}
+            slots={{ toolbar: Toolbar }}
             rows={rows}
             loading={loading}
             columns={columns}
