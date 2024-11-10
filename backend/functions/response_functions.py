@@ -147,6 +147,60 @@ def get_response(db, tutorial_id, secret_key, blacklist):
 
     return jsonify(responses), 200
 
+def get_student_response(db, tutorial_id, student_id, secret_key, blacklist):
+    # Extract token from Authorization Header
+    auth_header = request.headers.get('Authorization')
+    if auth_header:
+        token = auth_header.split(" ")[1]
+    else:
+        return jsonify({"error": "token is missing"}), 401
+
+    # verify token
+    payload = verify_token(token, secret_key)
+    if payload is None:
+        return jsonify({"error": "invalid token"}), 401
+
+    # check if token is blacklisted
+    if blacklist.find_one({"token": token}) is not None:
+        return jsonify({"error": "invalid token"}), 401
+
+    # Check format of ids
+    try:
+        user_id = ObjectId(student_id)
+        tutorial_id = ObjectId(tutorial_id)
+    except Exception:
+        return jsonify({"error": "invalid id format"}), 400
+
+    # Check if tutorial exists
+    tutorial = db.tutorials.find_one({"_id": tutorial_id})
+    if not tutorial: return jsonify({"error": "Tutorial not found"}), 404
+
+    # Get content order for tutorial
+    content_ids = tutorial.get("order", [])
+
+    responses = []
+
+    # Generate a list of responses
+    for content_id in content_ids:
+        response = db.responses.find_one({
+            "user_id": str(user_id),
+            "tutorial_id": str(tutorial_id),
+            "content_id": str(content_id)
+        })
+
+        content = db.content.find_one({"_id": ObjectId(content_id)})
+
+        if response:
+            responses.append({
+                "title": content["title"],
+                "content_id": str(content_id),
+                "is_correct": response["is_correct"],
+                "response": response["response"] if ("response" in response) else "",
+                "time_taken": response["time_taken"]
+            })
+
+    return jsonify(responses), 200
+
 def get_ordered_content(db, tutorial_id, secret_key, blacklist):
     # Extract and validate the token
     auth_header = request.headers.get('Authorization')

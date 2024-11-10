@@ -162,6 +162,10 @@ def get_response(tutorial_id):
 def get_ordered_content(tutorial_id):
     return r.get_ordered_content(get_db(), tutorial_id, SECRET_KEY, blacklist)
 
+@app.route('/api/tutorial/<tutorial_id>/content/response/<student_id>', methods=["GET"])
+def get_student_response(tutorial_id, student_id):
+    return r.get_student_response(get_db(), tutorial_id, student_id, SECRET_KEY, blacklist)
+
 #-------------------------------------------------------------------------------------#
 #------------------------------------ DATA ROUTES ------------------------------------#
 #-------------------------------------------------------------------------------------#
