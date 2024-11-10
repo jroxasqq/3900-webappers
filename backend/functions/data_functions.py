@@ -1,25 +1,13 @@
 from flask import jsonify, request
 from bson import ObjectId
-from functions.helpers import verify_token
+from functions.helpers import authorise_request
 
 def get_tutorial_data(db, classroom_id, tutorial_id, secret_key, blacklist):
+    auth_result = authorise_request(secret_key, blacklist)
+    if isinstance(auth_result, tuple): 
+        return auth_result
+    
     view = request.args.get("view")
-
-    # Grab token from authorisation header
-    auth_header = request.headers.get('Authorization')
-    if auth_header:
-        token = auth_header.split(" ")[1]
-    else:
-        return jsonify({"error": "token is missing"}), 401
-
-    # verify token
-    payload = verify_token(token, secret_key)
-    if payload is None:
-        return jsonify({"error": "invalid token"}), 401
-
-    # check if token is blacklisted
-    if blacklist.find_one({"token": token}) is not None:
-        return jsonify({"error": "invalid token"}), 401
     
     # validate tutorial_id format
     try:

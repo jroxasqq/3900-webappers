@@ -5,6 +5,7 @@ import datetime
 import jwt
 import string
 import random
+from flask import request, jsonify
 
 # Hash a password
 def hash_password(password):
@@ -68,6 +69,25 @@ def replace_id(obj, target_id):
     elif obj.get("type") is None:
         if obj.get("on_next") == target_id:
             obj["on_next"] = None
+
+def authorise_request(secret_key, blacklist):
+    # Extract token from Authorisation Header
+    auth_header = request.headers.get('Authorization')
+    if not auth_header:
+        return jsonify({"error": "token is missing"}), 401
+    
+    token = auth_header.split(" ")[1]
+
+    # verify token
+    payload = verify_token(token, secret_key)
+    if payload is None:
+        return jsonify({"error": "invalid token"}), 401
+
+    # check if token is blacklisted
+    if blacklist.find_one({"token": token}) is not None:
+        return jsonify({"error": "invalid token"}), 401
+    
+    return payload
 
 
         
