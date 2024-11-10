@@ -124,21 +124,9 @@ def get_response(db, tutorial_id, secret_key, blacklist):
     return jsonify(responses), 200
 
 def get_student_response(db, tutorial_id, student_id, secret_key, blacklist):
-    # Extract token from Authorization Header
-    auth_header = request.headers.get('Authorization')
-    if auth_header:
-        token = auth_header.split(" ")[1]
-    else:
-        return jsonify({"error": "token is missing"}), 401
-
-    # verify token
-    payload = verify_token(token, secret_key)
-    if payload is None:
-        return jsonify({"error": "invalid token"}), 401
-
-    # check if token is blacklisted
-    if blacklist.find_one({"token": token}) is not None:
-        return jsonify({"error": "invalid token"}), 401
+    auth_result = authorise_request(secret_key, blacklist)
+    if isinstance(auth_result, tuple): 
+        return auth_result
 
     # Check format of ids
     try:
