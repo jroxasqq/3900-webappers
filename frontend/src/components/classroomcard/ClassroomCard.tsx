@@ -48,7 +48,7 @@ const ClassroomCard: React.FC<{
         onClick={() =>
           router.push(`${role}/classroom/${classroom.classroom_id}`)
         }
-        sx={{ marginLeft: 1, marginBottom: 1, width: "23vw", minWidth: 300 }}
+        sx={{ marginLeft: 1, marginBottom: 1, width: "23vw", minWidth: 300, maxWidth: 400 }}
         className="card"
       >
         <CardHeader
