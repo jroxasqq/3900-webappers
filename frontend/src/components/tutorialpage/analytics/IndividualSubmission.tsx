@@ -1,8 +1,10 @@
-import { SectionsData, UserStats } from "@/types";
+import { Hotspot, MCQ, StudentResponseSummary, Tutorial, TutorialContent, UserStats } from "@/types";
 import { Box, IconButton, Paper, Typography } from "@mui/material";
 import ArrowBackIosIcon from "@mui/icons-material/ArrowBackIos";
 import { useEffect, useState } from "react";
-import { fetchFormattedContent } from "@/src/helpers/apiHelpers";
+import { fetchRawContent, fetchTutorial, fetchTutorialStudentResponsesById } from "@/src/helpers/apiHelpers";
+import StudentMCQSection from "../contentbox/answerSectionTypes/StudentMCQSection";
+import StudentHotspotSection from "../contentbox/answerSectionTypes/StudentHotspotSection";
 
 const style = {
   width: "80vw",
@@ -20,13 +22,62 @@ const IndividualSubmission: React.FC<{
   back: () => void;
   tutorialId: string;
 }> = ({ student, back, tutorialId }) => {
-  const [sectionsData, setSectionsData] = useState({} as SectionsData);
+  const [tutorial, setTutorial] = useState<Tutorial | null>(null);
+  const [order, setOrder] = useState<TutorialContent[]>([]);
+  const [allContent, setAllContent] = useState<TutorialContent[]>([]);
+  const [responses, setResponses] = useState<StudentResponseSummary[]>([]);
 
-  // Retreive the tutorial questions
+  // Fetch tutorial
   useEffect(() => {
-    fetchFormattedContent(tutorialId, setSectionsData);
-    // TODO: display answers using student review components
-  }, []);
+    fetchTutorial(tutorialId, setTutorial);
+  }, [tutorialId]);
+
+  // Fetch progress for sidebar
+  useEffect(() => {
+    const fetchOrderedContent = async () => {
+      try {
+        fetchRawContent(tutorialId, setAllContent);
+        const fetchedResponses: StudentResponseSummary[] = await fetchTutorialStudentResponsesById(
+          tutorialId,
+          student.id,
+        );
+        setResponses(fetchedResponses);
+      } catch (error) {
+        console.log(error);
+      }
+    };
+
+    fetchOrderedContent();
+  }, [tutorial]);
+
+  useEffect(() => {
+    // Filter out content from the order if no response exists for it.
+    if (responses && allContent) {
+      const responseContentTitles = new Set(responses.map((r) => r.title));
+      setOrder(
+        allContent.filter(
+          (content) => content.type === "content" || responseContentTitles.has(content.title)
+        )
+      );
+    }
+  }, [allContent, responses]);
+
+  const getResponse = (content: TutorialContent) => {
+    if (content) {
+      return responses.filter((r) => r.content_id === content._id)[0].response;
+    }
+    return "";
+  };
+
+  const markResponse = (content: TutorialContent) => {
+    if (content.type === "multiple choice" && getResponse(content) === content.correct_answer) {
+      return <Typography variant="h6" color="success"> Correct </Typography>;
+    } else if (content.type === "multiple choice" && getResponse(content) === content.answer_region) {
+      return <Typography variant="h6" color="success"> Correct </Typography>;
+    }  else {
+      return <Typography variant="h6" color="error"> Incorrect </Typography>
+    }
+  }
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
@@ -43,6 +94,39 @@ const IndividualSubmission: React.FC<{
           </Typography>
         </Box>
       </Paper>
+      { order.filter(c => c.type != "content").map(content =>
+        <Paper sx={{...style, display: 'block', padding: 5 }} key={content._id}>
+          <Box sx ={{ display: 'flex', justifyContent: 'space-between'}}>
+            <Typography variant="h5">
+              {content.title}
+            </Typography>
+            {markResponse(content)}
+          </Box>
+          <Box
+            sx={{
+              flexGrow: 1,
+              backgroundColor: "white",
+              display: "flex",
+              flexDirection: "column",
+            }}
+          >
+            {content.type === "multiple choice" && (
+              <StudentMCQSection
+                currSection={content as MCQ}
+                reviewResponse={getResponse(content)}
+                hasNoAttempts={true}
+              />
+            )}
+            {content.type === "hotspot" && (
+              <StudentHotspotSection
+                currSection={content as Hotspot}
+                reviewResponse={getResponse(content)}
+                hasNoAttempts={true}
+              />
+            )}
+          </Box>
+        </Paper>
+      )}
     </Box>
   );
 };

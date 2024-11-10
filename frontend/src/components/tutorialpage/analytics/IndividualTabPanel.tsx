@@ -28,13 +28,6 @@ const IndividualTabPanel: React.FC<{
   const [loading, setLoading] = useState(true);
   const pathnameList = usePathname().split("/");
 
-  // const { data, loading } = useDemoData({
-  //   dataSet: 'Commodity',
-  //   rowLength: 4,
-  //   maxColumns: 6,
-  // });
-
-  // console.log(data);
   const formatString = (str: string) => {
     str = str.split("_").join(" ");
     return String(str).charAt(0).toUpperCase() + String(str).slice(1);
