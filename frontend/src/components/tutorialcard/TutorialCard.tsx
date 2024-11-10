@@ -106,6 +106,7 @@ const TutorialCard: React.FC<{
           marginBottom: 1,
           width: "23vw",
           minWidth: 300,
+          maxWidth: 400,
           position: "relative",
         }}
         className="card"

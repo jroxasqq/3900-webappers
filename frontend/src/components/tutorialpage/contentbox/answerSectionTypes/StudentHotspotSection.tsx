@@ -101,9 +101,9 @@ const StudentHotspotSection: React.FC<StudentHotspotSectionProps> = ({
   }, [hasNoAttempts, answer, currSection.answer_region, currSection.map]);
 
   return (
-    <>
+    <Box>
       <Typography sx={{ fontWeight: "bold", my: "10px" }}>{currSection.question}</Typography>
-      <Typography variant="body1">Click on the image to mark your answer.</Typography>
+      <Typography variant="body1" sx={{ paddingBottom: 2 }}>Click on the image to mark your answer.</Typography>
 
       {/* Hotspot Image */}
       {questionMap && (
@@ -114,7 +114,8 @@ const StudentHotspotSection: React.FC<StudentHotspotSectionProps> = ({
             minWidth: 500,
             height: height,
             maxHeight: "60vh",
-            position: "relative",
+            display: 'flex',
+            justifyContent: 'center'
           }}
         >
           <ImageMapper
@@ -128,7 +129,7 @@ const StudentHotspotSection: React.FC<StudentHotspotSectionProps> = ({
           />
         </Box>
       )}
-    </>
+    </Box>
   );
 };
 

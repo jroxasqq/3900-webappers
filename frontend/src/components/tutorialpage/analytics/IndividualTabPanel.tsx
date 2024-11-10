@@ -1,5 +1,14 @@
 import { Box, Paper } from "@mui/material";
-import { DataGrid, GridColDef, GridRowId, GridToolbar } from "@mui/x-data-grid";
+import {
+  DataGrid,
+  GridColDef,
+  GridRowId,
+  GridToolbarColumnsButton,
+  GridToolbarContainer,
+  GridToolbarDensitySelector,
+  GridToolbarExport,
+  GridToolbarFilterButton
+} from "@mui/x-data-grid";
 import { useEffect, useState } from "react";
 import IndividualSubmission from "./IndividualSubmission";
 import { UserStats } from "@/types";
@@ -17,6 +26,27 @@ const style = {
   gap: 3,
 };
 
+const Toolbar = () => {
+  return (
+    <GridToolbarContainer>
+      <GridToolbarColumnsButton />
+      <GridToolbarFilterButton />
+      <GridToolbarDensitySelector
+        slotProps={{ tooltip: { title: 'Change density' } }}
+      />
+      <Box sx={{ flexGrow: 1 }} />
+      <GridToolbarExport
+        slotProps={{
+          tooltip: { title: 'Export data' },
+        }}
+        csvOptions={{
+          fileName: 'individual_data',
+        }}
+      />
+    </GridToolbarContainer>
+    )
+}
+
 /**
  * A tab panel for displaying tutorial analytics for individual students
  */
@@ -28,13 +58,6 @@ const IndividualTabPanel: React.FC<{
   const [loading, setLoading] = useState(true);
   const pathnameList = usePathname().split("/");
 
-  // const { data, loading } = useDemoData({
-  //   dataSet: 'Commodity',
-  //   rowLength: 4,
-  //   maxColumns: 6,
-  // });
-
-  // console.log(data);
   const formatString = (str: string) => {
     str = str.split("_").join(" ");
     return String(str).charAt(0).toUpperCase() + String(str).slice(1);
@@ -97,7 +120,7 @@ const IndividualTabPanel: React.FC<{
       ) : (
         <Paper sx={style}>
           <DataGrid
-            slots={{ toolbar: GridToolbar }}
+            slots={{ toolbar: Toolbar }}
             rows={rows}
             loading={loading}
             columns={columns}

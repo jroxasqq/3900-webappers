@@ -159,7 +159,7 @@ const SummaryTabPanel: React.FC<{
     const element = document.createElement("a");
     const file = new Blob([csv], { type: "text/csv;charset=utf-8" });
     element.href = URL.createObjectURL(file);
-    element.download = "data.csv";
+    element.download = "summary_data.csv";
     document.body.appendChild(element);
     element.click();
   };

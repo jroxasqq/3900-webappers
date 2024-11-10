@@ -10,6 +10,6 @@ services:
     ports:
       - "3000:3000"
     environment:
-      - REACT_APP_BACKEND_URL=http://web:4000 # this defines the URL the frontend makes requests to
+      - REACT_APP_BACKEND_URL=http://localhost:4000 # this defines the URL the frontend makes requests to
     depends_on:
       - web # this depends on the backend container (which we called web at the top of this file)
