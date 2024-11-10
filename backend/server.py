@@ -63,16 +63,15 @@ def get_user(user_id):
 
 @app.route('/api/users/<user_id>/classrooms', methods=['GET'])
 def get_classrooms(user_id):
-    return c.get_user_classrooms(user_id, get_db())
-
+    return c.get_user_classrooms(user_id, get_db(), SECRET_KEY, blacklist)
 
 @app.route('/api/classrooms/join', methods=['PUT'])
 def join_classroom():
-    return c.join_classroom(get_db(), SECRET_KEY)
+    return c.join_classroom(get_db(), SECRET_KEY, blacklist)
 
 @app.route('/api/classrooms/remove_users/<classroom_id>', methods=['DELETE'])
 def remove_users(classroom_id):
-    return c.remove_users(classroom_id, get_db())
+    return c.remove_users(classroom_id, get_db(), SECRET_KEY, blacklist)
 
 @app.route('/api/classroom', methods=['POST'])
 def create_classroom():
@@ -80,15 +79,15 @@ def create_classroom():
 
 @app.route('/api/classroom/<classroom_id>', methods=['GET'])
 def get_classroom(classroom_id):
-    return c.get_classroom(get_db(), classroom_id, SECRET_KEY)
+    return c.get_classroom(get_db(), classroom_id, SECRET_KEY, blacklist)
 
 @app.route('/api/classroom/<classroom_id>', methods=['PUT'])
 def update_classroom(classroom_id):
-    return c.update_classroom(get_db(), classroom_id, SECRET_KEY)
+    return c.update_classroom(get_db(), classroom_id, SECRET_KEY, blacklist)
 
 @app.route('/api/classroom/<classroom_id>', methods=['DELETE'])
 def delete_classroom(classroom_id):
-    return c.delete_classroom(get_db(), classroom_id, SECRET_KEY)
+    return c.delete_classroom(get_db(), classroom_id, SECRET_KEY, blacklist)
 
 #-----------------------------------------------------------------------------------------#
 #------------------------------------ TUTORIAL ROUTES ------------------------------------#
@@ -104,19 +103,19 @@ def get_classroom_tutorials(classroom_id):
 
 @app.route('/api/tutorials/<tutorial_id>', methods=['GET'])
 def get_tutorial(tutorial_id):
-    return t.get_tutorial(get_db(), tutorial_id, SECRET_KEY)
+    return t.get_tutorial(get_db(), tutorial_id, SECRET_KEY, blacklist)
 
 @app.route('/api/tutorials/<tutorial_id>', methods=['PUT'])
 def update_tutorial(tutorial_id):
-    return t.update_tutorial(get_db(), tutorial_id, SECRET_KEY)
+    return t.update_tutorial(get_db(), tutorial_id, SECRET_KEY, blacklist)
 
 @app.route('/api/tutorials/<tutorial_id>', methods=['DELETE'])
 def delete_tutorial(tutorial_id):
-    return t.delete_tutorial(get_db(), tutorial_id, SECRET_KEY)
+    return t.delete_tutorial(get_db(), tutorial_id, SECRET_KEY, blacklist)
 
 @app.route('/api/tutorial/<tutorial_id>/content/<content_id>', methods=['POST'])
-def save_progresss(tutorial_id, content_id):
-    return t.save_progresss(get_db(), tutorial_id, content_id, SECRET_KEY)
+def save_progress(tutorial_id, content_id):
+    return t.save_progress(get_db(), tutorial_id, content_id, SECRET_KEY, blacklist)
 
 @app.route('/api/tutorial/<tutorial_id>/duplicate', methods=['POST'])
 def duplicate_tutorial(tutorial_id):

@@ -1,7 +1,7 @@
 # from server import get_db
 from flask import jsonify, request
 from bson import ObjectId
-from functions.helpers import hash_password, verify_password, verify_token, create_token
+from functions.helpers import hash_password, verify_password, verify_token, create_token, authorise_request
 
 
 def register_user(db):
@@ -117,20 +117,9 @@ def user_logout(secret_key, blacklist):
     return jsonify({"message": "Logged out successfully"}), 200
 
 def get_user(db, user_id, blacklist, secret_key):
-    # Extract token from Authorization Header
-    auth_header = request.headers.get('Authorization')
-    if auth_header:
-        token = auth_header.split(" ")[1]
-    else:
-        return jsonify({"error": "token is missing"}), 401
-
-    # Verify token
-    if verify_token(token, secret_key) is None:
-        return jsonify({"error": "invalid token"}), 401
-
-    # check if token is blacklisted
-    if blacklist.find_one({"token": token}) is not None:
-        return jsonify({"error": "invalid token"}), 401
+    auth_result = authorise_request(secret_key, blacklist)
+    if isinstance(auth_result, tuple): 
+        return auth_result
 
     # Convert id to ObjectID
     try:

@@ -1,25 +1,13 @@
 from flask import jsonify, request
 from bson import ObjectId
-from functions.helpers import verify_token
+from functions.helpers import authorise_request
 def insert_response(db, tutorial_id, content_id, secret_key, blacklist):
+    auth_result = authorise_request(secret_key, blacklist)
+    if isinstance(auth_result, tuple): 
+        return auth_result
+    
     response_data = request.json or {}  # Use empty dict if no data
     next_id = None
-
-    # Extract token from Authorization Header
-    auth_header = request.headers.get('Authorization')
-    if auth_header:
-        token = auth_header.split(" ")[1]
-    else:
-        return jsonify({"error": "token is missing"}), 401
-
-    # Verify token
-    payload = verify_token(token, secret_key)
-    if payload is None:
-        return jsonify({"error": "invalid token"}), 401
-
-    # Check if token is blacklisted
-    if blacklist.find_one({"token": token}) is not None:
-        return jsonify({"error": "invalid token"}), 401
 
     # Check if tutorial and content are valid
     tutorial = db.tutorials.find_one({"_id": ObjectId(tutorial_id)})
@@ -39,7 +27,7 @@ def insert_response(db, tutorial_id, content_id, secret_key, blacklist):
         response_data.update({
             "tutorial_id": tutorial_id,
             "content_id": content_id,
-            "user_id": payload.get("user_id"),
+            "user_id": auth_result.get("user_id"),
             "is_correct": is_correct,
             "time_taken": response_data.get("time_taken", 0)
         })
@@ -76,13 +64,13 @@ def insert_response(db, tutorial_id, content_id, secret_key, blacklist):
         response_data.update({
             "tutorial_id": tutorial_id,
             "content_id": content_id,
-            "user_id": payload.get("user_id"),
+            "user_id": auth_result.get("user_id"),
             "is_correct": is_correct
         })
 
     # Upsert the response (update if exists, insert if not)
     db.responses.update_one(
-        {"tutorial_id": tutorial_id, "content_id": content_id, "user_id": payload.get("user_id")},
+        {"tutorial_id": tutorial_id, "content_id": content_id, "user_id": auth_result.get("user_id")},
         {"$set": response_data},
         upsert=True
     )
@@ -94,25 +82,13 @@ def insert_response(db, tutorial_id, content_id, secret_key, blacklist):
     }), 201
 
 def get_response(db, tutorial_id, secret_key, blacklist):
-    # Extract token from Authorization Header
-    auth_header = request.headers.get('Authorization')
-    if auth_header:
-        token = auth_header.split(" ")[1]
-    else:
-        return jsonify({"error": "token is missing"}), 401
-
-    # verify token
-    payload = verify_token(token, secret_key)
-    if payload is None:
-        return jsonify({"error": "invalid token"}), 401
-
-    # check if token is blacklisted
-    if blacklist.find_one({"token": token}) is not None:
-        return jsonify({"error": "invalid token"}), 401
+    auth_result = authorise_request(secret_key, blacklist)
+    if isinstance(auth_result, tuple): 
+        return auth_result
 
     # Check format of ids
     try:
-        user_id = ObjectId(payload.get("user_id"))
+        user_id = ObjectId(auth_result.get("user_id"))
         tutorial_id = ObjectId(tutorial_id)
     except Exception:
         return jsonify({"error": "invalid id format"}), 400
@@ -148,23 +124,13 @@ def get_response(db, tutorial_id, secret_key, blacklist):
     return jsonify(responses), 200
 
 def get_ordered_content(db, tutorial_id, secret_key, blacklist):
-    # Extract and validate the token
-    auth_header = request.headers.get('Authorization')
-    if auth_header:
-        token = auth_header.split(" ")[1]
-    else:
-        return jsonify({"error": "token is missing"}), 401
-
-    payload = verify_token(token, secret_key)
-    if payload is None:
-        return jsonify({"error": "invalid token"}), 401
-
-    if blacklist.find_one({"token": token}) is not None:
-        return jsonify({"error": "invalid token"}), 401
+    auth_result = authorise_request(secret_key, blacklist)
+    if isinstance(auth_result, tuple): 
+        return auth_result
 
     # Convert user_id and tutorial_id to ObjectId
     try:
-        user_id = ObjectId(payload.get("user_id"))
+        user_id = ObjectId(auth_result.get("user_id"))
         tutorial_id = ObjectId(tutorial_id)
     except Exception:
         return jsonify({"error": "invalid id format"}), 400
