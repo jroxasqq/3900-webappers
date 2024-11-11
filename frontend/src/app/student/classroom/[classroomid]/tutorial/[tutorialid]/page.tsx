@@ -82,7 +82,7 @@ const StudentTutorialPage = ({
     };
 
     fetchOrderedContent();
-  }, [tutorial]);
+  }, [tutorial, params.tutorialid]);
 
   /**
    * Fetch content id of next section and update order state

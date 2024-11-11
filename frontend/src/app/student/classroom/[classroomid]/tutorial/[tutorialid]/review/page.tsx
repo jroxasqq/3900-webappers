@@ -68,7 +68,7 @@ const StudentTutorialReviewPage = ({
         )
       );
     }
-  }, [allContent, responses]);
+  }, [allContent, responses, params.tutorialid]);
 
   const getResponse = () => {
     if (selected) {
