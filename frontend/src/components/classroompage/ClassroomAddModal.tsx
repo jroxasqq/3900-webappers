@@ -5,7 +5,7 @@ import ClassroomCreateModal from "./ClassroomCreateModal";
 import axios from "axios";
 import config from "@/src/config.json";
 import { useAppContext } from "@/src/context";
-import { fetchRole } from "@/src/helpers/apiHelpers";
+import { fetchClassrooms, fetchRole } from "@/src/helpers/apiHelpers";
 
 const style = {
   position: "absolute" as const,
@@ -52,13 +52,7 @@ const ClassroomArchiveModal: React.FC<{
         }
       );
 
-      // Update classroom context.
-      const userId = localStorage.getItem("userId");
-
-      const res = await axios.get(
-        `${config.BASE_URL}/api/users/${userId}/classrooms`
-      );
-      setClassrooms(res.data);
+      fetchClassrooms(setClassrooms)
 
       setJoinCode("");
       closeModal();

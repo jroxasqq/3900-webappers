@@ -119,6 +119,9 @@ const StudentTutorialPage = ({
           };
           setResponse(resSummary);
         }
+        setHasNoAttempts(true);
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+        setHasNoAttempts(false);
         handleOpen();
         return;
       }

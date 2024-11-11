@@ -61,7 +61,6 @@ const CompletionModal: React.FC<CompletionModelProps> = ({
       <Box
         sx={{
           width: "40vw",
-          height: "32vh",
           minHeight: "5em",
           minWidth: "40vh",
           py: "1em",

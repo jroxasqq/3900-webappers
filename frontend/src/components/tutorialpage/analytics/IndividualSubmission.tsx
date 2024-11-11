@@ -56,7 +56,7 @@ const IndividualSubmission: React.FC<{
       const responseContentTitles = new Set(responses.map((r) => r.title));
       setOrder(
         allContent.filter(
-          (content) => content.type === "content" || responseContentTitles.has(content.title)
+          (content) => responseContentTitles.has(content.title)
         )
       );
     }
