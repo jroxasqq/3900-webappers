@@ -76,6 +76,7 @@ const IndividualTabPanel: React.FC<{
           }
         );
 
+        let data = [];
         for (const student of res.data) {
           const newRow = {
             id: student.user_id,
@@ -85,8 +86,8 @@ const IndividualTabPanel: React.FC<{
             score: `${student.score}%`,
             time: formatMinutesSeconds(student.total_time_taken),
           };
-
-          setRows([...rows, newRow]);
+          data.push(newRow);
+          setRows([...data]);
           setLoading(false);
         }
       } catch (error) {

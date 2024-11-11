@@ -88,7 +88,6 @@ def join_classroom(db, secret_key, blacklist):
     return jsonify(response)
 
 def remove_users(db, classroom_id, secret_key, blacklist):
-
     auth_result = authorise_request(secret_key, blacklist)
     if isinstance(auth_result, tuple): 
         return auth_result

@@ -41,9 +41,8 @@ const AnalyticsTabPanel: React.FC<{
       <Paper sx={style}>
         <Typography variant="h5">
           {submissions &&
-            `${submissions} ${
-              submissions === 1 ? "submission" : "submissions"
-            }`}
+            submissions === 1 ? `${submissions} submission` : `${submissions} submissions`
+          }
         </Typography>
         <Tabs value={tab} onChange={handleChangeTab} centered>
           <Tab label="Summary" value="Summary" />

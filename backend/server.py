@@ -71,7 +71,7 @@ def join_classroom():
 
 @app.route('/api/classrooms/remove_users/<classroom_id>', methods=['DELETE'])
 def remove_users(classroom_id):
-    return c.remove_users(classroom_id, get_db(), SECRET_KEY, blacklist)
+    return c.remove_users(get_db(), classroom_id, SECRET_KEY, blacklist)
 
 @app.route('/api/classroom', methods=['POST'])
 def create_classroom():

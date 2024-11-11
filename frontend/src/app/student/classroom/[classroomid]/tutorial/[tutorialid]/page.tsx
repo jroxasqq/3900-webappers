@@ -82,7 +82,7 @@ const StudentTutorialPage = ({
     };
 
     fetchOrderedContent();
-  }, [tutorial]);
+  }, [tutorial, params.tutorialid]);
 
   /**
    * Fetch content id of next section and update order state
@@ -119,6 +119,9 @@ const StudentTutorialPage = ({
           };
           setResponse(resSummary);
         }
+        setHasNoAttempts(true);
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+        setHasNoAttempts(false);
         handleOpen();
         return;
       }

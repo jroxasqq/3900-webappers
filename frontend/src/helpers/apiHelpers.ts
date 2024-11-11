@@ -53,9 +53,13 @@ export const fetchUnarchivedClassrooms = async (
 ) => {
   try {
     const userId = localStorage.getItem("userId");
+    const token = localStorage.getItem("token");
 
     const res = await axios.get(
-      `${config.BASE_URL}/api/users/${userId}/classrooms`
+      `${config.BASE_URL}/api/users/${userId}/classrooms`,
+      {
+        headers: { Authorization: `Bearer ${token}` },
+      }
     );
     setClassrooms(res.data.filter((c: ClassroomSummary) => !c.archived));
   } catch (error) {
@@ -74,10 +78,15 @@ export const fetchClassrooms = async (
 ) => {
   try {
     const userId = localStorage.getItem("userId");
+    const token = localStorage.getItem("token");
 
     const res = await axios.get(
-      `${config.BASE_URL}/api/users/${userId}/classrooms`
+      `${config.BASE_URL}/api/users/${userId}/classrooms`,
+      {
+        headers: { Authorization: `Bearer ${token}` },
+      }
     );
+
     setClassrooms(res.data);
   } catch (error) {
     console.log(error);
@@ -146,8 +155,11 @@ export const editClassroom = async (
     });
 
     // Update classroom context.
-    classroom = { ...classroom, ...body };
-    setClassrooms([...classrooms]);
+    const newClassroom = { ...classroom, ...body };
+    const newClassrooms = classrooms.map((c) =>
+      c.classroom_id === classroomId ? newClassroom : c
+    );
+    setClassrooms(newClassrooms);
   } catch (error) {
     console.log(error);
   }
@@ -179,9 +191,11 @@ export const leaveClassroom = async (
     );
 
     // Update classroom context.
-    setClassrooms(
-      classrooms.filter((x: ClassroomSummary) => x.classroom_id !== classroomId)
-    );
+    setClassrooms([
+      ...classrooms.filter(
+        (x: ClassroomSummary) => x.classroom_id !== classroomId
+      ),
+    ]);
   } catch (error) {
     console.log(error);
   }
