@@ -93,8 +93,8 @@ const StudentHotspotSection: React.FC<StudentHotspotSectionProps> = ({
       const userRegion = newMap.areas.find((a) => a.id === answer);
       const correctRegion = newMap.areas.find((a) => a.id === currSection.answer_region);
       if (correctRegion && userRegion) {
-        userRegion.preFillColor = "#F08080";
-        correctRegion.preFillColor = "#90EE90";
+        userRegion.preFillColor = "#F080808C";
+        correctRegion.preFillColor = "#90EE908C";
       }
       setQuestionMap(newMap);
     }
