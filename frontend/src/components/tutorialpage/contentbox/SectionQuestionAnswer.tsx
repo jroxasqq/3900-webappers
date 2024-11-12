@@ -45,7 +45,7 @@ const SectionQuestionAnswer: React.FC<SectionQuestionAnswerProps> = ({
 
   return (
     <>
-      <Typography sx={{ fontWeight: 'bold' }}>Question Type</Typography>
+      <Typography sx={{ fontWeight: 'bold' }}>Section Type</Typography>
       <SectionTypeDropdown sectionType={sectionType} setSectionType={setSectionType} />
       <Box sx={{ padding: '2em 0' }}>
         {getSectionType()}

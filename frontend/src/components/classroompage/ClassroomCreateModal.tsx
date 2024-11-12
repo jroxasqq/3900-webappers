@@ -74,7 +74,7 @@ const ClassroomCreateModal: React.FC<{
       >
         <Box sx={modalStyle}>
           <Typography variant="h5">
-          Edit classroom
+          Create classroom
           </Typography>
           <FormControl>
             <Box
