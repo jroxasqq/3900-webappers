@@ -14,7 +14,12 @@ const StudentContentDisplay: React.FC<{
   sectionContent: object[];
   setResponseData?: (responseData: object) => void;
 }> = ({ sectionContent, setResponseData }) => {
-  const extensions = [StarterKit, Youtube, Underline, ImageResize];
+  const extensions = [
+    StarterKit,
+    Youtube,
+    Underline,
+    ImageResize.configure({ inline: true, allowBase64: true }),
+  ];
 
   const editor = useEditor({
     extensions,
