@@ -68,17 +68,7 @@ const IndividualSubmission: React.FC<{
     }
     return "";
   };
-
-  const markResponse = (content: TutorialContent) => {
-    if (content.type === "multiple choice" && getResponse(content) === content.correct_answer) {
-      return <Typography variant="h6" color="success"> Correct </Typography>;
-    } else if (content.type === "multiple choice" && getResponse(content) === content.answer_region) {
-      return <Typography variant="h6" color="success"> Correct </Typography>;
-    }  else {
-      return <Typography variant="h6" color="error"> Incorrect </Typography>
-    }
-  }
-
+  
   return (
     <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
       <Paper sx={style}>
@@ -96,12 +86,9 @@ const IndividualSubmission: React.FC<{
       </Paper>
       { order.filter(c => c.type != "content").map(content =>
         <Paper sx={{...style, display: 'block', padding: 5 }} key={content._id}>
-          <Box sx ={{ display: 'flex', justifyContent: 'space-between'}}>
             <Typography variant="h5">
               {content.title}
             </Typography>
-            {markResponse(content)}
-          </Box>
           <Box
             sx={{
               flexGrow: 1,
