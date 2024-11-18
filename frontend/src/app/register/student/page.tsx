@@ -19,6 +19,10 @@ import NameInput from "@/src/components/forms/NameInput";
 /**
  * A registration page for students.
  */
+export const isValidName = (name: string) => name.match(".+") != null;
+export const isValidEmail = (email: string) => email.match("^z[1-9][0-9]{6}@ad.unsw.edu.au$") != null;
+export const isValidPassword = (password: string) => password.match(".+") != null;
+
 const StudentRegistration = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -29,10 +33,9 @@ const StudentRegistration = () => {
   const router = useRouter();
 
   const handleRegister = async () => {
-    const validName = name.match(".+") != null;
-    const validEmail = email.match("^z[1-9][0-9]{6}@ad.unsw.edu.au$") != null;
-    const validPassword = password.match(".+") != null;
-
+    const validName = isValidName(name);
+    const validEmail = isValidEmail(email);
+    const validPassword = isValidPassword(password);
     // Invalid email or password, don't login.
     if (!validName || !validEmail || !validPassword) {
       setErrorMessage("Invalid name, email or password");
@@ -64,14 +67,15 @@ const StudentRegistration = () => {
       );
 
       localStorage.setItem("email", email);
-
+  
       // Simple hash function for security.
       const code = Math.floor(100000 + Math.random() * 900000).toString();
       localStorage.setItem("code", hash(code).toString());
       localStorage.setItem("userId", res.data.user_id);
 
+      
       sendEmail(email, code);
-
+      
       router.push("/register/confirmation");
     } catch (error) {
       if (error instanceof AxiosError)
