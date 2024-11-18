@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { isValidName, isValidEmail, isValidPassword } from '../src/app/register/student/page';
 import StudentRegistration from '../src/app/register/student/page';
-import { useRouter } from 'next/navigation';
+// import { useRouter } from 'next/navigation';
 
 jest.mock('next/navigation', () => ({
   useRouter() {
@@ -70,5 +70,5 @@ describe('StudentRegistration', () => {
     expect(screen.getByText('Invalid name, email or password')).toBeInTheDocument();
   });
 
-  useRouter()
+  //useRouter()
 });
